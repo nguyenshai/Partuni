@@ -161,6 +161,15 @@ class ApplicationControllerIT extends PostgresIT {
     }
 
     @Test
+    void emptyBodyKeepsTheCheckOrder() throws Exception {
+        mvc.perform(post("/jobs/" + UUID.randomUUID() + "/applications").header("Authorization", bearer(student)))
+                .andExpect(status().isNotFound());
+        applyWith(cv).andExpect(status().isCreated());
+        mvc.perform(post("/jobs/" + job + "/applications").header("Authorization", bearer(student)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void unknownJob404() throws Exception {
         apply(student, UUID.randomUUID().toString(), json("cvVersionId", cv)).andExpect(status().isNotFound());
     }

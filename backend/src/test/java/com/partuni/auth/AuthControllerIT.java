@@ -130,6 +130,13 @@ class AuthControllerIT extends PostgresIT {
     }
 
     @Test
+    void whitespaceOnlyPassword400() throws Exception {
+        postRegister(json("fullName", "An", "email", uniqueEmail("blankpw"), "password", "        ", "role", "STUDENT"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.password").isNotEmpty());
+    }
+
+    @Test
     void passwordOf8And72CharsIs201() throws Exception {
         for (String ok : new String[]{"a".repeat(8), "a".repeat(72)}) {
             postRegister(json("fullName", "An", "email", uniqueEmail("pwok"), "password", ok, "role", "STUDENT"))

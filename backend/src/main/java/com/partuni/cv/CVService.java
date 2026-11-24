@@ -43,8 +43,9 @@ public class CVService {
      * Validates, stores the file, then records it. If the database write fails after the file was
      * stored, the object is unreferenced and only wastes space; no usable CV ever points at a
      * missing file (backend-design §7).
+     * <p>Deliberately not {@code @Transactional}: the remote upload must not hold a pooled database
+     * connection. The single insert runs in the repository's own short transaction.
      */
-    @Transactional
     public CVResponse upload(UUID studentId, byte[] bytes, String originalFilename, String displayName) {
         validator.validate(bytes);
         String filename = baseName(originalFilename);
@@ -68,7 +69,7 @@ public class CVService {
     public DownloadResponse download(UUID studentId, UUID cvId) {
         CVVersion cv = ownedInLibrary(studentId, cvId);
         Instant expiresAt = clock.instant().plus(DOWNLOAD_TTL);
-        return new DownloadResponse(storage.signedDownloadUrl(cv.getPrivateObjectKey(), DOWNLOAD_TTL).toString(), expiresAt);
+        return new DownloadResponse(storage.signedDownloadUrl(cv.getPrivateObjectKey(), expiresAt).toString(), expiresAt);
     }
 
     /** For applying (UC09): 404 if missing or not owned, 400 if removed from the library. */
@@ -89,7 +90,7 @@ public class CVService {
                 .orElseThrow(() -> new NotFoundException("CV not found"));
     }
 
-    private static String baseName(String filename) {
+    static String baseName(String filename) {
         if (filename == null || filename.isBlank()) {
             return "cv.pdf";
         }
@@ -98,7 +99,15 @@ public class CVService {
         if (name.isEmpty()) {
             return "cv.pdf";
         }
-        return name.length() > MAX_NAME ? name.substring(name.length() - MAX_NAME) : name;
+        if (name.length() <= MAX_NAME) {
+            return name;
+        }
+        // Keep the tail (with the extension), never starting inside a surrogate pair.
+        int start = name.length() - MAX_NAME;
+        if (Character.isLowSurrogate(name.charAt(start))) {
+            start++;
+        }
+        return name.substring(start);
     }
 
     private static String stripPdf(String filename) {

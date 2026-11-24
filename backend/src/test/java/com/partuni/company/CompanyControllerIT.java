@@ -13,6 +13,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CompanyControllerIT extends PostgresIT {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    CompanyService companyService;
+    @org.springframework.beans.factory.annotation.Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     private String recruiter;
 
     @BeforeEach
@@ -99,6 +104,35 @@ class CompanyControllerIT extends PostgresIT {
         putCompany(recruiter, json("name", "A", "description", "B", "city", "C", "contactEmail", "a@b.test"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complete").value(true));
+    }
+
+    @Test
+    void concurrentFirstSavesCreateOneCompanyWithoutErrors() throws Exception {
+        String email = uniqueEmail("race");
+        register("Race", email, PASSWORD, "RECRUITER");
+        java.util.UUID recruiterId = jdbc.queryForObject("select account_id from account where email = ?",
+                java.util.UUID.class, email);
+        CompanyRequest request = new CompanyRequest("Race Co", "Desc", "Hue", "hr@race.test", null, null);
+
+        int threads = 4;
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var results = new java.util.ArrayList<java.util.concurrent.Future<CompanyResponse>>();
+        for (int i = 0; i < threads; i++) {
+            results.add(pool.submit(() -> {
+                start.await();
+                return companyService.save(recruiterId, request);
+            }));
+        }
+        start.countDown();
+        for (var f : results) {
+            org.assertj.core.api.Assertions.assertThat(f.get(30, java.util.concurrent.TimeUnit.SECONDS).name())
+                    .isEqualTo("Race Co");
+        }
+        pool.shutdown();
+
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "select count(*) from company where recruiter_account_id = ?", Integer.class, recruiterId)).isEqualTo(1);
     }
 
     @Test

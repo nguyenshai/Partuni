@@ -1,7 +1,7 @@
 package com.partuni.common.storage;
 
 import java.net.URI;
-import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,8 +22,8 @@ public class InMemoryCVStorage implements CVStorage {
     }
 
     @Override
-    public URI signedDownloadUrl(String objectKey, Duration ttl) {
-        return URI.create("memory://" + objectKey + "?ttl=" + ttl.toSeconds());
+    public URI signedDownloadUrl(String objectKey, Instant expiresAt) {
+        return URI.create("memory://" + objectKey + "?expires_at=" + expiresAt.getEpochSecond());
     }
 
     public boolean contains(String objectKey) {

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -26,6 +27,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final Clock clock;
+    /** Compared against when the email is unknown, to keep login timing uniform. */
+    private final String dummyHash;
 
     public AuthService(AccountRepository accounts, StudentProfileRepository profiles,
                        PasswordEncoder passwordEncoder, JwtService jwtService, Clock clock) {
@@ -34,6 +37,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.clock = clock;
+        this.dummyHash = passwordEncoder.encode("timing-equalizer-" + java.util.UUID.randomUUID());
     }
 
     /** UC01. A STUDENT also gets a profile from fullName and email (D8, A10). */
@@ -60,12 +64,18 @@ public class AuthService {
         }
     }
 
-    /** UC02. Credentials are checked before the account state, so a suspension is never revealed to a wrong password. */
+    /**
+     * UC02. Credentials are checked before the account state, so a suspension is never revealed to a
+     * wrong password. An unknown email still runs one BCrypt comparison (against a dummy hash), so
+     * response time does not reveal whether the email is registered.
+     */
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
-        Account account = accounts.findByEmail(request.email())
-                .filter(a -> request.password().getBytes(StandardCharsets.UTF_8).length <= BCRYPT_MAX_BYTES)
-                .filter(a -> passwordEncoder.matches(request.password(), a.getPasswordHash()))
+        String password = request.password().getBytes(StandardCharsets.UTF_8).length <= BCRYPT_MAX_BYTES
+                ? request.password() : request.password().substring(0, 0);
+        Optional<Account> found = accounts.findByEmail(request.email());
+        boolean matches = passwordEncoder.matches(password, found.map(Account::getPasswordHash).orElse(dummyHash));
+        Account account = found.filter(a -> matches && !password.isEmpty())
                 .orElseThrow(() -> new UnauthorizedException("Wrong email or password"));
         if (!account.isActive()) {
             throw new ForbiddenException("This account is suspended");

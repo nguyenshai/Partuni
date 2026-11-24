@@ -21,8 +21,10 @@ public class ApplicationController {
     @PostMapping("/jobs/{jobId}/applications")
     public ResponseEntity<ApplicationResponse> apply(@AuthenticationPrincipal CurrentUser user,
                                                      @PathVariable UUID jobId,
-                                                     @RequestBody ApplyRequest request) {
-        ApplyResult result = applicationService.apply(user.accountId(), jobId, request);
+                                                     @RequestBody(required = false) ApplyRequest request) {
+        // A missing body is checked inside the A16 order (as a missing CV), not rejected up front.
+        ApplyRequest body = request == null ? new ApplyRequest(null, null) : request;
+        ApplyResult result = applicationService.apply(user.accountId(), jobId, body);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.application());
     }
 

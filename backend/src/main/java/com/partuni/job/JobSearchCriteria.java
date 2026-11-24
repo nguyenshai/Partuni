@@ -10,6 +10,12 @@ import java.util.Map;
 public record JobSearchCriteria(String keyword, String city, Long salaryMin, Long salaryMax, List<String> skills) {
 
     public static JobSearchCriteria of(String keyword, String city, Long salaryMin, Long salaryMax, String skills) {
+        if (salaryMin != null && salaryMin < 0) {
+            throw new BadRequestException("Salary filters must be 0 or more", Map.of("salaryMin", "Must be 0 or more"));
+        }
+        if (salaryMax != null && salaryMax < 0) {
+            throw new BadRequestException("Salary filters must be 0 or more", Map.of("salaryMax", "Must be 0 or more"));
+        }
         if (salaryMin != null && salaryMax != null && salaryMin > salaryMax) {
             throw new BadRequestException("Minimum salary must not exceed maximum salary",
                     Map.of("salaryMin", "Must not exceed salaryMax"));

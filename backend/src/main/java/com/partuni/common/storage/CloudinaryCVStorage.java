@@ -6,7 +6,7 @@ import com.cloudinary.utils.ObjectUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
-import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,13 +39,12 @@ public class CloudinaryCVStorage implements CVStorage {
     }
 
     @Override
-    public URI signedDownloadUrl(String objectKey, Duration ttl) {
-        long expiresAt = System.currentTimeMillis() / 1000 + ttl.toSeconds();
+    public URI signedDownloadUrl(String objectKey, Instant expiresAt) {
         try {
             String url = cloudinary.privateDownload(objectKey, "", ObjectUtils.asMap(
                     "resource_type", RESOURCE_TYPE,
                     "type", DELIVERY_TYPE,
-                    "expires_at", expiresAt,
+                    "expires_at", expiresAt.getEpochSecond(),
                     "attachment", true));
             return URI.create(url);
         } catch (Exception e) {
