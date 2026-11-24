@@ -1,9 +1,12 @@
 package com.partuni.job;
 
+import com.partuni.auth.Account;
+import com.partuni.auth.AccountRepository;
 import com.partuni.common.error.BadRequestException;
 import com.partuni.common.error.NotFoundException;
 import com.partuni.company.Company;
 import com.partuni.company.CompanyService;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +23,13 @@ public class JobService {
 
     private final JobRepository jobs;
     private final CompanyService companies;
+    private final AccountRepository accounts;
     private final Clock clock;
 
-    public JobService(JobRepository jobs, CompanyService companies, Clock clock) {
+    public JobService(JobRepository jobs, CompanyService companies, AccountRepository accounts, Clock clock) {
         this.jobs = jobs;
         this.companies = companies;
+        this.accounts = accounts;
         this.clock = clock;
     }
 
@@ -93,6 +98,41 @@ public class JobService {
         JobPosting job = owned(recruiterId, jobId);
         job.requireDeletable();
         jobs.delete(job);
+    }
+
+    // --- student side (UC06–UC08) ---
+
+    /** Open jobs matching the criteria, newest postedAt first (A14). */
+    @Transactional(readOnly = true)
+    public List<JobSummary> search(JobSearchCriteria criteria) {
+        Sort newestFirst = Sort.by(Sort.Order.desc("publishedAt"), Sort.Order.asc("id"));
+        return jobs.findAll(JobSpecifications.openMatching(criteria, clock.instant()), newestFirst)
+                .stream().map(JobSummary::from).toList();
+    }
+
+    /** Closed, expired and hidden jobs are returned too so the app can disable Apply. Drafts are 404. */
+    @Transactional(readOnly = true)
+    public JobDetail getForStudent(UUID studentId, UUID jobId) {
+        JobPosting job = getJob(jobId);
+        UUID myApplication = jobs.findApplicationId(studentId, jobId).orElse(null);
+        return JobDetail.from(job, clock.instant(), isOwnerActive(job), myApplication);
+    }
+
+    /** A job a student may see: any state except DRAFT. 404 otherwise. */
+    @Transactional(readOnly = true)
+    public JobPosting getJob(UUID jobId) {
+        return jobs.findById(jobId)
+                .filter(j -> j.getStatus() != JobStatus.DRAFT)
+                .orElseThrow(() -> new NotFoundException("Job not found"));
+    }
+
+    /** Open = accepts applications now (state, visibility, active owner, deadline). */
+    public boolean isOpen(JobPosting job, Instant now) {
+        return job.acceptsApplications(now, isOwnerActive(job));
+    }
+
+    private boolean isOwnerActive(JobPosting job) {
+        return accounts.findById(job.getCompany().getRecruiterAccountId()).map(Account::isActive).orElse(false);
     }
 
     private JobPosting owned(UUID recruiterId, UUID jobId) {

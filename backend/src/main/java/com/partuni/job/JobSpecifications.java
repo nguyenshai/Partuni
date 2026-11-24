@@ -1,0 +1,86 @@
+package com.partuni.job;
+
+import com.partuni.auth.Account;
+import com.partuni.auth.AccountState;
+import jakarta.persistence.criteria.*;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Filter rules for GET /jobs (api.md, A14). All criteria are combined with AND. */
+final class JobSpecifications {
+
+    private JobSpecifications() {
+    }
+
+    static Specification<JobPosting> openMatching(JobSearchCriteria c, Instant now) {
+        return (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(isOpen(root, query, cb, now));
+
+            if (c.keyword() != null) {
+                String pattern = "%" + escapeLike(c.keyword().toLowerCase(Locale.ROOT)) + "%";
+                Join<Object, Object> company = root.join("company");
+                p.add(cb.or(
+                        cb.like(cb.lower(root.get("title")), pattern, '\\'),
+                        cb.like(cb.lower(company.get("name")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("description")), pattern, '\\')));
+            }
+            if (c.city() != null) {
+                p.add(cb.equal(cb.lower(root.get("city")), c.city().toLowerCase(Locale.ROOT)));
+            }
+            for (String skill : c.skills()) {
+                Subquery<Integer> sq = query.subquery(Integer.class);
+                Root<JobPosting> correlated = sq.correlate(root);
+                Join<JobPosting, String> s = correlated.join("skills");
+                sq.select(cb.literal(1)).where(cb.equal(cb.lower(s), skill.toLowerCase(Locale.ROOT)));
+                p.add(cb.exists(sq));
+            }
+            addSalary(p, root, cb, c.salaryMin(), c.salaryMax());
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+    }
+
+    /** PUBLISHED, VISIBLE, deadline after now, and the owning recruiter is ACTIVE. */
+    private static Predicate isOpen(Root<JobPosting> root, CriteriaQuery<?> query, CriteriaBuilder cb, Instant now) {
+        Subquery<Integer> activeOwner = query.subquery(Integer.class);
+        Root<Account> account = activeOwner.from(Account.class);
+        activeOwner.select(cb.literal(1)).where(
+                cb.equal(account.get("id"), root.get("company").get("recruiterAccountId")),
+                cb.equal(account.get("state"), AccountState.ACTIVE));
+        return cb.and(
+                cb.equal(root.get("status"), JobStatus.PUBLISHED),
+                cb.equal(root.get("visibility"), Visibility.VISIBLE),
+                cb.greaterThan(root.get("deadline"), now),
+                cb.exists(activeOwner));
+    }
+
+    /**
+     * Both bounds: the job's range overlaps [min, max]. Only min: the job's max (or min) is >= min.
+     * Only max: the job's min (or max) is <= max. Any salary filter excludes jobs with no salary.
+     */
+    private static void addSalary(List<Predicate> p, Root<JobPosting> root, CriteriaBuilder cb, Long min, Long max) {
+        if (min == null && max == null) {
+            return;
+        }
+        Expression<Long> jobMin = root.get("salaryMin");
+        Expression<Long> jobMax = root.get("salaryMax");
+        Expression<Long> jobHigh = cb.coalesce(jobMax, jobMin);
+        Expression<Long> jobLow = cb.coalesce(jobMin, jobMax);
+        p.add(cb.or(cb.isNotNull(jobMin), cb.isNotNull(jobMax)));
+        if (min != null) {
+            p.add(cb.greaterThanOrEqualTo(jobHigh, min));
+        }
+        if (max != null) {
+            p.add(cb.lessThanOrEqualTo(jobLow, max));
+        }
+    }
+
+    /** The keyword is matched literally: % and _ typed by the user are not wildcards. */
+    private static String escapeLike(String s) {
+        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+}
