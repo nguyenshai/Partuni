@@ -1,0 +1,282 @@
+package com.partuni.job;
+
+import com.partuni.common.error.BadRequestException;
+import com.partuni.common.error.ConflictException;
+import com.partuni.company.Company;
+import jakarta.persistence.*;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+/**
+ * A job posting and its lifecycle (D5, A13): publish DRAFT→PUBLISHED, close PUBLISHED→CLOSED,
+ * reopen CLOSED→PUBLISHED, delete DRAFT only. Expiry never changes the state.
+ * Every method that depends on time takes {@code now} so callers use one server instant.
+ */
+@Entity
+@Table(name = "job_posting")
+public class JobPosting {
+
+    @Id
+    @Column(name = "job_id")
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
+    @Column(length = 200)
+    private String title;
+
+    @Column(columnDefinition = "text")
+    private String description;
+
+    @Column(columnDefinition = "text")
+    private String requirements;
+
+    @ElementCollection
+    @CollectionTable(name = "job_posting_skill", joinColumns = @JoinColumn(name = "job_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "skill", length = 100, nullable = false)
+    private List<String> skills = new ArrayList<>();
+
+    @Column(length = 100)
+    private String city;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "employment_type", length = 20)
+    private EmploymentType employmentType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "work_arrangement", length = 20)
+    private WorkArrangement workArrangement;
+
+    @Column(length = 500)
+    private String schedule;
+
+    @Column(name = "salary_min")
+    private Long salaryMin;
+
+    @Column(name = "salary_max")
+    private Long salaryMax;
+
+    @Column(name = "deadline_at")
+    private Instant deadline;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "publication_state", nullable = false, length = 20)
+    private JobStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Visibility visibility;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    /** First publication time ("postedAt"); kept when the job is reopened. */
+    @Column(name = "published_at")
+    private Instant publishedAt;
+
+    protected JobPosting() {
+    }
+
+    /** New jobs are DRAFT and VISIBLE (A4). */
+    public static JobPosting createDraft(Company company, Instant now) {
+        JobPosting job = new JobPosting();
+        job.id = UUID.randomUUID();
+        job.company = company;
+        job.status = JobStatus.DRAFT;
+        job.visibility = Visibility.VISIBLE;
+        job.createdAt = now;
+        return job;
+    }
+
+    /** Replaces every content field (PUT semantics). The state is not changed. */
+    public void apply(JobInput in) {
+        title = blankToNull(in.title());
+        description = blankToNull(in.description());
+        requirements = blankToNull(in.requirements());
+        setSkills(in.skills());
+        city = blankToNull(in.city());
+        employmentType = in.employmentType();
+        workArrangement = in.workArrangement();
+        schedule = blankToNull(in.schedule());
+        deadline = toMinute(in.deadline());
+        salaryMin = in.salaryMin();
+        salaryMax = in.salaryMax();
+    }
+
+    /** Trimmed, blank entries dropped, duplicates removed ignoring case (first spelling kept). */
+    private void setSkills(List<String> raw) {
+        Map<String, String> unique = new LinkedHashMap<>();
+        if (raw != null) {
+            for (String s : raw) {
+                if (s == null || s.isBlank()) continue;
+                String trimmed = s.trim();
+                unique.putIfAbsent(trimmed.toLowerCase(Locale.ROOT), trimmed);
+            }
+        }
+        skills.clear();
+        skills.addAll(unique.values());
+    }
+
+    /** A12 publish rules plus company completeness. Empty map = valid. */
+    public Map<String, String> validateForPublish(Instant now, boolean companyComplete) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (title == null) errors.put("title", "Title is required");
+        if (description == null) errors.put("description", "Description is required");
+        if (skills.isEmpty()) errors.put("skills", "At least one skill is required");
+        if (city == null) errors.put("city", "City is required");
+        if (employmentType == null) errors.put("employmentType", "Employment type is required");
+        if (workArrangement == null) errors.put("workArrangement", "Work arrangement is required");
+        if (schedule == null) errors.put("schedule", "Schedule is required");
+        if (deadline == null) errors.put("deadline", "Deadline is required");
+        else if (!deadline.isAfter(now)) errors.put("deadline", "Deadline must be in the future");
+        if (salaryMin != null && salaryMin < 0) errors.put("salaryMin", "Salary must be 0 or more");
+        if (salaryMax != null && salaryMax < 0) errors.put("salaryMax", "Salary must be 0 or more");
+        if (salaryMin != null && salaryMax != null && salaryMin > salaryMax) {
+            errors.put("salaryMin", "Minimum salary must not exceed maximum salary");
+        }
+        if (!companyComplete) errors.put("company", "Complete your company profile first");
+        return errors;
+    }
+
+    /** Throws 400 naming every problem when the job may not be published. */
+    public void requirePublishable(Instant now, boolean companyComplete) {
+        Map<String, String> errors = validateForPublish(now, companyComplete);
+        if (!errors.isEmpty()) {
+            throw new BadRequestException("Cannot publish: " + String.join(", ", errors.keySet()), errors);
+        }
+    }
+
+    public void publish(Instant now, boolean companyComplete) {
+        requireState(JobStatus.DRAFT, "Only a draft can be published");
+        requirePublishable(now, companyComplete);
+        status = JobStatus.PUBLISHED;
+        if (publishedAt == null) {
+            publishedAt = now;
+        }
+    }
+
+    public void close() {
+        requireState(JobStatus.PUBLISHED, "Only a published job can be closed");
+        status = JobStatus.CLOSED;
+    }
+
+    /** Same checks as publish (A3) with the new deadline; on failure nothing changes. */
+    public void reopen(Instant newDeadline, Instant now, boolean companyComplete) {
+        requireState(JobStatus.CLOSED, "Only a closed job can be reopened");
+        Instant previous = deadline;
+        deadline = toMinute(newDeadline);
+        try {
+            requirePublishable(now, companyComplete);
+        } catch (BadRequestException e) {
+            deadline = previous;
+            throw e;
+        }
+        status = JobStatus.PUBLISHED;
+    }
+
+    public void requireDeletable() {
+        requireState(JobStatus.DRAFT, "Only a draft can be deleted; close the job instead");
+    }
+
+    /** P2 moderation; in v0.1.0 only seed data and tests hide jobs. */
+    void hide() {
+        visibility = Visibility.HIDDEN;
+    }
+
+    /** Open = PUBLISHED, VISIBLE, active owner, deadline after now (api.md). */
+    public boolean acceptsApplications(Instant now, boolean ownerActive) {
+        return status == JobStatus.PUBLISHED && visibility == Visibility.VISIBLE && ownerActive
+                && deadline != null && deadline.isAfter(now);
+    }
+
+    public boolean isExpired(Instant now) {
+        return deadline != null && !deadline.isAfter(now);
+    }
+
+    private void requireState(JobStatus expected, String message) {
+        if (status != expected) {
+            throw new ConflictException(message);
+        }
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    private static Instant toMinute(Instant t) {
+        return t == null ? null : t.truncatedTo(ChronoUnit.MINUTES);
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Company getCompany() {
+        return company;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getRequirements() {
+        return requirements;
+    }
+
+    public List<String> getSkills() {
+        return Collections.unmodifiableList(skills);
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public EmploymentType getEmploymentType() {
+        return employmentType;
+    }
+
+    public WorkArrangement getWorkArrangement() {
+        return workArrangement;
+    }
+
+    public String getSchedule() {
+        return schedule;
+    }
+
+    public Long getSalaryMin() {
+        return salaryMin;
+    }
+
+    public Long getSalaryMax() {
+        return salaryMax;
+    }
+
+    public Instant getDeadline() {
+        return deadline;
+    }
+
+    public JobStatus getStatus() {
+        return status;
+    }
+
+    public Visibility getVisibility() {
+        return visibility;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
+    }
+}
