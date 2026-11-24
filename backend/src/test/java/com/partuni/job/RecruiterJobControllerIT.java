@@ -120,6 +120,17 @@ class RecruiterJobControllerIT extends PostgresIT {
     }
 
     @Test
+    void timestampsInWriteResponsesMatchStoredValues() throws Exception {
+        String id = create(recruiter, validJob(future(7)));
+        String published = call(recruiter, post("/recruiter/jobs/" + id + "/publish"))
+                .andReturn().getResponse().getContentAsString();
+        String stored = call(recruiter, get("/recruiter/jobs/" + id)).andReturn().getResponse().getContentAsString();
+
+        org.assertj.core.api.Assertions.assertThat((String) JsonPath.read(published, "$.postedAt"))
+                .isEqualTo(JsonPath.read(stored, "$.postedAt"));
+    }
+
+    @Test
     void publishMissingField400NamesField() throws Exception {
         String id = create(recruiter, json("title", "Barista"));
         call(recruiter, post("/recruiter/jobs/" + id + "/publish"))
