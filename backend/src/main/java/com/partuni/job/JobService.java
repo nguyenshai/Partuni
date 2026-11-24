@@ -126,6 +126,12 @@ public class JobService {
                 .orElseThrow(() -> new NotFoundException("Job not found"));
     }
 
+    /** Any job by id, including drafts (for showing an existing application's job). */
+    @Transactional(readOnly = true)
+    public JobPosting getJobAnyState(UUID jobId) {
+        return jobs.findById(jobId).orElseThrow(() -> new NotFoundException("Job not found"));
+    }
+
     /** Open = accepts applications now (state, visibility, active owner, deadline). */
     public boolean isOpen(JobPosting job, Instant now) {
         return job.acceptsApplications(now, isOwnerActive(job));
