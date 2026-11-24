@@ -51,6 +51,29 @@ class GlobalExceptionHandlerIT extends PostgresIT {
         @GetMapping("/test-probe/query")
         void query(@RequestParam Long amount) {
         }
+
+        @GetMapping("/test-probe/header")
+        void header(@RequestHeader("X-Device") String device) {
+        }
+
+        @GetMapping("/test-probe/multipart")
+        void multipart() {
+            throw new org.springframework.web.multipart.MultipartException("Malformed multipart body");
+        }
+    }
+
+    @Test
+    void missingRequiredHeaderIs400NotServerError() throws Exception {
+        mvc.perform(get("/test-probe/header"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void malformedMultipartIs400NotServerError() throws Exception {
+        mvc.perform(get("/test-probe/multipart"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test

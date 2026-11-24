@@ -24,6 +24,10 @@ spring:
 
 server:
   port: ${PORT:8080}
+  tomcat:
+    # Read (and discard) the rest of an over-limit upload so the client receives the 400 JSON
+    # instead of a reset connection. Bodies beyond this are still cut off.
+    max-swallow-size: 50MB
   error:
     whitelabel:
       enabled: false

@@ -30,7 +30,7 @@ docker run -d --name partuni-db -e POSTGRES_DB=partuni -e POSTGRES_USER=partuni 
 # 2. Start the API on http://localhost:8080 (profile "local"; tables are created on start)
 ./mvnw spring-boot:run
 ```
-Without `CLOUDINARY_URL`, uploaded CVs are kept in memory and lost on restart (a warning is logged). That is fine for local work.
+Without `CLOUDINARY_URL`, uploaded CVs are kept in memory and lost on restart (a warning is logged). That is fine for local work. The `prod` profile (Docker image / Render) **refuses to start** without `CLOUDINARY_URL`.
 
 ## Tests
 ```bash

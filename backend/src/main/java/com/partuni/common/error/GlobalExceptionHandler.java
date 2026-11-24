@@ -3,7 +3,10 @@ package com.partuni.common.error;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -86,8 +89,23 @@ public class GlobalExceptionHandler {
         return badRequest("Unsupported content type", null);
     }
 
+    /** Malformed multipart bodies (after the more specific size handler above). */
+    @ExceptionHandler(MultipartException.class)
+    ResponseEntity<ErrorBody> multipart(MultipartException e) {
+        return badRequest("Malformed upload", Map.of("file", "Could not read the uploaded file"));
+    }
+
+    /**
+     * Last resort. Spring MVC client errors not mapped above (missing header, not acceptable, …)
+     * implement {@link ErrorResponse} and keep their own 4xx status; everything else is a 500.
+     */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorBody> unexpected(Exception e) {
+        if (e instanceof ErrorResponse er && er.getStatusCode().is4xxClientError()) {
+            HttpStatusCode status = er.getStatusCode();
+            String detail = er.getBody().getDetail();
+            return ResponseEntity.status(status).body(ErrorBody.of(detail == null ? "Invalid request" : detail));
+        }
         log.error("Unhandled error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ErrorBody.of("Internal error"));
     }
