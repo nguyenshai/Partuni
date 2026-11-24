@@ -1,0 +1,7 @@
+# Local development: PostgreSQL in Docker, e.g.
+#   docker run -d --name partuni-db -e POSTGRES_DB=partuni -e POSTGRES_USER=partuni -e POSTGRES_PASSWORD=partuni -p 5432:5432 postgres:16-alpine
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/partuni}
+    username: ${DATABASE_USERNAME:partuni}
+    password: ${DATABASE_PASSWORD:partuni}

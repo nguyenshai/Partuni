@@ -1,0 +1,12 @@
+# Render + Neon. All values come from environment variables (backend/README.md).
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+partuni:
+  jwt:
+    secret: ${JWT_SECRET}
