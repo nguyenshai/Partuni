@@ -1,6 +1,6 @@
 # PartUni Backend
 
-Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It is built as a Docker image and deployed to Render, and uses Neon for PostgreSQL. CV PDFs are stored in the same database (table `cv_file_content`, D5). The contract this code implements is *PA4 – Quyết định kỹ thuật và hợp đồng API v1.1* ([docs/PA4-Quyet-Dinh-Va-API-Contract.docx](../docs/PA4-Quyet-Dinh-Va-API-Contract.docx)). See also [docs/backend-design.md](../docs/backend-design.md).
+Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It is built as a Docker image and deployed to Render, and uses Neon for PostgreSQL. CV PDFs are stored in the same database (table `cv_file_content`, D5). The contract this code implements is *PA4 – Quyết định kỹ thuật và hợp đồng API v1.1*, summarized in [docs/api.md](../docs/api.md) and [docs/decisions.md](../docs/decisions.md). See also [docs/backend-design.md](../docs/backend-design.md).
 
 **Deployed API:** `https://<service-name>.onrender.com` (fill in after the first Render deploy).
 

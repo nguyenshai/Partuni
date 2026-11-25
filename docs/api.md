@@ -1,7 +1,7 @@
 # API Contract v1.1
 
 Sources:
-- **Primary:** *PA4 – Technical decisions and API contract v1.1* by Hải, 25 Nov 2026 (`PA4-Quyet-Dinh-Va-API-Contract.docx` in this folder), translated from Vietnamese. It wins on any conflict.
+- **Primary:** *PA4 – Technical decisions and API contract v1.1* by Hải, 25 Nov 2026 (shared by Hải, not stored in the repo), translated from Vietnamese. It wins on any conflict.
 - The team's amendments A1–A19 (24 Nov 2026) still apply where Hải's contract is silent or where they only add to it. Hải's v1.1 supersedes A1, part of A2, A3, A19 and the old D5 (Cloudinary). See [decisions.md](decisions.md#api-v11-amendments-approved) for which amendments are still in force.
 
 Backend, mobile and test work in parallel against this document. Report any further change to Hải first. Decisions D1–D15 are in [decisions.md](decisions.md).

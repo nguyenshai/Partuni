@@ -3,7 +3,7 @@
 This log records the agreed decisions and how conflicts between the source documents were resolved in these Markdown docs.
 
 **Precedence:** the newest dated decision wins:
-1. **PA4 contract v1.1** by Hải (25 Nov 2026, [PA4-Quyet-Dinh-Va-API-Contract.docx](PA4-Quyet-Dinh-Va-API-Contract.docx)): decisions D1–D15 and the API contract
+1. **PA4 contract v1.1** by Hải (25 Nov 2026, shared by Hải, not stored in the repo): decisions D1–D15 and the API contract
 2. Team amendments A1–A19 (24 Nov 2026), only where Hải's v1.1 is silent (see [status](#api-v11-amendments-approved))
 3. API contract v1.0 (24 Nov 2026)
 4. PA3 vote and Plan v0.3
