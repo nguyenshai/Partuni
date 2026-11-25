@@ -1,6 +1,6 @@
 # PartUni Mobile
 
-Android app built with TypeScript, React Native, Expo, Expo Router and NativeWind. The minimum is Android 10 (API 29), and the app is delivered as an APK. See [doc/mobile-design.md](../doc/mobile-design.md) and [doc/ui-design.md](../doc/ui-design.md). The UI style is Option 1 Classic (blue).
+Android app built with TypeScript, React Native, Expo, Expo Router and NativeWind. The minimum is Android 10 (API 29), and the app is delivered as an APK. See [docs/mobile-design.md](../docs/mobile-design.md) and [docs/ui-design.md](../docs/ui-design.md). The UI style is Option 1 Classic (blue).
 
 > Status: folder skeleton only. The mobile team adds `package.json`, `app.json`, `tsconfig.json` and the NativeWind/Tailwind config (create-expo-app with the Expo Router template).
 
@@ -32,7 +32,7 @@ The root layout plays the `RootNavigator` role: it picks the route group from th
 | Folder | Contents |
 |---|---|
 | `api/` | `ApiClient` (bearer token, `{message}` errors, 401 → sign-out), `AuthService`, `JobService`, `DocumentService`, `ApplicationService`, `CompanyService`, `ProfileService` |
-| `mocks/` | Mock data and handlers that match [doc/api.md](../doc/api.md) |
+| `mocks/` | Mock data and handlers that match [docs/api.md](../docs/api.md) |
 | `context/` | `AuthContext` |
 | `lib/` | `SessionStore` (expo-secure-store), validation, date formatting (UTC → UTC+07:00) |
 | `components/` | Shared UI components |

@@ -27,8 +27,8 @@ The architecture covers the whole system: the Android app, the backend REST API,
 
 ### Constraints
 - **Platform:** an Android APK with a minimum of Android 10 (API 29). Online use only, with no iOS.
-- **Technology:** React Native with Expo, Expo Router, NativeWind and TypeScript for the app. Java with Spring Boot for the backend. PostgreSQL for data. Private object storage for CVs.
-- **Resources:** free tiers only: Render Free (Docker) for the backend, Neon for PostgreSQL and Cloudinary for CV files. No availability or capacity guarantee is assumed.
+- **Technology:** React Native with Expo, Expo Router, NativeWind and TypeScript for the app. Java 21 with Spring Boot 3.5 (Maven) for the backend. PostgreSQL for data and for the CV PDF files.
+- **Resources:** free tiers only: Render Free (Docker) for the backend and Neon for PostgreSQL, which also holds the CV files. No availability or capacity guarantee is assumed.
 - **Scope:** P1 first. P2 (CV photo capture, external contact, administration) only if time allows.
 - **Team and schedule:** four students using RUP + Scrum. Construction ends 13 Dec 2026, so the design must stay simple.
 - **Course requirement:** the architecture follows one well-known style and states how components connect and which language each uses.
@@ -64,13 +64,13 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 ### Architectural style: three-tier client–server
 - **Presentation tier:** the Android app.
 - **Application tier:** the Spring Boot REST backend, layered internally as Controller → Service → Repository.
-- **Data tier:** PostgreSQL plus private file storage.
+- **Data tier:** PostgreSQL, which holds both the relational data and the CV PDF bytes.
 
 **Why this style**
 - It matches the product: one mobile client and one central service that holds all data and business rules.
 - Business rules (one application per job, snapshots, ownership and role checks) run only on the server. This supports security and data integrity.
 - The app and the backend can be built in parallel around a stable REST contract.
-- Each tier can change on its own. For example, the storage provider sits behind the `CVStorage` adapter.
+- Each tier can change on its own. For example, CV storage sits behind the `CVStorage` interface, so a different store only needs a new implementation.
 
 **Rejected alternative:** microservices. Their deployment and communication overhead is not worth it for a four-person team with one release on free tiers. Instead, there is a single backend with clear internal modules.
 
@@ -83,7 +83,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 | Mobile App | Presentation | Student and recruiter screens (admin in P2), input checks, backend calls, login session, P2 camera capture and external contact | TypeScript; React Native, Expo, Expo Router, NativeWind |
 | Backend REST API | Application | REST endpoints, authentication and role authorization, business rules, validation, transactions, coordinating the DB and file storage | Java; Spring Boot, Spring Security, Spring Data JPA |
 | PostgreSQL Database | Data | Accounts, profiles, jobs, applications, status history, document metadata | PostgreSQL on Neon |
-| Private File Storage | Data | CV PDFs stored privately with no public links, reachable only through the backend | Cloudinary (authenticated delivery), called from Java |
+| Private File Storage | Data | CV PDFs stored privately with no public links, reachable only through the backend | Table `cv_file_content` (`bytea`) in the same Neon database, behind `CVStorage` (`DatabaseCVStorage`) |
 
 ### Connections
 
@@ -91,7 +91,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 |---|---|---|
 | Mobile App → Backend | HTTPS, REST + JSON, `multipart/form-data` for CV upload, `Authorization: Bearer <JWT>` | Every use case goes through the API. The app never touches the DB or the storage directly. |
 | Backend → PostgreSQL | JDBC via JPA over TLS | Entity persistence and transactions |
-| Backend → File storage | HTTPS (Cloudinary API) | Upload, signed download links and delete. The backend checks permission before every access. |
+| Backend → File storage | JDBC (same PostgreSQL connection) | The PDF bytes are written in the same transaction as the `cv_version` row and read back for downloads. The backend checks permission before every access. |
 | Mobile App → device services (P2) | Android camera API, email and dialer intents | A scanned CV becomes a PDF on the device and goes through the normal upload. External contact opens the email app or the dialer. |
 
 ### Component details
@@ -105,7 +105,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - There are three roles: Student, Recruiter and Administrator. Administrator accounts cannot be created through public registration.
 - The security filter validates the token and the role. Services then check ownership: a recruiter reads only applications to their own jobs, and a student reads only their own applications.
 - Suspended accounts cannot log in. All traffic uses HTTPS.
-- CV downloads: the backend checks permission and returns a Cloudinary signed URL that expires after about 5 minutes. The app never gets a permanent link.
+- CV downloads: the backend checks permission and then returns the PDF file itself (`application/pdf`). The app never gets a link to the file.
 
 ## 6. Example: UC09 Apply for job across components
 
@@ -122,16 +122,16 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 
 | Element | Choice |
 |---|---|
-| Backend | Spring Boot app in a Docker image on **Render Free** (`https://<service-name>.onrender.com`) |
-| Database | **Neon** PostgreSQL. The connection string is set as an environment variable. |
-| CV storage | **Cloudinary**, with PDF delivery enabled and assets stored as *authenticated*. Keys are set as environment variables. |
-| Mobile | An APK built with Expo and attached to the GitHub release (`v0.1.0`) |
+| Backend | Spring Boot app in a Docker image on **Render Free**, Singapore region (`https://<service-name>.onrender.com`). Health check: `GET /health`. The JVM memory limit is set in the Dockerfile (`-XX:MaxRAMPercentage=75`). |
+| Database | **Neon** PostgreSQL. The connection settings (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`) are set as environment variables. Tables come from `schema.sql` on every start, then Hibernate `ddl-auto=update` (D12). |
+| CV storage | Table `cv_file_content` in the same Neon database (D5). Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB. |
+| Mobile | An APK built with Expo EAS Build (profile `preview`) and attached by hand to the GitHub release (`v0.1.0`) |
 
 **Deployment and demo checks** (Plan v0.3):
 - Set a JVM memory budget and measure startup time on Render Free.
 - Verify that the APK can connect.
-- Send a warm-up request about 5 minutes before a demo, because free instances sleep.
-- Test authenticated PDF access and short-lived signed links.
+- Send a warm-up request about 5 minutes before a demo, because free instances sleep. Optionally, UptimeRobot pings `/health` every 5 minutes during testing and the demo (D13).
+- Test storing and reading a 10 MB PDF, and check that only the owner can download it.
 
 If memory or startup time makes demos unreliable, the team may consider a paid backend plan.
 

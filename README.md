@@ -19,7 +19,7 @@ PartUni is an Android recruitment app. It helps university students find part-ti
 | PA4 focus | Two main use cases, **UC12 Manage job postings** and **UC09 Apply for job**, plus the supporting UC01, UC02, UC04 and UC06–UC08 |
 | PA4 schedule | Integration done before 25/11 → release 25/11 → tests 26–27/11 → packaging 28/11 → submission 29/11 |
 
-See [doc/decisions.md](doc/decisions.md) for the decisions behind this scope.
+See [docs/decisions.md](docs/decisions.md) for the decisions behind this scope.
 
 ## Features
 
@@ -61,9 +61,9 @@ Priority **P1** is the core MVP and is built first. **P2** is built after P1 if 
 | Layer | Technology |
 |---|---|
 | Mobile app | TypeScript, React Native, Expo, Expo Router, NativeWind. Target is an Android APK with a minimum of Android 10 (API 29). |
-| Backend | Java, Spring Boot (REST), Spring Security (JWT), Spring Data JPA |
+| Backend | Java 21, Spring Boot 3.5 (REST), Spring Security (JWT), Spring Data JPA |
 | Database | PostgreSQL (hosted on **Neon**) |
-| CV file storage | **Cloudinary** (authenticated / private delivery) |
+| CV file storage | PostgreSQL on **Neon** (table `cv_file_content`), served only through the backend (D5) |
 | Backend hosting | **Render** (Free plan, Docker) |
 | Testing | JUnit 5, Mockito, API checks against the deployed backend |
 
@@ -80,15 +80,13 @@ flowchart TB
     B[Backend REST API<br/>Java + Spring Boot]
   end
   subgraph D[Data tier]
-    DB[(PostgreSQL - Neon)]
-    FS[[Private CV storage - Cloudinary]]
+    DB[(PostgreSQL - Neon<br/>data + CV PDF bytes)]
   end
   M -- HTTPS REST/JSON, Bearer JWT --> B
   B -- JDBC/JPA over TLS --> DB
-  B -- HTTPS storage API --> FS
 ```
 
-The app never accesses the database or file storage directly. Details are in [doc/architecture.md](doc/architecture.md).
+The app never accesses the database or file storage directly. Details are in [docs/architecture.md](docs/architecture.md).
 
 ## Repository layout
 
@@ -96,25 +94,25 @@ The app never accesses the database or file storage directly. Details are in [do
 partuni/
 ├── backend/   # Spring Boot REST API (Maven, Docker → Render)
 ├── mobile/    # Expo Router app (TypeScript, NativeWind → APK)
-└── doc/       # documentation
+└── docs/      # documentation
 ```
 
-Packages, routes and conventions are described in [doc/repository-structure.md](doc/repository-structure.md).
+Packages, routes and conventions are described in [docs/repository-structure.md](docs/repository-structure.md).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [Requirements & use cases](doc/requirements-and-use-cases.md) | Business rules BR01–BR12, application and vacancy states, use-case diagrams, full UC01–UC19 specifications |
-| [Architecture](doc/architecture.md) | Goals, constraints, architectural style, components, connections, security, deployment |
-| [Backend design](doc/backend-design.md) | Modules, domain model, business workflows, authorization, persistence, error handling, test scenarios |
-| [Mobile design](doc/mobile-design.md) | App structure and class diagrams |
-| [Database](doc/database.md) | ER model, entities, relationships, constraints, CV file storage |
-| [API contract](doc/api.md) | REST endpoints, payloads and error codes (v1.1) |
-| [UI design](doc/ui-design.md) | Screen designs and the chosen visual option |
-| [Project plan](doc/project-plan.md) | Phases, sprints, roles, tasks, risks, resources |
-| [Decision log](doc/decisions.md) | Agreed decisions, resolved conflicts and open questions |
-| [Repository structure](doc/repository-structure.md) | Monorepo layout and coding conventions |
+| [Requirements & use cases](docs/requirements-and-use-cases.md) | Business rules BR01–BR12, application and vacancy states, use-case diagrams, full UC01–UC19 specifications |
+| [Architecture](docs/architecture.md) | Goals, constraints, architectural style, components, connections, security, deployment |
+| [Backend design](docs/backend-design.md) | Modules, domain model, business workflows, authorization, persistence, error handling, test scenarios |
+| [Mobile design](docs/mobile-design.md) | App structure and class diagrams |
+| [Database](docs/database.md) | ER model, entities, relationships, constraints, CV file storage |
+| [API contract](docs/api.md) | REST endpoints, payloads and error codes (PA4 contract v1.1, 25 Nov) |
+| [UI design](docs/ui-design.md) | Screen designs and the chosen visual option |
+| [Project plan](docs/project-plan.md) | Phases, sprints, roles, tasks, risks, resources |
+| [Decision log](docs/decisions.md) | Agreed decisions, resolved conflicts and open questions |
+| [Repository structure](docs/repository-structure.md) | Monorepo layout and coding conventions |
 
 The original course deliverables (.docx / .pdf) are not stored in this repository. These Markdown files are the consolidated version.
 

@@ -13,7 +13,7 @@ Design owner: Châu Vũ Trung. Reviewers: Hải (architecture), Thái (Mobile/Ba
 
 ## 2. Layered structure
 
-The request path is: Android client → HTTPS REST → **Controller** → **Service** → **Repository** / **Storage access** → PostgreSQL / Cloudinary. Authentication and authorization happen before any protected data is returned or changed. Everything is one deployable application, and the modules are not microservices.
+The request path is: Android client → HTTPS REST → **Controller** → **Service** → **Repository** / **Storage access** → PostgreSQL (relational data and CV PDF bytes). Authentication and authorization happen before any protected data is returned or changed. Everything is one deployable application, and the modules are not microservices. Stack (D11): Java 21, Spring Boot 3.5, Maven; Spring Web, Security, Data JPA, Validation, the PostgreSQL driver, jjwt and BCrypt, plus PDFBox for PDF checks.
 
 ![Backend layers](images/backend-layers.png)
 
@@ -45,7 +45,7 @@ The request path is: Android client → HTTPS REST → **Controller** → **Serv
 | Domain | `Account`, `CurrentProfile`, `PortfolioLink`, `Company`, `CVVersion`, `JobPosting`, `Application`, `SubmittedInformation`, `ApplicationStatusHistory` |
 | Enumerations | `Role` (STUDENT, RECRUITER, ADMINISTRATOR*), `ApplicationStatus` (PENDING, ACCEPTED, REJECTED), `JobStatus` (DRAFT, PUBLISHED, CLOSED), `Visibility` (VISIBLE, HIDDEN) |
 | Repositories | `AccountRepository`, `CurrentProfileRepository`, `PortfolioLinkRepository`, `CompanyRepository`, `CVVersionRepository`, `JobRepository`, `ApplicationRepository`, `ApplicationStatusHistoryRepository` |
-| Storage | `CVStorage` (interface), with a Cloudinary implementation |
+| Storage | `CVStorage` (interface), implemented by `DatabaseCVStorage` (stores the bytes in table `cv_file_content`) |
 
 \* The domain class diagram shows only Student and Recruiter. ADMINISTRATOR is added for P2 and is never granted by public registration.
 
@@ -112,7 +112,7 @@ The Backend Design Draft refers to five rule diagrams (D1–D5): Application Sta
 
 ### D5 Job lifecycle and eligibility
 - The states are Draft, Published and Closed. Eligibility for applications is a separate check.
-- Publishing and reopening need valid job data, a complete company profile, ownership and a future deadline. Verification is not required.
+- Publishing needs valid job data, a complete company profile, ownership and a future deadline. Reopening checks only that the new deadline is in the future; to keep reopened jobs valid, editing a Closed job rechecks the publish rules except the deadline. Verification is not required.
 - Visibility, an active recruiter and the deadline also control search and new submissions (BR07–BR08).
 - Expiry does **not** change the publication state automatically.
 - Closing, hiding or expiry keep existing applications. Hiding and suspension are P2 controls.
@@ -135,22 +135,20 @@ The Backend Design Draft refers to five rule diagrams (D1–D5): Application Sta
 | Recruiter application view or decision | The recruiter owns the application's job. A decision also requires the current status to be Pending. |
 | Submitted PDF | The application-level permission is rechecked on every download. A client-supplied file key never grants access. |
 
-**Resolved (D5):** the app uploads the PDF to the backend as multipart. The backend stores it in Cloudinary as an *authenticated* asset. For downloads, the backend checks permission and returns a signed URL that expires after about 5 minutes. Files never become public objects.
+**Resolved (D5):** the app uploads the PDF to the backend as multipart. The backend stores the bytes in PostgreSQL (table `cv_file_content`, behind `CVStorage`). For downloads, the backend checks permission and then returns the PDF file itself. There is no public or signed link. Cloudinary was dropped: Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB, and moving to another store later only needs a new `CVStorage` implementation.
 
 ## 7. Persistence and CV storage
 
-- PostgreSQL holds the relational data, and Cloudinary holds the PDF bytes. The database stores file metadata and exact version references.
+- PostgreSQL holds both the relational data and the PDF bytes: metadata and exact version references in `cv_version`, the bytes in `cv_file_content`.
 - Snapshots are stored as JSONB (`profile_snapshot`, `portfolio_snapshot`) in `SubmittedInformation` (see [database.md](database.md)).
 - Required relational changes happen in one database transaction.
+- Schema (D12): `schema.sql` (`CREATE TABLE IF NOT EXISTS`) runs on every start and creates the tables, constraints and indexes; Hibernate `ddl-auto=update` then adds anything missing. There is no migration tool.
 
-**Cross-store consistency**
-1. Validate and store the selected PDF privately. Confirm that a durable, usable version exists before any submission can reference it.
+**Consistency**
+1. Validate the PDF, then write the `cv_version` row and its `cv_file_content` bytes in one transaction. A failed upload leaves no CV row, so there is never a CV that looks usable without a file.
 2. In one relational transaction, recheck eligibility, enforce the student–job uniqueness constraint, and save the application, the snapshot and the version reference.
 3. After commit, report the saved application. A lost response is resolved by looking up the existing student–job record.
-4. The database and the object store do not share a transaction:
-   - A failed upload must never leave a CV that looks usable.
-   - If the object is stored but the database write fails, the object is unreferenced. Mark it for later cleanup once it is confirmed that nothing references it.
-   - **Never** delete a referenced submitted version as compensation.
+4. File content rows are never deleted. Removing a CV from the library only sets `archived_at`, so submitted applications keep their file. **Never** delete a referenced submitted version.
 
 ## 8. Validation and error handling
 
@@ -160,12 +158,12 @@ Input is validated at the request boundary, and business rules are checked again
 |---|---|
 | Invalid input (400) | Identify the fields to fix without changing saved data. Validate contacts, labelled HTTP/HTTPS URLs, and PDF content and size. |
 | Unauthenticated / forbidden (401/403) | Refuse without returning any application, profile or file content. Require sign-in again when the token is no longer valid. |
-| Not found (404) | Also used for resources the caller does not own, so their existence is not leaked |
+| Not found (404) | Also used for CVs and applications the caller does not own, so their existence is not leaked |
 | Business conflict (409) | The job no longer accepts applications, or the decision changed. A submission retry returns the existing application (200). |
 | Infrastructure failure | Report it as failed, keep confirmed data and offer a safe retry. Never show a failed refresh as an empty result. |
 
 - Error body: `{"message": "human-readable text", "fields": {...}}`. `fields` is optional and sent with 400 only. It maps each invalid request field to a reason (A15, see [api.md](api.md)).
-- 404 is used for resources the caller does not own. 403 is used only for the wrong role, or for a suspended account at login (A2).
+- 404 is used for CVs and applications the caller does not own. A recruiter job endpoint returns 403 for a job owned by another recruiter and 404 for a job that does not exist (PA4 contract v1.1). 403 is also used for the wrong role and for a suspended account at login.
 - Logs record the operation and a correlation ID, and exclude credentials, CV contents and unnecessary personal data.
 - Deadline comparisons use one server-side instant. Deadlines are displayed in Vietnam time (UTC+07:00).
 - **Resolved (BR09/D7):** keyword search matches title, company name and description.
@@ -182,7 +180,7 @@ Unit tests use JUnit 5 and Mockito. Integration tests must use real database con
 | Wrong student or unrelated recruiter | No application details or PDF are disclosed |
 | Invalid PDF or unavailable job | No new application, with useful feedback |
 | Concurrent Accept and Reject | Only the decision that is valid against the saved Pending state commits |
-| Upload failure, DB failure or lost response | No partial submission. The retry resolves the existing data, and cleanup keeps referenced files. |
+| Upload failure, DB failure or lost response | No partial submission or CV row. The retry resolves the existing data, and referenced files are kept. |
 | Unverified company with valid data | Can still publish (P1) |
 
 When tests run, record the environment, sample data, actual results and unresolved defects. NFR02 sets no response-time guarantee, so measure a trial first.
@@ -192,13 +190,13 @@ When tests run, record the environment, sample data, actual results and unresolv
 | Topic | Status |
 |---|---|
 | Token lifecycle | **Resolved:** JWT, 24 h, no refresh, client-side logout (D4) |
-| Upload/download transport | **Resolved:** multipart upload through the backend, ~5-minute signed download URL (D5) |
+| Upload/download transport | **Resolved:** multipart upload through the backend; download returns the PDF file after a permission check (D5) |
 | Upload during Apply | **Resolved:** Apply selects an existing library CV (`cvVersionId`), with no inline upload (api.md: the `POST /jobs/{jobId}/applications` body is `{cvVersionId, coverNote?}`) |
 | Decision correction | **Resolved:** Accepted and Rejected are final (BR10) |
 | Snapshot and CV library representation | **Resolved:** JSONB snapshot table plus `CVVersion.archived_at` for library removal (ER model) |
 | Search semantics | **Resolved:** title, company and description, with city, salary and skills filters (D7). Schedule filters and paging are still to come. |
-| Providers and deployment | **Resolved:** Render, Neon, Cloudinary |
-| Cross-store failure recovery | **Open:** staging, confirmation and cleanup rules for unreferenced files |
+| Providers and deployment | **Resolved:** Render Free (Docker, Singapore, `/health`), Neon for data and CV files (D5, D13) |
+| File and record consistency | **Resolved:** the CV row and its bytes are in the same database and written in one transaction, so there are no unreferenced files to clean up (D5) |
 | Concurrency | **Open:** the locking or version-check mechanism (the ER model has `Application.version_no` for optimistic locking) |
 | Audit/decision history display | **Open:** how much of the actor, time and message history the UI shows |
 | UC13–UC15 endpoints | **Open:** not in API contract v1.0 |

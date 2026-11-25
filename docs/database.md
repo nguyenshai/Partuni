@@ -3,21 +3,22 @@
 Sources: *PartUni ER Model (Sprint 3)* and *SAD v0.4 §4.3–4.4*. The `JobPosting` columns are updated to match the [API contract](api.md) (see the note below).
 
 ## 1. Responsibilities
-- PostgreSQL (hosted on **Neon**) stores accounts, profiles, jobs, applications, status history and CV metadata.
+- PostgreSQL (hosted on **Neon**) stores accounts, profiles, jobs, applications, status history, CV metadata and the CV PDF bytes.
+- The schema comes from `backend/src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS`), which runs on every backend start; Hibernate `ddl-auto=update` then adds anything missing (D12). There is no migration tool.
 - Records stay consistent through primary keys, foreign keys and unique constraints.
 - Only the backend accesses the database, through JDBC/JPA over TLS.
 - IDs are UUIDs. Timestamps are stored in UTC.
 
 ## 2. ER model
 
-There are nine entities. The `StudentProfile` entity is the `CurrentProfile` class in the backend design.
+There are nine entities in the ER model, plus the storage table `cv_file_content` (§6) and the skill-tag table `job_posting_skill` that holds `JobPosting.skills`. The `StudentProfile` entity is the `CurrentProfile` class in the backend design.
 
 ### Accounts, profiles and job postings
 An Account has a role and an account state.
 - A student account has at most one `StudentProfile`.
 - A recruiter account has at most one `Company`, and a company can publish many `JobPosting` records.
 - A `StudentProfile` has many `PortfolioLink` and `CVVersion` records.
-- Each `CVVersion` is one PDF. PostgreSQL stores its metadata and private object key, and the bytes are in Cloudinary.
+- Each `CVVersion` is one PDF. PostgreSQL stores its metadata and private object key, and the bytes are in the `cv_file_content` table.
 
 ![ER model – accounts, profiles and jobs](images/er-1-accounts-profiles-jobs.png)
 
@@ -39,11 +40,12 @@ An Account has a role and an account state.
 | **StudentProfile** | `student_account_id` (PK, FK → Account), `full_name`, `contact_email`, `phone?`, `education`, `skills`, `experience`, `availability` |
 | **PortfolioLink** | `portfolio_link_id` (PK), `student_account_id` (FK), `label`, `url` (HTTP/HTTPS), `created_at` |
 | **CVVersion** | `cv_version_id` (PK), `student_account_id` (FK), `display_name`, `original_filename`, `private_object_key` (unique), `size_bytes`, `mime_type` (`application/pdf`), `uploaded_at`, `archived_at?` |
-| **Company** | `company_id` (PK), `recruiter_account_id` (FK, unique), `name`, `description`, `city`, `contact_email`, `website?`, `phone?` |
+| **Company** | `company_id` (PK), `recruiter_account_id` (FK, unique), `name`, `description`, `city`, `contact_email`, `website?`, `phone?`, `industry?` (VARCHAR 100, added for `companyIndustry` in contract v1.1) |
 | **JobPosting** | `job_id` (PK), `company_id` (FK), `title`, `description`, `requirements`, `skills` (list of tags), `city`, `employment_type` (PART_TIME/INTERNSHIP/FULL_TIME), `work_arrangement` (ON_SITE/REMOTE/HYBRID), `schedule`, `salary_min?`, `salary_max?` (VND per month), `deadline_at`, `publication_state` (DRAFT/PUBLISHED/CLOSED), `visibility` (VISIBLE/HIDDEN), `created_at`, `published_at?` |
 | **Application** | `application_id` (PK), `student_account_id` (FK), `job_id` (FK), `submitted_cv_version_id` (FK), `status` (PENDING/ACCEPTED/REJECTED), `submitted_at`, `version_no` (optimistic locking) |
 | **SubmittedInformation** | `application_id` (PK, FK), `profile_snapshot` (JSONB), `portfolio_snapshot` (JSONB), `cover_note?`, `captured_at` |
 | **ApplicationStatusHistory** | `history_id` (PK), `application_id` (FK), `actor_account_id` (FK), `status_from?`, `status_to`, `message?`, `changed_at` |
+| **cv_file_content** (storage table) | `cv_version_id` (PK, FK → CVVersion), `content` (`bytea`, NOT NULL) |
 
 `?` = optional.
 
@@ -89,20 +91,21 @@ P2 records are not modelled yet: company verification requests and posting moder
   - Recruiters read only the applications to their own company's jobs.
 - **Restricted values:** role, account state, application status, publication state and visibility are enumerations.
 
-## 6. Private file storage (Cloudinary)
-- Stores student CV PDFs, including PDFs built by the P2 photo capture, as **authenticated** (non-public) assets.
-- The file of every submitted application stays available to the authorized recruiter, even if the student removes the CV from their library.
-- Only the backend reads and writes the storage. The app never gets a permanent link. Downloads go through a backend permission check and a signed URL that expires after about 5 minutes.
+## 6. Private file storage (`cv_file_content`)
+- Stores student CV PDFs, including PDFs built by the P2 photo capture, in the table `cv_file_content (cv_version_id, content bytea)` in the same Neon database (D5).
+- The `cv_version` row and its content row are written in one transaction, so a failed upload leaves no CV row. `private_object_key` is `cv_file_content/<id>`.
+- Content rows are never changed or deleted. Removing a CV from the library only sets `archived_at`, so the file of every submitted application stays available to the authorized recruiter.
+- Only the backend reads and writes the storage. Downloads go through a backend permission check, then the backend returns the PDF itself. The app never gets a link to the file.
 - The backend checks the file type and the 10 MB size limit before storing a file.
-- The database keeps only metadata and the storage key (`private_object_key`).
-- The provider sits behind the backend `CVStorage` interface, so it can be replaced without changing the services.
+- Why the database: Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB.
+- Storage sits behind the backend `CVStorage` interface (`DatabaseCVStorage`), so moving to another store later only needs a new implementation.
 
 ## 7. Seed data (PA4 test environment)
 
-Minh loads this data on Neon:
+Minh loads this data on Neon with one seed SQL file, run once in the Neon SQL Editor (D12):
 - 1 student account.
 - 1 recruiter account with a complete company.
-- ≥ 4 published jobs with different cities, salaries and skills.
+- ≥ 4 published jobs with varied city, salary and skills.
 - 1 closed job, 1 expired job and 1 hidden job.
 
-The test accounts are shared with the team. Cloudinary PDF delivery is enabled, and a 10 MB upload has been tested.
+Minh shares the test accounts with the team, creates `cv_file_content` and tests storing and reading a 10 MB PDF.
