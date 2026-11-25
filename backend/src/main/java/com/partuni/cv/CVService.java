@@ -7,8 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,7 +16,6 @@ import java.util.UUID;
 @Service
 public class CVService {
 
-    static final Duration DOWNLOAD_TTL = Duration.ofMinutes(5);
     private static final int MAX_NAME = 255;
 
     private final CVVersionRepository cvs;
@@ -39,13 +36,8 @@ public class CVService {
                 .stream().map(CVResponse::from).toList();
     }
 
-    /**
-     * Validates, stores the file, then records it. If the database write fails after the file was
-     * stored, the object is unreferenced and only wastes space; no usable CV ever points at a
-     * missing file (backend-design §7).
-     * <p>Deliberately not {@code @Transactional}: the remote upload must not hold a pooled database
-     * connection. The single insert runs in the repository's own short transaction.
-     */
+    /** Validates, then records the metadata and the bytes in one transaction (D5). */
+    @Transactional
     public CVResponse upload(UUID studentId, byte[] bytes, String originalFilename, String displayName) {
         validator.validate(bytes);
         String filename = baseName(originalFilename);
@@ -53,9 +45,9 @@ public class CVService {
         if (name.length() > MAX_NAME) {
             throw new BadRequestException("Display name is too long", Map.of("displayName", "At most 255 characters"));
         }
-        String key = storage.store(bytes, filename);
-        CVVersion cv = new CVVersion(studentId, name, filename, key, bytes.length, clock.instant());
-        return CVResponse.from(cvs.save(cv));
+        CVVersion cv = cvs.saveAndFlush(new CVVersion(studentId, name, filename, bytes.length, clock.instant()));
+        storage.store(cv.getId(), bytes);
+        return CVResponse.from(cv);
     }
 
     /** Removes the CV from the library only; the file stays for submitted applications. */
@@ -65,11 +57,13 @@ public class CVService {
         cv.archive(clock.instant());
     }
 
+    /** Returns the PDF itself after the ownership check (D5). */
     @Transactional(readOnly = true)
-    public DownloadResponse download(UUID studentId, UUID cvId) {
+    public CVFile download(UUID studentId, UUID cvId) {
         CVVersion cv = ownedInLibrary(studentId, cvId);
-        Instant expiresAt = clock.instant().plus(DOWNLOAD_TTL);
-        return new DownloadResponse(storage.signedDownloadUrl(cv.getPrivateObjectKey(), expiresAt).toString(), expiresAt);
+        byte[] content = storage.load(cv.getId())
+                .orElseThrow(() -> new IllegalStateException("No stored file for CV " + cv.getId()));
+        return new CVFile(cv.getOriginalFilename(), content);
     }
 
     /** For applying (UC09): 404 if missing or not owned, 400 if removed from the library. */

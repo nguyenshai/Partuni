@@ -243,18 +243,35 @@ class RecruiterJobControllerIT extends PostgresIT {
     }
 
     @Test
-    void otherRecruitersJob404() throws Exception {
+    void otherRecruitersJob403UnknownJob404() throws Exception {
         String id = createPublished(recruiter);
         String other = recruiterWithCompany(true);
-        call(other, get("/recruiter/jobs/" + id)).andExpect(status().isNotFound());
+        call(other, get("/recruiter/jobs/" + id)).andExpect(status().isForbidden());
         call(other, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON).content(validJob(future(7))))
-                .andExpect(status().isNotFound());
-        call(other, post("/recruiter/jobs/" + id + "/publish")).andExpect(status().isNotFound());
-        call(other, post("/recruiter/jobs/" + id + "/close")).andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
+        call(other, post("/recruiter/jobs/" + id + "/publish")).andExpect(status().isForbidden());
+        call(other, post("/recruiter/jobs/" + id + "/close")).andExpect(status().isForbidden());
         call(other, post("/recruiter/jobs/" + id + "/reopen").contentType(MediaType.APPLICATION_JSON)
-                .content(json("deadline", future(9)))).andExpect(status().isNotFound());
-        call(other, delete("/recruiter/jobs/" + id)).andExpect(status().isNotFound());
+                .content(json("deadline", future(9)))).andExpect(status().isForbidden());
+        call(other, delete("/recruiter/jobs/" + id)).andExpect(status().isForbidden());
         call(other, get("/recruiter/jobs/" + UUID.randomUUID())).andExpect(status().isNotFound());
+        call(other, put("/recruiter/jobs/" + UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON)
+                .content(validJob(future(7)))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void putOnClosedJobKeepsPublishRulesExceptDeadline() throws Exception {
+        String id = createPublished(recruiter);
+        call(recruiter, post("/recruiter/jobs/" + id + "/close")).andExpect(status().isOk());
+
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(json("title", "Only a title")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.description").isNotEmpty());
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(validJob(Instant.now().minus(Duration.ofDays(1)).toString())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("CLOSED"));
     }
 
     @Test

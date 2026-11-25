@@ -11,7 +11,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      # D12: Hibernate adds missing tables/columns; db/schema.sql (CREATE IF NOT EXISTS) runs first.
+      ddl-auto: update
     properties:
       hibernate:
         jdbc:

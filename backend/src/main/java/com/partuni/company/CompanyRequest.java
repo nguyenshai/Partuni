@@ -13,7 +13,8 @@ public record CompanyRequest(
         @Pattern(regexp = Emails.REGEX, message = "Invalid email")
         @Size(max = 254) String contactEmail,
         @Size(max = 2048) String website,
-        @Size(max = 30) String phone) {
+        @Size(max = 30) String phone,
+        @Size(max = 100) String industry) {
 
     public CompanyRequest {
         name = trim(name);
@@ -22,6 +23,7 @@ public record CompanyRequest(
         contactEmail = contactEmail == null ? null : contactEmail.trim();
         website = blankToNull(website);
         phone = blankToNull(phone);
+        industry = blankToNull(industry);
     }
 
     private static String trim(String s) {

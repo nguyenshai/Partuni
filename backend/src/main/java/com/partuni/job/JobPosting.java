@@ -165,17 +165,21 @@ public class JobPosting {
         status = JobStatus.CLOSED;
     }
 
-    /** Same checks as publish (A3) with the new deadline; on failure nothing changes. */
-    public void reopen(Instant newDeadline, Instant now, boolean companyComplete) {
+    /**
+     * PA4 contract v1.1: reopen only checks that the new deadline is in the future; on failure nothing
+     * changes. The other publish rules still hold because PUT re-checks them on a closed job too.
+     */
+    public void reopen(Instant newDeadline, Instant now) {
         requireState(JobStatus.CLOSED, "Only a closed job can be reopened");
-        Instant previous = deadline;
-        deadline = toMinute(newDeadline);
-        try {
-            requirePublishable(now, companyComplete);
-        } catch (BadRequestException e) {
-            deadline = previous;
-            throw e;
+        if (newDeadline == null) {
+            throw new BadRequestException("Deadline is required", Map.of("deadline", "Deadline is required"));
         }
+        Instant truncated = toMinute(newDeadline);
+        if (!truncated.isAfter(now)) {
+            throw new BadRequestException("Deadline must be in the future",
+                    Map.of("deadline", "Deadline must be in the future"));
+        }
+        deadline = truncated;
         status = JobStatus.PUBLISHED;
     }
 

@@ -60,7 +60,11 @@ code="$(curl -s -o .smoke_body -w '%{http_code}' -X POST "$BASE/cvs" -H "Authori
 echo "POST /cvs -> $code"; cat .smoke_body; echo
 [ "$code" = "201" ] || { echo "Expected 201"; exit 1; }
 CV="$(field id)"
-call GET "/cvs/$CV/download" 200 "$STU"
+# D5: the download is the PDF itself, not JSON.
+ctype="$(curl -s -o .smoke_body -w '%{http_code} %{content_type}' "$BASE/cvs/$CV/download" -H "Authorization: Bearer $STU")"
+echo "GET /cvs/$CV/download -> $ctype"
+case "$ctype" in "200 application/pdf"*) ;; *) echo "Expected 200 application/pdf"; exit 1 ;; esac
+[ "$(head -c 5 .smoke_body)" = "%PDF-" ] || { echo "Downloaded body is not a PDF"; exit 1; }
 
 step "Student applies (UC09), retry returns the same application"
 call POST "/jobs/$JOB/applications" 201 "$STU" "{\"cvVersionId\":\"$CV\",\"coverNote\":\"Smoke test\"}"

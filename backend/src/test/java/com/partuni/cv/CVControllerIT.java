@@ -2,7 +2,7 @@ package com.partuni.cv;
 
 import com.jayway.jsonpath.JsonPath;
 import com.partuni.common.storage.CVStorage;
-import com.partuni.common.storage.InMemoryCVStorage;
+import com.partuni.common.storage.DatabaseCVStorage;
 import com.partuni.support.Pdfs;
 import com.partuni.support.PostgresIT;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,12 +15,15 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** UC04 narrowed (D6): list, upload, remove, plus signed download (D5). Storage is in-memory here. */
+/** UC04 narrowed (D6): list, upload, remove, plus direct PDF download (D5, bytes in cv_file_content). */
 class CVControllerIT extends PostgresIT {
 
     @Autowired
@@ -51,8 +54,8 @@ class CVControllerIT extends PostgresIT {
     }
 
     @Test
-    void storageIsInMemoryInTests() {
-        assertThat(storage).isInstanceOf(InMemoryCVStorage.class);
+    void storageIsTheDatabase() {
+        assertThat(storage).isInstanceOf(DatabaseCVStorage.class);
     }
 
     @Test
@@ -67,9 +70,9 @@ class CVControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.uploadedAt").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
 
-        String key = jdbc.queryForObject("select private_object_key from cv_version where cv_version_id = ?",
-                String.class, UUID.fromString(JsonPath.read(body, "$.id")));
-        assertThat(((InMemoryCVStorage) storage).contains(key)).isTrue();
+        byte[] stored = jdbc.queryForObject("select content from cv_file_content where cv_version_id = ?",
+                byte[].class, UUID.fromString(JsonPath.read(body, "$.id")));
+        assertThat(stored).isEqualTo(pdf);
     }
 
     @Test
@@ -120,10 +123,9 @@ class CVControllerIT extends PostgresIT {
         String id = uploadOk(student, "cv.pdf");
         mvc.perform(delete("/cvs/" + id).header("Authorization", bearer(student))).andExpect(status().isNoContent());
 
-        var row = jdbc.queryForMap("select archived_at, private_object_key from cv_version where cv_version_id = ?",
-                UUID.fromString(id));
-        assertThat(row.get("archived_at")).isNotNull();
-        assertThat(((InMemoryCVStorage) storage).contains((String) row.get("private_object_key"))).isTrue();
+        assertThat(jdbc.queryForObject("select archived_at from cv_version where cv_version_id = ?",
+                java.sql.Timestamp.class, UUID.fromString(id))).isNotNull();
+        assertThat(storage.load(UUID.fromString(id))).isPresent();
     }
 
     @Test
@@ -143,12 +145,27 @@ class CVControllerIT extends PostgresIT {
     }
 
     @Test
-    void downloadReturnsUrlAndExpiresAt() throws Exception {
-        String id = uploadOk(student, "cv.pdf");
-        mvc.perform(get("/cvs/" + id + "/download").header("Authorization", bearer(student)))
+    void downloadReturnsThePdfItself() throws Exception {
+        byte[] pdf = Pdfs.valid();
+        String body = upload(student, "Nguyễn CV.pdf", pdf, null).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(body, "$.id");
+
+        byte[] downloaded = mvc.perform(get("/cvs/" + id + "/download").header("Authorization", bearer(student)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.url").isNotEmpty())
-                .andExpect(jsonPath("$.expiresAt").isNotEmpty());
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("attachment")))
+                .andExpect(header().string("Content-Disposition", containsString("filename*=UTF-8''")))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(downloaded).isEqualTo(pdf);
+    }
+
+    @Test
+    void downloadOfRemovedCv404() throws Exception {
+        String id = uploadOk(student, "cv.pdf");
+        mvc.perform(delete("/cvs/" + id).header("Authorization", bearer(student))).andExpect(status().isNoContent());
+        mvc.perform(get("/cvs/" + id + "/download").header("Authorization", bearer(student)))
+                .andExpect(status().isNotFound());
     }
 
     @Test

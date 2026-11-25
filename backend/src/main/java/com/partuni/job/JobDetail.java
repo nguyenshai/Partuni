@@ -12,11 +12,13 @@ public record JobDetail(
         String city,
         EmploymentType employmentType,
         WorkArrangement workArrangement,
+        String salary,
         Long salaryMin,
         Long salaryMax,
         Instant deadline,
         Instant postedAt,
         List<String> skills,
+        String companyIndustry,
         String description,
         String requirements,
         String schedule,
@@ -27,8 +29,10 @@ public record JobDetail(
 
     public static JobDetail from(JobPosting job, Instant now, boolean ownerActive, UUID myApplicationId) {
         return new JobDetail(job.getId(), job.getTitle(), job.getCompany().getName(), job.getCity(),
-                job.getEmploymentType(), job.getWorkArrangement(), job.getSalaryMin(), job.getSalaryMax(),
-                job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()), job.getDescription(),
+                job.getEmploymentType(), job.getWorkArrangement(),
+                SalaryText.format(job.getSalaryMin(), job.getSalaryMax()), job.getSalaryMin(), job.getSalaryMax(),
+                job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
+                job.getCompany().getIndustry(), job.getDescription(),
                 job.getRequirements(), job.getSchedule(), job.getStatus(), job.getVisibility(),
                 job.acceptsApplications(now, ownerActive), myApplicationId);
     }

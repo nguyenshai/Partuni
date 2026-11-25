@@ -44,13 +44,14 @@ public class CVVersion {
     protected CVVersion() {
     }
 
-    public CVVersion(UUID studentAccountId, String displayName, String originalFilename, String privateObjectKey,
+    public CVVersion(UUID studentAccountId, String displayName, String originalFilename,
                      long sizeBytes, Instant uploadedAt) {
         this.id = UUID.randomUUID();
         this.studentAccountId = studentAccountId;
         this.displayName = displayName;
         this.originalFilename = originalFilename;
-        this.privateObjectKey = privateObjectKey;
+        // The bytes are in cv_file_content under the same id (D5); the key just points there.
+        this.privateObjectKey = "cv_file_content/" + id;
         this.sizeBytes = sizeBytes;
         this.mimeType = "application/pdf";
         this.uploadedAt = uploadedAt;

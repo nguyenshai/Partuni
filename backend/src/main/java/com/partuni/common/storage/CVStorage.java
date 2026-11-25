@@ -1,17 +1,17 @@
 package com.partuni.common.storage;
 
-import java.net.URI;
-import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
- * Private storage for CV PDFs (database.md §6). Only the backend reads and writes it; the app only
- * ever gets a short-lived signed URL after the service has checked permission (D5).
+ * Private storage for CV PDFs (D5). Only the backend reads and writes it; downloads go through a
+ * permission check in the service. Moving to another file store later only means a new implementation.
  */
 public interface CVStorage {
 
-    /** Stores the bytes privately and returns the object key to keep in cv_version.private_object_key. */
-    String store(byte[] pdf, String originalFilename);
+    /** Stores the bytes of one CV version. Joins the caller's transaction. */
+    void store(UUID cvVersionId, byte[] pdf);
 
-    /** A URL that grants read access to the object until {@code expiresAt}. */
-    URI signedDownloadUrl(String objectKey, Instant expiresAt);
+    /** The stored bytes, or empty if nothing was stored for this version. */
+    Optional<byte[]> load(UUID cvVersionId);
 }

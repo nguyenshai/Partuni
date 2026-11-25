@@ -37,7 +37,7 @@ class JobSearchControllerIT extends PostgresIT {
         mvc.perform(put("/recruiter/company").header("Authorization", bearer(recruiter))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json("name", "Phuc Long Tea", "description", "Tea chain", "city", "Ho Chi Minh City",
-                                "contactEmail", "hr@phuclong.test")))
+                                "contactEmail", "hr@phuclong.test", "industry", "Food & Beverage")))
                 .andExpect(status().isOk());
         student = newToken("STUDENT");
         city = "City-" + UUID.randomUUID().toString().substring(0, 8);
@@ -90,6 +90,7 @@ class JobSearchControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$[0].city").value(city))
                 .andExpect(jsonPath("$[0].employmentType").value("PART_TIME"))
                 .andExpect(jsonPath("$[0].workArrangement").value("ON_SITE"))
+                .andExpect(jsonPath("$[0].salary").value("3.000.000 - 5.000.000 VND/tháng"))
                 .andExpect(jsonPath("$[0].salaryMin").value(3000000))
                 .andExpect(jsonPath("$[0].salaryMax").value(5000000))
                 .andExpect(jsonPath("$[0].deadline").isNotEmpty())
@@ -212,6 +213,8 @@ class JobSearchControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.state").value("PUBLISHED"))
                 .andExpect(jsonPath("$.visibility").value("VISIBLE"))
                 .andExpect(jsonPath("$.salaryMax").isEmpty())
+                .andExpect(jsonPath("$.salary").value("Từ 3.000.000 VND/tháng"))
+                .andExpect(jsonPath("$.companyIndustry").value("Food & Beverage"))
                 .andExpect(jsonPath("$.acceptingApplications").value(true))
                 .andExpect(jsonPath("$.myApplicationId").isEmpty());
     }

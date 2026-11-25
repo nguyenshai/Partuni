@@ -35,6 +35,9 @@ public class Company {
     @Column(length = 30)
     private String phone;
 
+    @Column(length = 100)
+    private String industry;
+
     protected Company() {
     }
 
@@ -43,13 +46,15 @@ public class Company {
         this.recruiterAccountId = recruiterAccountId;
     }
 
-    public void update(String name, String description, String city, String contactEmail, String website, String phone) {
+    public void update(String name, String description, String city, String contactEmail, String website, String phone,
+                       String industry) {
         this.name = name;
         this.description = description;
         this.city = city;
         this.contactEmail = contactEmail;
         this.website = website;
         this.phone = phone;
+        this.industry = industry;
     }
 
     /** A11: name, description and city are non-blank and contactEmail is a valid email. */
@@ -91,5 +96,9 @@ public class Company {
 
     public String getPhone() {
         return phone;
+    }
+
+    public String getIndustry() {
+        return industry;
     }
 }

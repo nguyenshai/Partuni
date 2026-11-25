@@ -3,6 +3,7 @@ package com.partuni.job;
 import com.partuni.auth.Account;
 import com.partuni.auth.AccountRepository;
 import com.partuni.common.error.BadRequestException;
+import com.partuni.common.error.ForbiddenException;
 import com.partuni.common.error.NotFoundException;
 import com.partuni.company.Company;
 import com.partuni.company.CompanyService;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -61,13 +63,23 @@ public class JobService {
         return detail(jobs.save(job));
     }
 
-    /** Replaces all fields; a published job must still satisfy the publish rules. */
+    /**
+     * Replaces all fields. A job that has been published (PUBLISHED or CLOSED) must still satisfy the
+     * publish rules; a closed job may keep a past deadline, since reopen sets a new one.
+     */
     @Transactional
     public JobDetail update(UUID recruiterId, UUID jobId, JobInput input) {
         JobPosting job = owned(recruiterId, jobId);
         job.apply(input);
         if (job.getStatus() == JobStatus.PUBLISHED) {
             job.requirePublishable(clock.instant(), job.getCompany().isComplete());
+        } else if (job.getStatus() == JobStatus.CLOSED) {
+            Map<String, String> errors = new LinkedHashMap<>(
+                    job.validateForPublish(clock.instant(), job.getCompany().isComplete()));
+            errors.remove("deadline");
+            if (!errors.isEmpty()) {
+                throw new BadRequestException("Invalid data: " + String.join(", ", errors.keySet()), errors);
+            }
         }
         return detail(job);
     }
@@ -89,7 +101,7 @@ public class JobService {
     @Transactional
     public JobDetail reopen(UUID recruiterId, UUID jobId, Instant deadline) {
         JobPosting job = owned(recruiterId, jobId);
-        job.reopen(deadline, clock.instant(), job.getCompany().isComplete());
+        job.reopen(deadline, clock.instant());
         return detail(job);
     }
 
@@ -141,10 +153,13 @@ public class JobService {
         return accounts.findById(job.getCompany().getRecruiterAccountId()).map(Account::isActive).orElse(false);
     }
 
+    /** PA4 contract v1.1: 404 if the job does not exist, 403 if it belongs to another recruiter. */
     private JobPosting owned(UUID recruiterId, UUID jobId) {
-        return jobs.findById(jobId)
-                .filter(j -> j.getCompany().getRecruiterAccountId().equals(recruiterId))
-                .orElseThrow(() -> new NotFoundException("Job not found"));
+        JobPosting job = jobs.findById(jobId).orElseThrow(() -> new NotFoundException("Job not found"));
+        if (!job.getCompany().getRecruiterAccountId().equals(recruiterId)) {
+            throw new ForbiddenException("This job belongs to another recruiter");
+        }
+        return job;
     }
 
     /** The caller is the owner and is signed in, so the owner is active. */

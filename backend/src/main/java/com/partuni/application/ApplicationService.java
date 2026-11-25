@@ -16,7 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -38,13 +39,13 @@ public class ApplicationService {
     private final JobService jobService;
     private final CVService cvService;
     private final JdbcTemplate jdbc;
-    private final JsonMapper json;
+    private final ObjectMapper json;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public ApplicationService(ApplicationRepository applications, SubmittedInformationRepository submittedInfo,
                               ApplicationStatusHistoryRepository history, StudentProfileRepository profiles,
-                              JobService jobService, CVService cvService, JdbcTemplate jdbc, JsonMapper json,
+                              JobService jobService, CVService cvService, JdbcTemplate jdbc, ObjectMapper json,
                               PlatformTransactionManager txManager, Clock clock) {
         this.applications = applications;
         this.submittedInfo = submittedInfo;
@@ -130,13 +131,21 @@ public class ApplicationService {
         m.put("skills", p.getSkills());
         m.put("experience", p.getExperience());
         m.put("availability", p.getAvailability());
-        return json.writeValueAsString(m);
+        return toJson(m);
     }
 
     private String portfolioSnapshot(UUID studentId) {
         List<Map<String, Object>> links = jdbc.queryForList(
                 "select label, url from portfolio_link where student_account_id = ? order by created_at, portfolio_link_id",
                 studentId);
-        return json.writeValueAsString(links);
+        return toJson(links);
+    }
+
+    private String toJson(Object value) {
+        try {
+            return json.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not serialize snapshot", e);
+        }
     }
 }

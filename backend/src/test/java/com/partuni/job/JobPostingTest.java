@@ -25,7 +25,7 @@ class JobPostingTest {
     @BeforeEach
     void setUp() {
         company = new Company(UUID.randomUUID());
-        company.update("Highlands", "Coffee", "Ho Chi Minh City", "hr@highlands.test", null, null);
+        company.update("Highlands", "Coffee", "Ho Chi Minh City", "hr@highlands.test", null, null, null);
         job = JobPosting.createDraft(company, NOW);
         job.apply(validInput(NEXT_WEEK));
     }
@@ -77,13 +77,13 @@ class JobPostingTest {
 
     @Test
     void reopenOnlyFromClosedAndKeepsPublishedAt() {
-        assertThatThrownBy(() -> job.reopen(NEXT_WEEK, NOW, true)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> job.reopen(NEXT_WEEK, NOW)).isInstanceOf(ConflictException.class);
         job.publish(NOW, true);
-        assertThatThrownBy(() -> job.reopen(NEXT_WEEK, NOW, true)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> job.reopen(NEXT_WEEK, NOW)).isInstanceOf(ConflictException.class);
         job.close();
 
         Instant later = NOW.plus(Duration.ofDays(2));
-        job.reopen(later.plus(Duration.ofDays(10)), later, true);
+        job.reopen(later.plus(Duration.ofDays(10)), later);
 
         assertThat(job.getStatus()).isEqualTo(JobStatus.PUBLISHED);
         assertThat(job.getPublishedAt()).isEqualTo(NOW);
@@ -94,8 +94,9 @@ class JobPostingTest {
     void reopenWithPastDeadlineIs400AndKeepsOldDeadline() {
         job.publish(NOW, true);
         job.close();
-        assertThatThrownBy(() -> job.reopen(NOW.minusSeconds(60), NOW, true))
+        assertThatThrownBy(() -> job.reopen(NOW.minusSeconds(60), NOW))
                 .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> job.reopen(null, NOW)).isInstanceOf(BadRequestException.class);
         assertThat(job.getStatus()).isEqualTo(JobStatus.CLOSED);
         assertThat(job.getDeadline()).isEqualTo(NEXT_WEEK);
     }

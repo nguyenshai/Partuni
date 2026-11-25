@@ -2,12 +2,16 @@ package com.partuni.cv;
 
 import com.partuni.common.security.CurrentUser;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,7 +45,12 @@ public class CVController {
     }
 
     @GetMapping("/{id}/download")
-    public DownloadResponse download(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
-        return cvService.download(user.accountId(), id);
+    public ResponseEntity<byte[]> download(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        CVFile file = cvService.download(user.accountId(), id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(file.filename(), StandardCharsets.UTF_8).build().toString())
+                .body(file.content());
     }
 }

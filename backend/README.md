@@ -1,6 +1,8 @@
 # PartUni Backend
 
-Spring Boot REST API (Java 21, Maven). It is built as a Docker image and deployed to Render, uses Neon for PostgreSQL, and stores CV PDFs in Cloudinary. See [doc/backend-design.md](../doc/backend-design.md) and [doc/api.md](../doc/api.md) (the contract this code implements).
+Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It is built as a Docker image and deployed to Render, and uses Neon for PostgreSQL. CV PDFs are stored in the same database (table `cv_file_content`, D5). The contract this code implements is *PA4 – Quyết định kỹ thuật và hợp đồng API v1.1* ([docs/PA4-Quyet-Dinh-Va-API-Contract.docx](../docs/PA4-Quyet-Dinh-Va-API-Contract.docx)). See also [docs/backend-design.md](../docs/backend-design.md).
+
+**Deployed API:** `https://<service-name>.onrender.com` (fill in after the first Render deploy).
 
 ## Status (v0.1.0, SCRUM-44)
 
@@ -11,10 +13,10 @@ Spring Boot REST API (Java 21, Maven). It is built as a Docker image and deploye
 | Company | `GET`/`PUT /recruiter/company` | UC11 (minimal, D9) |
 | Recruiter jobs | `GET`/`POST /recruiter/jobs`, `GET`/`PUT`/`DELETE /recruiter/jobs/{id}`, `POST …/{id}/publish`, `…/close`, `…/reopen` | UC12 |
 | Student jobs | `GET /jobs`, `GET /jobs/{id}` | UC06–UC08 |
-| CV library | `GET`/`POST /cvs`, `DELETE /cvs/{id}`, `GET /cvs/{id}/download` | UC04 (D6: no rename) |
+| CV library | `GET`/`POST /cvs`, `DELETE /cvs/{id}`, `GET /cvs/{id}/download` (returns the PDF itself) | UC04 (D6: no rename) |
 | Applications | `POST /jobs/{jobId}/applications`, `GET /applications/{id}` | UC09 |
 
-Not built yet (not defined in API v1.1): UC03 profile editing, UC10 application list, UC13–UC15 recruiter review, P2 admin.
+Not built yet (not in the PA4 contract v1.1): UC03 profile editing, UC10 application list, UC13–UC15 recruiter review, P2 admin.
 
 ## Requirements
 - JDK 21 or newer (the build targets Java 21)
@@ -30,7 +32,6 @@ docker run -d --name partuni-db -e POSTGRES_DB=partuni -e POSTGRES_USER=partuni 
 # 2. Start the API on http://localhost:8080 (profile "local"; tables are created on start)
 ./mvnw spring-boot:run
 ```
-Without `CLOUDINARY_URL`, uploaded CVs are kept in memory and lost on restart (a warning is logged). That is fine for local work. The `prod` profile (Docker image / Render) **refuses to start** without `CLOUDINARY_URL`.
 
 ## Tests
 ```bash
@@ -48,7 +49,7 @@ It registers a recruiter and a student, publishes a job, uploads a CV, applies, 
 ```bash
 docker build -t partuni-backend .
 docker run -p 8080:8080 -e DATABASE_URL=jdbc:postgresql://<host>/<db>?sslmode=require \
-  -e DATABASE_USERNAME=... -e DATABASE_PASSWORD=... -e JWT_SECRET=... -e CLOUDINARY_URL=... partuni-backend
+  -e DATABASE_USERNAME=... -e DATABASE_PASSWORD=... -e JWT_SECRET=... partuni-backend
 ```
 On Render: create a **Web Service** from the repo, root directory `backend`, runtime **Docker**, health check path `/health`, and set the variables below. The image runs with profile `prod`.
 
@@ -61,11 +62,12 @@ Set these on Render and in a local `.env` (never committed):
 | `DATABASE_URL` | Neon JDBC URL, e.g. `jdbc:postgresql://ep-xxx.neon.tech/partuni?sslmode=require` (JDBC form, not `postgres://`) | yes |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Neon credentials | yes |
 | `JWT_SECRET` | HS256 signing key for the 24 h tokens (D4), **at least 32 characters** | yes |
-| `CLOUDINARY_URL` | `cloudinary://<key>:<secret>@<cloud>`; CV PDFs are stored as authenticated raw assets | yes |
 | `PORT` | Port assigned by Render (default 8080) | set by Render |
 
 ## Database
-`src/main/resources/db/schema.sql` is the schema ([ER model](../doc/database.md)). It uses `CREATE TABLE IF NOT EXISTS` and runs on every start, so a new Neon database gets its tables on the first deploy. Hibernate only **validates** the tables (`ddl-auto=validate`). Changing an existing table needs a manual `ALTER` on Neon.
+`src/main/resources/db/schema.sql` is the schema ([ER model](../docs/database.md)). It uses `CREATE TABLE IF NOT EXISTS` and runs on every start, so a new Neon database gets its tables, constraints and indexes on the first deploy; Minh can also run it once in the Neon SQL Editor. After it, Hibernate adds anything still missing (`ddl-auto=update`, D12). No migration tool is used.
+
+CV files live in `cv_file_content (cv_version_id, content bytea)`, one row per uploaded version (at most 10 MB each). Rows are never deleted: removing a CV from the library only sets `cv_version.archived_at`.
 Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist.
 
 ## Package map (`com.partuni`)
@@ -83,5 +85,5 @@ Packages are grouped by feature. Each one holds its own Controller → Service �
 | `health` | – | `HealthController` (`GET /health`) |
 | `common.security` | – | `SecurityConfig` (role by path prefix), `JwtAuthFilter`, `CurrentUser` |
 | `common.error` | – | `GlobalExceptionHandler`: `{"message","fields"?}` with 400/401/403/404/409 |
-| `common.storage` | – | `CVStorage`, `CloudinaryCVStorage`, `InMemoryCVStorage` |
+| `common.storage` | – | `CVStorage`, `DatabaseCVStorage` (bytes in `cv_file_content`) |
 | `common.config` | – | `TimeConfig` (one server `Clock`) |

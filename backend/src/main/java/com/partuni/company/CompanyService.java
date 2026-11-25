@@ -45,7 +45,7 @@ public class CompanyService {
 
     private CompanyResponse saveInTransaction(UUID recruiterId, CompanyRequest r) {
         Company company = companies.findByRecruiterAccountId(recruiterId).orElseGet(() -> new Company(recruiterId));
-        company.update(r.name(), r.description(), r.city(), r.contactEmail(), r.website(), r.phone());
+        company.update(r.name(), r.description(), r.city(), r.contactEmail(), r.website(), r.phone(), r.industry());
         return CompanyResponse.from(companies.saveAndFlush(company));
     }
 }

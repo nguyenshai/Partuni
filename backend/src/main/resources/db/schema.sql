@@ -1,4 +1,4 @@
--- PartUni PostgreSQL schema (doc/database.md §3, API contract v1.1).
+-- PartUni PostgreSQL schema (docs/database.md §3, PA4 API contract v1.1).
 -- Idempotent: runs on every start (spring.sql.init.mode=always), creating only missing tables.
 -- Seed data lives in seed.sql (Minh, SCRUM-46).
 
@@ -43,6 +43,12 @@ CREATE TABLE IF NOT EXISTS cv_version (
 );
 CREATE INDEX IF NOT EXISTS idx_cv_version_student ON cv_version (student_account_id);
 
+-- D5: the PDF bytes of each CV version (at most 10 MB). Never changed or deleted once written.
+CREATE TABLE IF NOT EXISTS cv_file_content (
+    cv_version_id UUID PRIMARY KEY REFERENCES cv_version (cv_version_id),
+    content       BYTEA NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS company (
     company_id           UUID PRIMARY KEY,
     recruiter_account_id UUID          NOT NULL UNIQUE REFERENCES account (account_id),
@@ -51,8 +57,11 @@ CREATE TABLE IF NOT EXISTS company (
     city                 VARCHAR(100)  NOT NULL,
     contact_email        VARCHAR(254)  NOT NULL,
     website              VARCHAR(2048),
-    phone                VARCHAR(30)
+    phone                VARCHAR(30),
+    industry             VARCHAR(100)
 );
+-- Added after the first release: existing databases get the column too.
+ALTER TABLE company ADD COLUMN IF NOT EXISTS industry VARCHAR(100);
 
 -- Drafts may be incomplete (UC12 A1): every content column is nullable.
 CREATE TABLE IF NOT EXISTS job_posting (

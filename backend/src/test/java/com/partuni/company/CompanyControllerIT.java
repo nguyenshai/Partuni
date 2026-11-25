@@ -32,7 +32,8 @@ class CompanyControllerIT extends PostgresIT {
 
     private static String validCompany() {
         return json("name", "Highlands Coffee", "description", "Coffee chain", "city", "Ho Chi Minh City",
-                "contactEmail", "hr@highlands.test", "website", "https://highlands.test", "phone", "0281234567");
+                "contactEmail", "hr@highlands.test", "website", "https://highlands.test", "phone", "0281234567",
+                "industry", "Food & Beverage");
     }
 
     @Test
@@ -52,6 +53,7 @@ class CompanyControllerIT extends PostgresIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Highlands Coffee"))
                 .andExpect(jsonPath("$.phone").value("0281234567"))
+                .andExpect(jsonPath("$.industry").value("Food & Beverage"))
                 .andExpect(jsonPath("$.website").value("https://highlands.test"))
                 .andExpect(jsonPath("$.complete").value(true));
 
@@ -70,7 +72,8 @@ class CompanyControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.name").value("Highlands Coffee VN"))
                 .andExpect(jsonPath("$.city").value("Da Nang"))
                 .andExpect(jsonPath("$.website").isEmpty())
-                .andExpect(jsonPath("$.phone").isEmpty());
+                .andExpect(jsonPath("$.phone").isEmpty())
+                .andExpect(jsonPath("$.industry").isEmpty());
     }
 
     @Test
@@ -112,7 +115,7 @@ class CompanyControllerIT extends PostgresIT {
         register("Race", email, PASSWORD, "RECRUITER");
         java.util.UUID recruiterId = jdbc.queryForObject("select account_id from account where email = ?",
                 java.util.UUID.class, email);
-        CompanyRequest request = new CompanyRequest("Race Co", "Desc", "Hue", "hr@race.test", null, null);
+        CompanyRequest request = new CompanyRequest("Race Co", "Desc", "Hue", "hr@race.test", null, null, null);
 
         int threads = 4;
         var pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
