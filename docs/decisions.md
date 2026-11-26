@@ -3,6 +3,7 @@
 This log records the agreed decisions and how conflicts between the source documents were resolved in these Markdown docs.
 
 **Precedence:** the newest dated decision wins:
+0. **PA4 implementation decisions** D16–D20 and test-case decisions T1–T3 (26 Nov 2026, team)
 1. **PA4 contract v1.1** by Hải (25 Nov 2026, shared by Hải, not stored in the repo): decisions D1–D15 and the API contract
 2. Team amendments A1–A19 (24 Nov 2026), only where Hải's v1.1 is silent (see [status](#api-v11-amendments-approved))
 3. API contract v1.0 (24 Nov 2026)
@@ -36,7 +37,7 @@ Where PA4 narrowed a use case, the full specification is kept and the narrowing 
 | D7 | UC07 filters are city, salary range in VND/month (min and max), skill tags and the keyword. **No day or time-slot filter.** Those test cases are marked Not run. | Not enough time to build everything |
 | D8 | Registration auto-creates the student profile with the full name and a contact email equal to the registration email | UC09 needs a valid profile (BR05), and the UC03 screen is not built yet |
 | D9 | The recruiter's company is **seeded** with complete data, with a minimal `GET`/`PUT /recruiter/company` | UC12 needs a complete company to publish |
-| D10 | First release is tag **v0.1.0** with an APK. If the backend is not on Render by 17:00 on 25 Nov, the release runs on mock data and says so in the release notes and test report. Real integration moves to v0.2.0. | A runnable build for grading, and honest test reporting |
+| D10 | First release is tag **v0.1.0** with an APK. ~~If the backend is not on Render by 17:00 on 25 Nov, the release runs on mock data and says so in the release notes and test report. Real integration moves to v0.2.0.~~ The mock fallback is **dropped on 26 Nov ([D16](#pa4-implementation-decisions-26-nov-2026))**. | A runnable build for grading, and honest test reporting |
 
 ## PA4 decisions update (contract v1.1, 25 Nov 2026)
 Hải finalized v1.1 on 25 Nov 2026 because the team had not answered the open questions. Technologies were chosen to be easy and free. D1–D4 and D6–D10 are unchanged from v1.0. D5 is replaced, and D11–D15 are new. Report any further change to Hải first.
@@ -47,13 +48,33 @@ Hải finalized v1.1 on 25 Nov 2026 because the team had not answered the open q
 | D11 | Backend: **Java 21, Spring Boot 3** (Maven) with Spring Web, Security, Data JPA, Validation, the PostgreSQL driver and jjwt. Passwords are hashed with BCrypt. | Common libraries with plenty of tutorials |
 | D12 | Hibernate creates and updates the tables (`ddl-auto=update`). Minh runs one seed SQL file once in the Neon SQL Editor. No migration tool in this release. | Fastest option, no extra tools |
 | D13 | Render: Docker runtime, Free plan, Singapore region, health check path `/health`, JVM memory capped in the Dockerfile. Optional: UptimeRobot (free) calls `/health` every 5 min during testing and the demo so the service does not sleep. | About 512 MB of RAM, and the service sleeps after 15 min |
-| D14 | App build: **Expo EAS Build**, profile `preview`, producing an APK (free Expo account). The API URL and the mock switch go in `eas.json`, not `.env`. | EAS only uses files in Git. `.env` is ignored, so the app would have no API URL. |
+| D14 | App build: **Expo EAS Build**, profile `preview`, producing an APK (free Expo account). The API URL ~~and the mock switch~~ goes in `eas.json`, not `.env` (no mock mode, D16). | EAS only uses files in Git. `.env` is ignored, so the app would have no API URL. |
 | D15 | Release: create release **v0.1.0** on the GitHub website and attach the APK by hand | Simplest option, no CI to configure |
 
 **How the backend follows it (25 Nov, branch `backend/scrum-44`, commit `b471502`):**
 - Spring Boot **3.5.16**. Before Hibernate runs, `backend/src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS`) runs on every start, so constraints and indexes exist too. Hibernate `update` then adds anything missing. Minh can also run `schema.sql` in Neon directly.
 - `cv_file_content` is written in the same transaction as `cv_version`, so a failed write leaves no CV without a file. Its rows are never deleted. Removing a CV only sets `archived_at`.
 - `company.industry` (nullable) was added so `GET /jobs/{id}` can return `companyIndustry`. It is optional in `PUT /recruiter/company`.
+
+## PA4 implementation decisions (26 Nov 2026)
+Taken while building UC09 and UC12 end to end. Plan: [superpowers/plans/2026-11-26-uc09-uc12-end-to-end.md](superpowers/plans/2026-11-26-uc09-uc12-end-to-end.md).
+
+| ID | Decision | Reason |
+|---|---|---|
+| D16 | `v0.1.0` uses **real data only**: the app talks to the backend on Render and Neon. No mock mode is built (`EXPO_PUBLIC_USE_MOCK` stays `"false"` and is unused). Replaces the D10 mock fallback. | The backend was ready, and one code path is less likely to fail |
+| D17 | Work happens on branch **`trung`**. `master` is not touched until the team agrees to merge. | Keeps `master` stable before the first release |
+| D18 | The mobile app is built from scratch in `mobile/` with **Expo SDK 58**, Expo Router, TypeScript and **NativeWind 4 + Tailwind 3.4**. Code is kept simple, and every failed request is shown with a message and Retry (a failed load is never shown as an empty list). | No earlier mobile code existed |
+| D19 | Device and APK testing is postponed until after deployment. Until then the app is checked with `tsc`, `expo-doctor`, an Android bundle export and API calls against the local backend. | No Android SDK on the dev machine and no deployed backend yet |
+| D20 | The seed data is **Minh's Neon data** (real job listings, 2 real CV PDFs, 1 application), converted to the backend schema in `public`. The seed accounts use Minh's passwords (`PartUniStudent!2026`, `PartUniRecruiter!2026`); the old `Partuni@123` seed is removed. Minh's own `partuni` schema (5-state application workflow, title-case enum values) is not used by the backend. | Real data was ready and the team already had these passwords; changing the backend to his schema would have meant redoing UC09/UC12 and the test cases |
+
+**Implementation notes (26 Nov):**
+- Seed data is in `backend/src/main/resources/db/seed.sql`. It can be run more than once safely (see [database.md §7](database.md#7-seed-data-pa4-test-environment)).
+- Phone format T1 is enforced in `PUT /recruiter/company` (`common/Phones.java`) and in the mobile company form.
+- Editing a job keeps its exact saved deadline unless the recruiter changes the date. A new or changed date means 23:59 Vietnam time (UTC+7) that day.
+- The app waits up to ~90 s per request because Render Free can take about a minute to wake up. If creating a new job gets no response, the app warns that the draft may already have been saved.
+- Salary inputs accept plain digits or correct thousands groups (`1.500.000`). Decimals such as `1.5` are rejected.
+- Job search loads companies and skills in batches (`hibernate.default_batch_fetch_size: 50`) instead of one query per job.
+- Prod database pool: `hikari.max-lifetime: 240000` so connections are renewed before Neon auto-suspends.
 
 ## API v1.1 amendments (approved)
 These amendments were approved on 24 Nov 2026 after a documentation review. They override v1.0 where the two differ. Inform Hải of them as the owner of the contract.
@@ -135,13 +156,16 @@ The class diagrams and the ER figure were drawn before API contract v1.0. This t
 | ~~Cross-store cleanup~~ | **Resolved 25 Nov:** there is no second store. CV bytes are in the same database and transaction (D5 v1.1). |
 | Status history display | How much of the actor, time and message history the UI shows |
 | Paging | Paging for list endpoints (UC06, UC13) |
-| Unassigned PA4 screens | D1 includes UC01, UC02 and UC04, but the PA4 task list assigns only the UC06–UC09 and UC12 screens. Hải to confirm whether the sign-in, register and CV library screens already exist in the mobile code. |
+| ~~Unassigned PA4 screens~~ | **Resolved 26 Nov:** no mobile code existed. The sign-in, register, CV library and company screens were built together with UC06–UC09 and UC12 (D18). |
+| TC-UC12-12 expected code | The test case expects 404 for another recruiter's job, but the API returns **403** (contract v1.1). The team decides whether to change the test case. |
 
 ## Change history
 Newest first. Each entry says what changed in these docs and why.
 
 | Date | Change | By |
 |---|---|---|
+| 26 Nov 2026 | Added D20: the seed is Minh's Neon data converted to the backend schema, with his passwords. Database §7 and the backend README seed section rewritten. | Trung |
+| 26 Nov 2026 | Added PA4 implementation decisions D16–D19 (real data only, branch `trung`, mobile stack, device testing postponed) and implementation notes. D10 mock fallback and the D14 mock switch struck out. Resolved "Unassigned PA4 screens". Docs updated to match: project plan, mobile design, repository structure, database seed, API phone rule. Discord link added. | Trung |
 | 26 Nov 2026 | Added test-case decisions T1 (phone format), T2 (default suspension reason) and T3 (reactivation follows the job deadline). | Trung |
 | 25 Nov 2026 | Adopted **Hải's PA4 contract v1.1**: D5 replaced (CVs in Neon `cv_file_content`, PDF returned directly) and D11–D15 added. A1, A3 and A19 superseded, A2 partly superseded. Backend aligned (Spring Boot 3.5.16, `ddl-auto=update` after `schema.sql`, 403 for another recruiter's job, deadline-only reopen, `salary` and `companyIndustry` back). [api.md](api.md) and the other docs were updated to match, and so was the Test Plan (D4, D6, D7). | Trung |
 | 25 Nov 2026 | Renamed the docs folder `doc/` to `docs/`. Links updated. | Trung |

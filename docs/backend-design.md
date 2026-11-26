@@ -197,6 +197,6 @@ When tests run, record the environment, sample data, actual results and unresolv
 | Search semantics | **Resolved:** title, company and description, with city, salary and skills filters (D7). Schedule filters and paging are still to come. |
 | Providers and deployment | **Resolved:** Render Free (Docker, Singapore, `/health`), Neon for data and CV files (D5, D13) |
 | File and record consistency | **Resolved:** the CV row and its bytes are in the same database and written in one transaction, so there are no unreferenced files to clean up (D5) |
-| Concurrency | **Open:** the locking or version-check mechanism (the ER model has `Application.version_no` for optimistic locking) |
+| Concurrency | **Resolved for UC09:** `UNIQUE (student_account_id, job_id)`, and a retry returns the existing application. **Open for UC15:** `Application.version_no` is ready for optimistic locking. |
 | Audit/decision history display | **Open:** how much of the actor, time and message history the UI shows |
 | UC13–UC15 endpoints | **Open:** not in API contract v1.0 |

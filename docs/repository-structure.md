@@ -10,7 +10,8 @@ partuni/
 │   └── images/                   # figures used by the docs
 ├── backend/                      # Java 21 · Spring Boot 3.5 · Maven → Docker → Render
 │   ├── README.md
-│   ├── pom.xml, mvnw, Dockerfile # (added by backend team)
+│   ├── pom.xml, mvnw, Dockerfile
+│   ├── scripts/smoke.sh          # API smoke test: scripts/smoke.sh <base-url>
 │   └── src/
 │       ├── main/java/com/partuni/
 │       │   ├── auth/             # UC01–02
@@ -32,22 +33,33 @@ partuni/
 │       └── test/java/com/partuni/   # mirrors main
 ├── mobile/                       # TypeScript · React Native · Expo · Expo Router · NativeWind → APK
 │   ├── README.md
-│   ├── package.json, app.json    # (added by mobile team)
-│   ├── app/                      # routes only
-│   │   ├── (auth)/
-│   │   ├── (student)/jobs/
-│   │   ├── (recruiter)/jobs/
-│   │   └── (admin)/              # P2
-│   ├── assets/
+│   ├── package.json, app.json, eas.json, .env.example
+│   ├── babel.config.js, metro.config.js, tailwind.config.js, global.css
+│   ├── app/                      # routes only (Expo Router)
+│   │   ├── _layout.tsx, index.tsx            # AuthProvider, redirect by role
+│   │   ├── (auth)/               # sign-in, register (UC01–02)
+│   │   ├── (student)/
+│   │   │   ├── jobs/index.tsx                # UC06–07
+│   │   │   ├── jobs/[id]/index.tsx, apply.tsx # UC08, UC09
+│   │   │   ├── applications/[id].tsx         # UC09 confirmation
+│   │   │   └── cvs.tsx                       # UC04
+│   │   ├── (recruiter)/
+│   │   │   ├── company.tsx                   # UC11
+│   │   │   └── jobs/index.tsx, editor.tsx    # UC12
+│   │   └── (admin)/              # P2 placeholder
+│   ├── assets/images/
 │   └── src/
-│       ├── api/  mocks/  context/  lib/
-│       ├── components/  features/  types/  theme/
+│       ├── api/                  # client.ts + one file per resource group
+│       ├── components/           # Button, TextField, ErrorBanner, Screen, ...
+│       ├── context/              # AuthContext
+│       ├── lib/                  # session, format, validation, useLoad, routes
+│       └── types/                # api.ts (payloads from api.md)
 └── .github/workflows/            # CI later (backend tests, APK build)
 ```
 
 The details of each tier are in [backend/README.md](../backend/README.md) and [mobile/README.md](../mobile/README.md).
 
-> **Current state (25 Nov):** the GitHub repository currently holds the Expo mobile app at its root. It is planned to move under `mobile/` and be merged with this layout. The local `mobile/` folder is still a placeholder.
+> **Current state (26 Nov):** all work is on branch `trung` of the local repository (D17). There is no GitHub remote yet. The backend is committed; the mobile app is ready to commit.
 
 ## Conventions
 
@@ -63,9 +75,10 @@ The details of each tier are in [backend/README.md](../backend/README.md) and [m
 
 **Mobile**
 - `app/` holds route files only. All logic, API calls and state live in `src/`.
-- Each backend resource group has one service in `src/api/`, and API types live in `src/types/`. The mocks in `src/mocks/` follow [api.md](api.md) exactly, so switching mock mode on or off needs no screen changes.
+- Each backend resource group has one file in `src/api/`, and API types live in `src/types/`. There is no mock mode (D16).
+- Screens show every failed request with a message and Retry, and never show a failed load as an empty list.
 
 **General**
-- Secrets never go into the repo. Set them as environment variables (Render dashboard, local `.env`). `.env*` is git-ignored. The app's API URL and mock switch are set in `eas.json`, not `.env` (D14).
-- When the API contract changes, update [api.md](api.md), `mobile/src/types` and `mobile/src/mocks` in the same change.
+- Secrets never go into the repo. Set them as environment variables (Render dashboard, local `.env`). `.env*` is git-ignored. The app's API URL is set in `eas.json`, not `.env` (D14).
+- When the API contract changes, update [api.md](api.md) and `mobile/src/types` in the same change.
 - Empty folders contain a `.gitkeep`. Delete it once the folder has real files.

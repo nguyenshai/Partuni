@@ -15,7 +15,7 @@ The scope is **14 P1 core use cases** and **5 P2 extensions**:
 - The product is an Android APK with a minimum of Android 10 (API 29). Compatibility is checked on the recorded devices and builds.
 - Stack: TypeScript, React Native, Expo, Expo Router and NativeWind. Java 21 with Spring Boot 3.5 REST (Maven). PostgreSQL. Render Free with Docker (Singapore) and Neon, which also stores the CV PDFs (D5, D11, D13).
 - Tests use JUnit 5 and Mockito, plus API checks on the deployed endpoints. The backend also has MockMvc and Testcontainers integration tests.
-- Tools: Jira (tasks), Discord (discussion), Google Drive (files), GitHub (version control), Figma (UI). Assignments are submitted through Moodle.
+- Tools: Jira (tasks), [Discord](https://discord.gg/7Gg83Zjq2) (discussion), Google Drive (files), GitHub (version control), Figma (UI). Assignments are submitted through Moodle.
 
 ## 3. Organization
 
@@ -47,24 +47,33 @@ Mobile, Backend, Testing and Deployment are shared roles. The Jira assignee is r
 |---|---|
 | 24 Nov | API contract v1.0 finalized, then v1.1 amendments A1–A19 approved ([api.md](api.md)) |
 | 25 Nov | Hải's PA4 contract v1.1 with decisions D1–D15. It is the newest source and wins where it differs from A1–A19. |
-| 25 Nov | Backend and mobile integrated |
-| 25 Nov | First release `v0.1.0` (tag + APK). Mock mode if the backend is not live on Render by 17:00 (D10). |
-| 26–27 Nov | Test execution |
+| 25 Nov | Backend endpoints for UC01, UC02, UC04, UC06–UC09, UC11 and UC12 done (branch `backend/scrum-44`) |
+| 26 Nov | Mobile app built from scratch on branch `trung` and run against the real backend locally (UC09, UC12). Seed data, phone rule (T1) and test cases for all 19 use cases done. Mock mode dropped (D16). |
+| 26–27 Nov | GitHub repo + push, Neon + Render deployment, APK build, first release `v0.1.0` (tag + APK) |
+| 27–28 Nov | Test execution on the APK and test report |
 | 28 Nov | Packaging |
 | 29 Nov | Submission |
 
-### PA4 tasks (due 25 Nov)
-| Member | Task |
-|---|---|
-| Thái, Trung (backend) | Implement the endpoints in the [API build order](api.md#3-backend-build-order): `/health` and `/auth` → `GET /jobs` → `/cvs` → apply → `/recruiter/jobs`. Deploy to Render with the Dockerfile, with the Neon connection settings and `JWT_SECRET` in environment variables. Tell Hải as soon as `/health` and `/auth` work. Put the full backend URL in the README. |
-| Minh (database, seed data) | Create the tables on Neon. Load the seed data with one seed SQL file in the Neon SQL Editor (see [database.md §7](database.md#7-seed-data-pa4-test-environment)). Share the test accounts. Create `cv_file_content` and test storing and reading a 10 MB PDF. |
-| Hải (mobile, release) | Build the UC06–UC09 and UC12 screens and connect them to the API, with a mock mode. Build the APK and create release `v0.1.0`. |
-| Trung (test) | Update the Test Plan for decisions D4, D6 and D7 (remove the matching TBD items). |
+### PA4 tasks (originally due 25 Nov)
+| Member | Task | State (26 Nov) |
+|---|---|---|
+| Thái, Trung (backend) | Implement the endpoints in the [API build order](api.md#3-backend-build-order): `/health` and `/auth` → `GET /jobs` → `/cvs` → apply → `/recruiter/jobs`. Deploy to Render with the Dockerfile, with the Neon connection settings and `JWT_SECRET` in environment variables. Tell Hải as soon as `/health` and `/auth` work. Put the full backend URL in the README. | Endpoints **done**, 165 tests pass, Docker image smoke-tested locally. Render deployment **not started** (no GitHub remote yet). |
+| Minh (database, seed data) | Create the tables on Neon. Load the seed data with one seed SQL file in the Neon SQL Editor (see [database.md §7](database.md#7-seed-data-pa4-test-environment)). Share the test accounts. Create `cv_file_content` and test storing and reading a 10 MB PDF. | Seed file **written** (`backend/src/main/resources/db/seed.sql`) and tested on local Postgres. Neon project **not created**. |
+| Hải (mobile, release) | Build the UC06–UC09 and UC12 screens and connect them to the API. Build the APK and create release `v0.1.0`. | Screens for UC01, UC02, UC04, UC06–UC09, UC11 and UC12 **built** (branch `trung`); type-check and Android bundle pass, API layer tested against the local backend. Not yet run on a device. APK and release **not started**. |
+| Trung (test) | Update the Test Plan for decisions D4, D6 and D7 (remove the matching TBD items). | **Done**. Test cases written for all 19 use cases (167, `PartUni_Test_Cases_v2.xlsx`); 4 environment `[TBD]` items left in the Test Plan. |
+
+### Remaining for PA4 (as of 26 Nov)
+1. Create the GitHub repo and push; merge `trung` into `master` when the team agrees.
+2. Neon project + Render web service; load `seed.sql` once; put the Render URL in `mobile/eas.json` and the READMEs.
+3. `eas build -p android --profile preview`, test on a phone, create release `v0.1.0` with the APK.
+4. Run the test cases on the APK, fill in the results and write the test report (environments, defects, 2–3 screenshots).
+5. SAD revision: §1–4 updates, §5 deployment diagram, §6 folder structure ([repository-structure.md](repository-structure.md)).
+6. Final UI design export, Weekly Report 08 (23–29 Nov), package `PA4-Group01.zip`.
 
 ### Release v0.1.0 (D10, D14, D15)
-- The APK is built with Expo EAS Build, profile `preview`. The API URL and the mock switch are set in `eas.json`, not in `.env` (D14).
+- The APK is built with Expo EAS Build, profile `preview`. The API URL is set in `eas.json`, not in `.env` (D14).
 - The release is created by hand on the GitHub website, with tag `v0.1.0`, and the APK is attached by hand (D15).
-- Mock fallback (D10): if the backend is not live on Render by 17:00 on 25 Nov, `v0.1.0` ships in mock mode, and both the release notes and the test report say so. The build with real integration then becomes `v0.2.0`.
+- `v0.1.0` uses the **real backend** on Render and Neon. There is no mock mode (D16, which replaces the D10 mock fallback).
 - Not in `v0.1.0`: UC03 profile editing, UC10 application list, UC13–UC15 recruiter review, P2 administration, CV rename (D6), the day/time-slot filter (D7), AI matching (D2) and paging.
 
 ### Sprint 3 task register (PA3)
@@ -105,7 +114,7 @@ Work is estimated per sprint output with relative points (1, 2, 3, 5, 8). These 
 | Rank | Risk | Owner | Mitigation |
 |---|---|---|---|
 | Medium | R1. Documents disagree on names, scope or flows | Trung | Compare FR → UC → UI regularly. Agree the requirement and update every affected document together. |
-| High | R2. Mobile, Backend and Database don't connect as expected | Thái | Agree the API and data model, then try a P1 flow early. Check backend memory and startup time, APK connectivity and CV delivery before demos. Fall back to mock mode for `v0.1.0` if the backend is not live in time (D10). |
+| High | R2. Mobile, Backend and Database don't connect as expected | Thái | Agree the API and data model, then try a P1 flow early. Check backend memory and startup time, APK connectivity and CV delivery before demos. The app waits up to ~90 s for a Render cold start, and UptimeRobot can keep the service awake (D13). No mock fallback (D16). |
 | Medium | R3. Extra features exceed capacity | Hải | Keep P1/P2 priorities clear and postpone extensions (P2, AI) when needed |
 | High | R4. Tasks stay too general or pile up near the deadline | Hải, Trung | Give every task an owner, output, draft date and review point |
 | Medium | R5. UI or document links are hard to access | Minh | Test links with another account and include screenshots |
@@ -119,4 +128,4 @@ Work is estimated per sprint output with relative points (1, 2, 3, 5, 8). These 
 | Jira board | <https://vutrung2903.atlassian.net/jira/software/projects/SCRUM/boards/1> |
 | Shared Google Drive | <https://drive.google.com/drive/folders/1FvV2kLILqUUZQE-0bFy_SnDQ8cigt8PO?usp=sharing> |
 | Figma | <https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1> |
-| Discord | Team invite link (see the Plan document) |
+| Discord | <https://discord.gg/7Gg83Zjq2> |

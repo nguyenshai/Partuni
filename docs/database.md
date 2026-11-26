@@ -102,10 +102,28 @@ P2 records are not modelled yet: company verification requests and posting moder
 
 ## 7. Seed data (PA4 test environment)
 
-Minh loads this data on Neon with one seed SQL file, run once in the Neon SQL Editor (D12):
-- 1 student account.
-- 1 recruiter account with a complete company.
-- ≥ 4 published jobs with varied city, salary and skills.
-- 1 closed job, 1 expired job and 1 hidden job.
+The seed file is **`backend/src/main/resources/db/seed.sql`** (written and tested on local Postgres on 26 Nov). Run it by hand once, after the backend's first boot has created the tables (D12): paste it into the Neon SQL Editor, or locally `docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < backend/src/main/resources/db/seed.sql`. Spring never runs it. It uses fixed UUIDs and `ON CONFLICT DO NOTHING`, so running it again changes nothing.
 
-Minh shares the test accounts with the team, creates `cv_file_content` and tests storing and reading a 10 MB PDF.
+The data comes from Minh's Neon initialization script (real job listings collected on 26 Nov 2026). It was converted to this schema by reading his `partuni` schema on Neon (D20): enum values in upper case, `skills` arrays into `job_posting_skill`, the CV PDFs unchanged (same SHA-256), and the application status `Submitted` as `PENDING`.
+
+Accounts:
+
+| Email | Password | Role | State | Notes |
+|---|---|---|---|---|
+| `student@partuni.test` | `PartUniStudent!2026` | STUDENT | ACTIVE | Profile "Trần Thị Lan", phone `0900000001`, 2 CVs |
+| `recruiter@partuni.test` | `PartUniRecruiter!2026` | RECRUITER | ACTIVE | Complete company "DIGI-TEXX VIETNAM LTD." |
+| `suspended@partuni.test` | `PartUniStudent!2026` | STUDENT | SUSPENDED | Login returns 403 (not in Minh's data; added) |
+| `source-…@partuni.invalid` (25) | none | RECRUITER | ACTIVE | Own the listed companies; cannot log in (hash `!`) |
+
+Jobs: 28, in seven cities, with fixed deadlines up to 31 Dec 2026.
+- 25 open (PUBLISHED + VISIBLE). The recruiter's own job "Software Engineer Intern" closes on 30 Nov 2026.
+- 1 closed, 1 expired (deadline 12 Nov 2026) and 1 hidden.
+- Listing-only companies have no description in the source; the column is NOT NULL, so it is `''` and the contact email is the owner's `@partuni.invalid` address (neither is shown to students).
+
+Other rows: 2 CV versions with their PDF bytes, and 1 PENDING application from the student to the recruiter's job, with its submitted information and status history.
+
+Tested on 26 Nov 2026 on an empty local Postgres 16: the backend booted, the seed loaded twice without error, and API checks passed (logins and the 403 for the suspended account, 25 listed jobs, Vietnamese city filter, CV downloads byte-identical, apply, and draft → publish → close → reopen → edit).
+
+**Neon state (26 Nov):** Minh's script is loaded in the separate schema `partuni`, which the backend does not use. The backend uses `public`, which is still empty.
+
+Still to do on Neon: after the first Render boot creates the tables in `public`, load this seed; decide with Minh whether to drop the `partuni` schema; and test storing and reading a 10 MB PDF in `cv_file_content`.

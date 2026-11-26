@@ -153,6 +153,7 @@ A `coverNote` over 1000 characters also returns **400**.
 | `PUT /recruiter/company` | Recruiter | `{name, description, city, contactEmail, website?, phone?, industry?}` | `200` with the saved profile. Creates the company on the first save. **400** with `fields` if a required field is missing or the email is invalid. |
 
 - `phone` and `industry` are *(extension)* fields, both optional. `industry` is what students see as `companyIndustry` in JobDetail.
+- `phone` (T1, 26 Nov): spaces, dots, dashes and parentheses are removed, then it must be `0` + 9 digits or `+84` + 9 digits. It is saved in that form. Otherwise **400** with `fields.phone`.
 - `complete` is `true` when `name`, `description` and `city` are non-blank and `contactEmail` is a valid email.
 
 ### Recruiter: job postings

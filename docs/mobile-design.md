@@ -3,11 +3,34 @@
 Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths follow [api.md](api.md).
 
 ## 1. Stack
-- TypeScript, React Native, **Expo**, **Expo Router** (navigation defined by the folder structure), NativeWind (Tailwind-style styling).
-- Android APK, minimum Android 10 (API 29). This minimum is set separately from `targetSdkVersion`. The app is online-only.
+- TypeScript, React Native, **Expo SDK 58**, **Expo Router** (navigation defined by the folder structure), **NativeWind 4** with Tailwind CSS 3.4 (D18). `expo-secure-store` for the session, `expo-document-picker` for CV PDFs.
+- Android APK, package `com.partuni.app`, minimum Android 10 (API 29, set with `expo-build-properties`). This minimum is set separately from `targetSdkVersion`. The app is online-only.
 - UI style: **Option 1 Classic (blue)** from the [UI design](ui-design.md).
-- A **mock mode** lets the app run before the backend is available (D10).
-- Build (D14): Expo EAS Build, profile `preview`, produces the APK. The API URL and the mock switch are set in `eas.json`, not in `.env`.
+- **No mock mode**: the app always calls the real backend (D16).
+- Build (D14): Expo EAS Build, profile `preview`, produces the APK. The API URL (`EXPO_PUBLIC_API_URL`) is set in `eas.json`, not in `.env`. While it is still the `<service-name>` placeholder, every request fails with "The app is not configured".
+
+## 1a. What v0.1.0 implements (26 Nov)
+
+| Route (`mobile/app/`) | UC | Behaviour |
+|---|---|---|
+| `_layout.tsx`, `index.tsx` | – | `AuthProvider`; restores the session and redirects by role |
+| `(auth)/sign-in.tsx`, `(auth)/register.tsx` | UC02, UC01 | Shows the server message for 400/401/403/409 and field errors |
+| `(student)/jobs/index.tsx` | UC06–UC07 | Keyword, city, salary min/max, skills |
+| `(student)/jobs/[id]/index.tsx` | UC08 | Apply only when `acceptingApplications && !myApplicationId`; otherwise a link to the existing application |
+| `(student)/jobs/[id]/apply.tsx` | UC09 | Pick a CV, cover note ≤ 1000, review, confirm. 201 (new) and 200 (already applied) are both success; 409 and 400 are shown. |
+| `(student)/applications/[id].tsx` | UC09 | Confirmation with status Pending |
+| `(student)/cvs.tsx` | UC04 | List, upload a PDF ≤ 10 MB, remove (no rename, D6) |
+| `(recruiter)/company.tsx` | UC11 | View and save the company; phone rule T1 |
+| `(recruiter)/jobs/index.tsx` | UC12 | Own postings with state, expired flag and application count |
+| `(recruiter)/jobs/editor.tsx` | UC12 | Save draft, publish, edit, close, reopen with a new deadline, delete draft; field errors from 400 |
+
+Not built yet: UC03, UC10, UC13–UC15 and the P2 admin routes (`(admin)/` is a placeholder).
+
+Code in `mobile/src/`: `api/` (`client.ts` plus one file per resource group), `context/AuthContext.tsx`, `lib/` (`session`, `format`, `validation`, `useLoad`, `routes`), `components/` (`Button`, `TextField`, `ErrorBanner`, `Screen`, `StateBadge`, `Choice`, `HeaderButton`) and `types/api.ts`. The class names in §3 map to these files: `ApiClient` → `api/client.ts`, `SessionStore` → `lib/session.ts`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, and each feature service → its file in `api/`.
+
+Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response (timeout after ~90 s, for a Render cold start, or no network). A 401 clears the session and returns to Sign In.
+
+Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline entered as a date means 23:59 Vietnam time that day (`YYYY-MM-DDT16:59:00Z`). Editing a job keeps its saved deadline unless the date is changed.
 
 ## 2. Responsibilities
 - Show the student and recruiter screens from the UI design and let users complete their tasks.
