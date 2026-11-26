@@ -103,6 +103,24 @@ class CompanyControllerIT extends PostgresIT {
     }
 
     @Test
+    void invalidPhone400WithFieldMessage() throws Exception {
+        putCompany(recruiter, json("name", "A", "description", "B", "city", "C", "contactEmail", "a@b.test",
+                "phone", "090123456"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid data"))
+                .andExpect(jsonPath("$.fields.phone")
+                        .value("Phone must be 0 followed by 9 digits, or +84 followed by 9 digits."));
+    }
+
+    @Test
+    void phoneIsStoredWithoutSeparators() throws Exception {
+        putCompany(recruiter, json("name", "A", "description", "B", "city", "C", "contactEmail", "a@b.test",
+                "phone", "090-123 45.67"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("0901234567"));
+    }
+
+    @Test
     void phoneAndWebsiteOptional() throws Exception {
         putCompany(recruiter, json("name", "A", "description", "B", "city", "C", "contactEmail", "a@b.test"))
                 .andExpect(status().isOk())

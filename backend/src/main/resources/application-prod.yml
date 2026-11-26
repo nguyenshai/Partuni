@@ -6,6 +6,9 @@ spring:
     password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: 5
+      # Neon closes idle connections when the compute auto-suspends (about 5 min): retire pooled
+      # connections before that so the pool never hands out a dead one.
+      max-lifetime: 240000
 
 partuni:
   jwt:

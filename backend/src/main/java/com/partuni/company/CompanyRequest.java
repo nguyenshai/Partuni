@@ -1,6 +1,7 @@
 package com.partuni.company;
 
 import com.partuni.common.Emails;
+import com.partuni.common.Phones;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -13,7 +14,7 @@ public record CompanyRequest(
         @Pattern(regexp = Emails.REGEX, message = "Invalid email")
         @Size(max = 254) String contactEmail,
         @Size(max = 2048) String website,
-        @Size(max = 30) String phone,
+        @Pattern(regexp = Phones.REGEX, message = Phones.MESSAGE) String phone,
         @Size(max = 100) String industry) {
 
     public CompanyRequest {
@@ -22,7 +23,7 @@ public record CompanyRequest(
         city = trim(city);
         contactEmail = contactEmail == null ? null : contactEmail.trim();
         website = blankToNull(website);
-        phone = blankToNull(phone);
+        phone = Phones.normalize(phone); // optional; stored without separators
         industry = blankToNull(industry);
     }
 

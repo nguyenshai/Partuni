@@ -18,10 +18,12 @@ Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It is built as a Do
 
 Not built yet (not in the PA4 contract v1.1): UC03 profile editing, UC10 application list, UC13–UC15 recruiter review, P2 admin.
 
+Company `phone` (UC11, `PUT /recruiter/company`) is optional. When given, spaces, dots, dashes and parentheses are removed and the rest must be a Vietnamese number: `0` + 9 digits (`0901234567`) or `+84` + 9 digits (`+84901234567`). It is stored in that normalized form; anything else is `400` with `fields.phone` = "Phone must be 0 followed by 9 digits, or +84 followed by 9 digits."
+
 ## Requirements
 - JDK 21 or newer (the build targets Java 21)
 - Docker (for the tests and for a local database)
-- Maven is **not** needed: use the wrapper `./mvnw` (`mvnw.cmd` on Windows)
+- Maven is **not** needed: always use the wrapper `./mvnw` (`mvnw.cmd` in cmd/PowerShell), not a system `mvn`. The wrapper pins the Maven version the build is tested with; a different system Maven can fail (for example with surefire errors).
 
 ## Run locally
 ```bash
@@ -64,11 +66,56 @@ Set these on Render and in a local `.env` (never committed):
 | `JWT_SECRET` | HS256 signing key for the 24 h tokens (D4), **at least 32 characters** | yes |
 | `PORT` | Port assigned by Render (default 8080) | set by Render |
 
+### Converting the Neon connection string
+Neon shows a URL like `postgresql://user:pass@host/db?sslmode=require`. The JDBC driver needs the user and password as separate variables:
+
+```text
+Neon:  postgresql://partuni_owner:AbC123xyz@ep-cool-name-123456.ap-southeast-1.aws.neon.tech/partuni?sslmode=require
+
+DATABASE_URL=jdbc:postgresql://ep-cool-name-123456.ap-southeast-1.aws.neon.tech/partuni?sslmode=require
+DATABASE_USERNAME=partuni_owner
+DATABASE_PASSWORD=AbC123xyz
+```
+Use the **direct** host (turn off "Connection pooling" in the Neon dialog), not the `-pooler` host: the app keeps its own small Hikari pool (`application-prod.yml`: at most 5 connections, each retired after 4 minutes so a Neon auto-suspend never leaves a dead connection in the pool).
+
 ## Database
 `src/main/resources/db/schema.sql` is the schema ([ER model](../docs/database.md)). It uses `CREATE TABLE IF NOT EXISTS` and runs on every start, so a new Neon database gets its tables, constraints and indexes on the first deploy; Minh can also run it once in the Neon SQL Editor. After it, Hibernate adds anything still missing (`ddl-auto=update`, D12). No migration tool is used.
 
 CV files live in `cv_file_content (cv_version_id, content bytea)`, one row per uploaded version (at most 10 MB each). Rows are never deleted: removing a CV from the library only sets `cv_version.archived_at`.
-Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist.
+Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist (see below).
+
+## Seed data
+`src/main/resources/db/seed.sql` fills a database with demo accounts and jobs. Spring never runs it: load it by hand **once, after the first boot** has created the tables. It is idempotent (fixed UUIDs, `ON CONFLICT DO NOTHING`), so running it again changes nothing; rows already there, including their deadlines, are kept as they are.
+
+All seed accounts use the password **`Partuni@123`**:
+
+| Email | Role | State | Notes |
+|---|---|---|---|
+| `student@partuni.test` | STUDENT | ACTIVE | Profile "Nguyen Van An" (contact email, phone, education) |
+| `recruiter@partuni.test` | RECRUITER | ACTIVE | Owns the complete company "Saigon Bean Coffee Co." |
+| `suspended@partuni.test` | STUDENT | SUSPENDED | Login returns `403` |
+
+Jobs (all from the recruiter's company):
+
+| Title | City | Salary | Shown by `GET /jobs` |
+|---|---|---|---|
+| Part-time Barista (Weekend Shifts) | Ho Chi Minh City | 3,000,000 – 5,000,000 | yes |
+| Marketing Intern | Ha Noi | from 4,000,000 | yes |
+| Part-time Cashier | Da Nang | up to 4,500,000 | yes |
+| Junior Data Analyst Intern | Ho Chi Minh City | none (negotiable) | yes |
+| English-speaking Customer Service Assistant | Ha Noi | 4,000,000 | yes |
+| Event Staff for Store Opening | Ho Chi Minh City | 1,500,000 – 2,000,000 | no: `CLOSED` |
+| Tet Holiday Sales Assistant | Da Nang | 3,500,000 – 6,000,000 | no: expired (deadline in the past) |
+| Delivery Rider (Hidden) | Ha Noi | 4,000,000 – 6,000,000 | no: `HIDDEN` |
+
+The open jobs have a deadline 60 days after the seed was loaded. `GET /jobs/{id}` still returns the closed, expired and hidden jobs, with `acceptingApplications: false`. There are no CVs or applications: the demo creates them through the app.
+
+Load it:
+```bash
+# Local (from backend/, after ./mvnw spring-boot:run has started once)
+docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < src/main/resources/db/seed.sql
+```
+On Neon: open the project's **SQL Editor**, paste the whole file and run it (after the first Render deploy has started the app once).
 
 ## Package map (`com.partuni`)
 Packages are grouped by feature. Each one holds its own Controller → Service → Repository, plus its entities and DTOs.
