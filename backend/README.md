@@ -85,30 +85,23 @@ CV files live in `cv_file_content (cv_version_id, content bytea)`, one row per u
 Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist (see below).
 
 ## Seed data
-`src/main/resources/db/seed.sql` fills a database with demo accounts and jobs. Spring never runs it: load it by hand **once, after the first boot** has created the tables. It is idempotent (fixed UUIDs, `ON CONFLICT DO NOTHING`), so running it again changes nothing; rows already there, including their deadlines, are kept as they are.
+`src/main/resources/db/seed.sql` fills a database with demo accounts, jobs, CVs and one application. The data comes from Minh's Neon initialization script (real job listings collected on 26 Nov 2026), converted to this schema (decision D20). Spring never runs it: load it by hand **once, after the first boot** has created the tables. It is idempotent (fixed UUIDs, `ON CONFLICT DO NOTHING`), so running it again changes nothing.
 
-All seed accounts use the password **`Partuni@123`**:
+| Email | Password | Role | State | Notes |
+|---|---|---|---|---|
+| `student@partuni.test` | `PartUniStudent!2026` | STUDENT | ACTIVE | Profile "Trần Thị Lan", 2 CVs (PDF), 1 application |
+| `recruiter@partuni.test` | `PartUniRecruiter!2026` | RECRUITER | ACTIVE | Owns the complete company "DIGI-TEXX VIETNAM LTD." and its job "Software Engineer Intern" |
+| `suspended@partuni.test` | `PartUniStudent!2026` | STUDENT | SUSPENDED | Login returns `403` |
 
-| Email | Role | State | Notes |
-|---|---|---|---|
-| `student@partuni.test` | STUDENT | ACTIVE | Profile "Nguyen Van An" (contact email, phone, education) |
-| `recruiter@partuni.test` | RECRUITER | ACTIVE | Owns the complete company "Saigon Bean Coffee Co." |
-| `suspended@partuni.test` | STUDENT | SUSPENDED | Login returns `403` |
+The other 25 companies come from public job listings. Each is owned by a `source-…@partuni.invalid` RECRUITER account that cannot log in (its password hash is `!`, so every password is rejected; the backend logs "Encoded password does not look like BCrypt" when someone tries).
 
-Jobs (all from the recruiter's company):
+Jobs: 28 in total, in Hồ Chí Minh, Hà Nội, Đà Nẵng, Hải Phòng, Huế, Cần Thơ and Nha Trang, with fixed deadlines between 30 Nov and 31 Dec 2026.
+- 25 open (`PUBLISHED` + `VISIBLE`, future deadline), listed by `GET /jobs`.
+- 1 `CLOSED`, 1 expired (deadline 12 Nov 2026) and 1 `HIDDEN`. `GET /jobs/{id}` still returns them, with `acceptingApplications: false`.
+- Most listings have no schedule and no salary (shown as negotiable).
+- The recruiter's own job has its deadline on **30 Nov 2026**; after that date, reopen it with a new deadline (UC12) before testing UC09 on it.
 
-| Title | City | Salary | Shown by `GET /jobs` |
-|---|---|---|---|
-| Part-time Barista (Weekend Shifts) | Ho Chi Minh City | 3,000,000 – 5,000,000 | yes |
-| Marketing Intern | Ha Noi | from 4,000,000 | yes |
-| Part-time Cashier | Da Nang | up to 4,500,000 | yes |
-| Junior Data Analyst Intern | Ho Chi Minh City | none (negotiable) | yes |
-| English-speaking Customer Service Assistant | Ha Noi | 4,000,000 | yes |
-| Event Staff for Store Opening | Ho Chi Minh City | 1,500,000 – 2,000,000 | no: `CLOSED` |
-| Tet Holiday Sales Assistant | Da Nang | 3,500,000 – 6,000,000 | no: expired (deadline in the past) |
-| Delivery Rider (Hidden) | Ha Noi | 4,000,000 – 6,000,000 | no: `HIDDEN` |
-
-The open jobs have a deadline 60 days after the seed was loaded. `GET /jobs/{id}` still returns the closed, expired and hidden jobs, with `acceptingApplications: false`. There are no CVs or applications: the demo creates them through the app.
+The student's application to "Software Engineer Intern" is `PENDING`, with its submitted information and first status event.
 
 Load it:
 ```bash

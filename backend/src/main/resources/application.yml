@@ -17,6 +17,8 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        # Load lazy company/skills for a page of jobs in batches instead of one query per job.
+        default_batch_fetch_size: 50
   servlet:
     multipart:
       # Slightly above the 10 MB CV limit so the validator can explain the reason (A17).
