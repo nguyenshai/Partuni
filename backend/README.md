@@ -65,6 +65,7 @@ Set these on Render and in a local `.env` (never committed):
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Neon credentials | yes |
 | `JWT_SECRET` | HS256 signing key for the 24 h tokens (D4), **at least 32 characters** | yes |
 | `PORT` | Port assigned by Render (default 8080) | set by Render |
+| `CORS_ALLOWED_ORIGINS` | Browser origins allowed to call the API (Expo web), comma-separated, patterns allowed. Default `http://localhost:*,http://127.0.0.1:*,http://192.168.*.*:*`. The Android app does not need it. | no |
 
 ### Converting the Neon connection string
 Neon shows a URL like `postgresql://user:pass@host/db?sslmode=require`. The JDBC driver needs the user and password as separate variables:

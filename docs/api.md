@@ -14,6 +14,7 @@ Backend, mobile and test work in parallel against this document. Report any furt
 - **IDs:** UUID strings.
 - **Time:** ISO 8601 UTC strings, for example `2026-11-30T16:59:59Z`. The app displays them in Vietnam time (UTC+07:00). Deadlines are stored with minute precision. A job stops accepting applications at its deadline instant.
 - **Authentication:** every endpoint except `/health`, `/auth/register` and `/auth/login` requires `Authorization: Bearer <token>`. The token is a JWT (HS256) valid for 24 h, with no refresh token. Logout deletes the token on the device (D4).
+- **CORS:** only for browsers (Expo web during development). Allowed origins are set by `CORS_ALLOWED_ORIGINS` (default: `localhost`, `127.0.0.1` and `192.168.*.*` on any port). Requests from other origins get `403` on the browser's OPTIONS pre-request check. No cookies are used, so credentials are not allowed.
 
 ### Enumerations
 | Field | Values |
