@@ -1,0 +1,27 @@
+import { request } from "./client";
+import type { CVResponse } from "@/types/api";
+
+/** GET /cvs (UC04): the student's CVs, newest first. */
+export function listCvs(): Promise<CVResponse[]> {
+  return request<CVResponse[]>("/cvs");
+}
+
+export type PickedFile = { uri: string; name: string; mimeType?: string | null };
+
+/** POST /cvs multipart (`file`, optional `displayName`) → 201. 400 with fields.file for a bad PDF. */
+export function uploadCv(file: PickedFile, displayName?: string): Promise<CVResponse> {
+  const form = new FormData();
+  // React Native's FormData accepts {uri, name, type} for a file part.
+  form.append("file", {
+    uri: file.uri,
+    name: file.name,
+    type: file.mimeType || "application/pdf",
+  } as unknown as Blob);
+  if (displayName && displayName.trim()) form.append("displayName", displayName.trim());
+  return request<CVResponse>("/cvs", { method: "POST", body: form });
+}
+
+/** DELETE /cvs/{id} → 204. Archives the CV; earlier applications keep it. */
+export async function deleteCv(id: string): Promise<void> {
+  await request<void>(`/cvs/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

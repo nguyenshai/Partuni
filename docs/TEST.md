@@ -1,0 +1,130 @@
+# Testing PartUni Locally
+
+How to run the automated tests, start the app on your own laptop for manual testing, and fix the usual connection problems. For build and deploy details, see [backend/README.md](../backend/README.md) and [mobile/README.md](../mobile/README.md).
+
+## 1. Prerequisites
+
+| Tool | Why |
+|---|---|
+| JDK 21 or newer | Builds and runs the backend. Use the wrapper `./mvnw` (`mvnw.cmd` in cmd/PowerShell), not a system Maven. |
+| Docker Desktop, **running** | The local database (`partuni-db`) and the backend integration tests (Testcontainers starts its own PostgreSQL). |
+| Node.js + npm | The mobile app (`npm install` in `mobile/`). |
+| One app target | The Android emulator (Android Studio), **Expo Go** on an Android phone on the same Wi-Fi as the laptop, or a web browser (Expo web). |
+
+## 2. Automated tests
+
+### Backend
+```bash
+cd backend
+./mvnw test
+```
+- Docker must be running. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
+- Last full run (26 Nov 2026): **169 tests, 0 failures** (including the 4 CORS tests in `CorsIT`).
+- Reports go to `backend/target/surefire-reports/`. Old report files can stay there from earlier runs, so check the file dates.
+
+| Test class | What it checks |
+|---|---|
+| `HealthControllerIT` | `GET /health` |
+| `AuthControllerIT`, `AuthServiceTest`, `JwtServiceTest` | Register, log in, suspended account, JWT (UC01, UC02) |
+| `CompanyControllerIT`, `PhonesTest` | Company profile and the phone rule (UC11) |
+| `RecruiterJobControllerIT`, `JobPostingTest`, `SalaryTextTest` | Draft, publish, close, reopen, edit, delete; another recruiter's job (UC12) |
+| `JobSearchControllerIT`, `JobSearchCriteriaTest` | Search and filters, job details (UC06–UC08) |
+| `CVControllerIT`, `CVServiceTest`, `CVUploadAtomicityIT`, `OversizeUploadIT`, `PdfValidatorTest` | CV list, upload, remove, download, PDF checks, 10 MB limit (UC04) |
+| `ApplicationControllerIT` | Apply, duplicate apply, closed or expired jobs (UC09) |
+| `GlobalExceptionHandlerIT` | Error body format `{message, fields?}` |
+| `CorsIT` | Browser pre-request check (CORS) from the Expo web origins |
+
+### Smoke test (any running backend)
+```bash
+cd backend
+scripts/smoke.sh http://localhost:8080      # or the Render URL
+```
+It registers a new recruiter and student, publishes a job, uploads a CV and applies, and stops at the first wrong status code. Run it in Git Bash on Windows.
+
+### Mobile
+There are no automated UI tests. These checks must pass before a release (from `mobile/`):
+```bash
+npm run typecheck                    # npx tsc --noEmit, expect 0 errors
+npx expo-doctor                      # dependency and config checks
+npx expo export --platform android   # the Android bundle builds
+```
+
+## 3. Running the stack for manual testing
+
+1. **Database** (first time only; afterwards `docker start partuni-db`):
+   ```bash
+   docker run -d --name partuni-db -e POSTGRES_DB=partuni -e POSTGRES_USER=partuni \
+     -e POSTGRES_PASSWORD=partuni -p 5432:5432 postgres:16-alpine
+   ```
+2. **Backend** on port 8080 (it creates the tables when it starts):
+   ```bash
+   cd backend
+   ./mvnw spring-boot:run
+   ```
+3. **Health check:** `GET http://localhost:8080/health` returns `{"status":"ok"}`. There is no `/actuator/health` (it returns 404).
+4. **Seed data** (once, after the backend has started once):
+   ```bash
+   cd backend
+   docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < src/main/resources/db/seed.sql
+   ```
+   Running it again changes nothing. What it contains is described in [database.md §7](database.md).
+5. **Mobile app** (from `mobile/`, after setting `.env` as in section 4):
+   ```bash
+   npx expo start -c
+   ```
+   Then press `a` for the emulator, scan the QR code with Expo Go, or press `w` for the web version. The Metro dev server uses port 8081.
+
+## 4. Pointing the app at the backend
+
+`EXPO_PUBLIC_API_URL` in `mobile/.env` (copy from `.env.example`; the file is gitignored) tells the app where the backend is.
+
+| Target | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Android emulator | `http://10.0.2.2:8080` (the emulator's name for the laptop), or the LAN IP below |
+| Expo Go on a phone | `http://<LAN-IP>:8080`, for example `http://192.168.1.10:8080` |
+| Expo web in a browser | `http://localhost:8080` or `http://<LAN-IP>:8080` |
+| APK (release) | The HTTPS Render URL, set in `eas.json` |
+
+- Find the LAN IP with `ipconfig`: the **IPv4 Address** under the Wi-Fi adapter (not the WSL or VPN adapters). It can change when you reconnect to Wi-Fi.
+- The LAN IP works for all three dev targets, so it is the simplest choice.
+- `EXPO_PUBLIC_*` values are read when the bundle is built: after changing `.env`, stop Expo and run `npx expo start -c`.
+- To check that the phone can reach the backend, open `http://<LAN-IP>:8080/health` in the phone's browser. If it shows `{"status":"ok"}`, Expo Go can connect too.
+
+## 5. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Expo Go shows "Cannot reach the server" | `.env` still has `10.0.2.2` (only works in the emulator). Set the LAN IP and restart with `npx expo start -c`. |
+| The phone's browser cannot open `http://<LAN-IP>:8080/health`, but the laptop can | Windows Firewall blocks it, usually because the Wi-Fi network is set to **Public**. Set the network to **Private** (Settings → Network → Wi-Fi → network properties), or in an **admin** PowerShell run: `New-NetFirewallRule -DisplayName "PartUni backend 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Any`. The phone and laptop must be on the same Wi-Fi (guest networks often block devices from each other). |
+| Expo web: requests fail with a CORS error, or the browser's pre-request check (OPTIONS) gets `403` | The page's origin is not allowed. The backend allows `http://localhost:*`, `http://127.0.0.1:*` and `http://192.168.*.*:*` by default (`partuni.cors.allowed-origins`, override with the `CORS_ALLOWED_ORIGINS` environment variable). Restart the backend after changing it. Android and Expo Go do not use CORS. |
+| `GET /jobs` returns `401` | Expected without a token: sign in first. `/jobs`, `/cvs` and `/applications` need a STUDENT token, `/recruiter/**` a RECRUITER token. |
+| `GET /actuator/health` returns `404` | Expected: the health check is `GET /health`. |
+| Backend fails to start: port 8080 in use | Find the process with `netstat -ano \| findstr :8080`, then check it in Task Manager (by PID) before stopping it. It is often an old `java.exe` backend. |
+| `./mvnw test` fails with Testcontainers / "Could not find a valid Docker environment" | Docker Desktop is not running. Start it and wait until it says "Engine running". |
+| Login fails with the old password `Partuni@123` | That seed was replaced (decision D20). Use the passwords in section 6. |
+| Apply to "Software Engineer Intern" says applications are closed | Its deadline is 30 Nov 2026. Sign in as the recruiter and reopen it with a new deadline (UC12). |
+
+## 6. Test accounts (from `seed.sql`)
+
+| Email | Password | Role | Expected |
+|---|---|---|---|
+| `student@partuni.test` | `PartUniStudent!2026` | STUDENT | Logs in. Has 2 CVs and 1 PENDING application. |
+| `recruiter@partuni.test` | `PartUniRecruiter!2026` | RECRUITER | Logs in. Owns "DIGI-TEXX VIETNAM LTD." and its job "Software Engineer Intern" (deadline **30 Nov 2026**). |
+| `suspended@partuni.test` | `PartUniStudent!2026` | STUDENT (SUSPENDED) | Login returns `403`. |
+| `source-…@partuni.invalid` | – | RECRUITER | Own the other 25 listed companies. Cannot log in with any password. |
+
+The seed has 28 jobs: 25 open (listed by `GET /jobs`), 1 closed, 1 expired and 1 hidden. You can also register new accounts in the app; the test cases use their own (`@pu.test`, `Valid@123`).
+
+These accounts are for local and test environments only. Never put database hosts, users or passwords in this repository.
+
+## 7. Test plan, test cases and results
+
+These files are kept outside the repository, in the team's `sprint/Sprint 4/` folder:
+
+| File | Use |
+|---|---|
+| `PartUni_Test_Plan_v2.docx` | Scope, approach and environments (the 4 environment `[TBD]` items are still open) |
+| `PartUni_Test_Cases_v2.xlsx` | The test cases for all 19 use cases. Fill in the result of each case here. Cases for features not in v0.1.0 (CV rename, day and time-slot filters; decisions D6, D7) are marked *Not run*. |
+| `test-report template-v1.1 (1).xlsx` | Template for the test report (environments, defects, 2–3 screenshots). |
+
+Record the result, date, tester and environment (APK, emulator, Expo Go or web, and the backend URL) for each case. For a failed case, describe the defect and add its Jira key if one was created. Known differences between the test cases and the API are listed in [decisions.md](decisions.md) (for example TC-UC12-12 expects 404, the API returns 403).

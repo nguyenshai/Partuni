@@ -1,0 +1,154 @@
+import type { ErrorBody } from "@/types/api";
+
+/** Backend base URL, e.g. https://<service-name>.onrender.com (trailing slashes removed). */
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+/** Render's free tier can take about a minute to wake up. */
+const TIMEOUT_MS = 90_000;
+
+/** Every failure thrown by `request` is an ApiError. `status` 0 means no HTTP response. */
+export class ApiError extends Error {
+  status: number;
+  fields: Record<string, string>;
+
+  constructor(status: number, message: string, fields?: Record<string, string>) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fields = fields ?? {};
+  }
+}
+
+let token: string | null = null;
+let onUnauthorized: (() => void) | null = null;
+
+export function setToken(value: string | null) {
+  token = value;
+}
+
+/** Set by AuthContext: a 401 on an authenticated call clears the session. */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+/** Turns any thrown value into a message for the UI. */
+export function errorMessage(e: unknown): string {
+  if (e instanceof ApiError) return e.message;
+  if (e instanceof Error && e.message) return e.message;
+  return "Something went wrong. Please try again.";
+}
+
+/** Per-field reasons from a 400 response (empty for anything else). */
+export function fieldErrors(e: unknown): Record<string, string> {
+  return e instanceof ApiError ? e.fields : {};
+}
+
+function defaultMessage(status: number): string {
+  switch (status) {
+    case 400:
+      return "Invalid data.";
+    case 401:
+      return "Your session has expired. Please sign in again.";
+    case 403:
+      return "You are not allowed to do this.";
+    case 404:
+      return "Not found.";
+    case 409:
+      return "This action is not allowed right now.";
+    case 502:
+    case 503:
+    case 504:
+      return "Server is waking up, try again.";
+    default:
+      return status >= 500 ? "Server error. Please try again." : `Request failed (${status}).`;
+  }
+}
+
+type Options = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  body?: unknown;
+  query?: Record<string, string | number | undefined>;
+  /** false for /auth/*: no bearer token, and a 401 there means a wrong password, not an expired session. */
+  auth?: boolean;
+};
+
+export type ApiResult<T> = { status: number; data: T };
+
+/** Sends one request. Resolves with the status and parsed JSON body, or throws ApiError. */
+export async function requestWithStatus<T>(path: string, options: Options = {}): Promise<ApiResult<T>> {
+  const { method = "GET", body, query, auth = true } = options;
+
+  if (!API_URL || API_URL.includes("<")) {
+    // Empty, or still the "<service-name>" placeholder from eas.json.
+    throw new ApiError(0, "The app is not configured: EXPO_PUBLIC_API_URL is missing or still a placeholder.");
+  }
+
+  let url = API_URL + path;
+  if (query) {
+    const parts = Object.entries(query)
+      .filter(([, v]) => v !== undefined && v !== "")
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+    if (parts.length > 0) url += "?" + parts.join("&");
+  }
+
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (auth && token) headers.Authorization = `Bearer ${token}`;
+
+  let payload: FormData | string | undefined;
+  if (body instanceof FormData) {
+    // No manual Content-Type: fetch adds the multipart boundary itself.
+    payload = body;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, TIMEOUT_MS);
+
+  let response: Response;
+  let text = "";
+  try {
+    response = await fetch(url, { method, headers, body: payload, signal: controller.signal });
+    text = await response.text();
+  } catch {
+    throw new ApiError(
+      0,
+      timedOut
+        ? "Server is waking up, try again."
+        : "Cannot reach the server. Check your internet connection and try again.",
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+
+  let data: unknown = undefined;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = undefined;
+    }
+  }
+
+  if (!response.ok) {
+    const err = (data && typeof data === "object" ? data : {}) as Partial<ErrorBody>;
+    const message =
+      typeof err.message === "string" && err.message ? err.message : defaultMessage(response.status);
+    const fields = err.fields && typeof err.fields === "object" ? err.fields : undefined;
+    if (response.status === 401 && auth && onUnauthorized) onUnauthorized();
+    throw new ApiError(response.status, message, fields);
+  }
+
+  return { status: response.status, data: data as T };
+}
+
+/** Same as requestWithStatus, returning only the body. */
+export async function request<T>(path: string, options: Options = {}): Promise<T> {
+  const result = await requestWithStatus<T>(path, options);
+  return result.data;
+}
