@@ -119,6 +119,13 @@ The class diagrams and the ER figure were drawn before API contract v1.0. This t
 - The SAD **Deployment** and **Implementation** views are still to be written (PA4).
 - The ER model does not yet include **P2 records** (verification requests, moderation and suspension audit).
 
+## Test-case decisions (26 Nov 2026)
+| ID | Decision | Reason |
+|---|---|---|
+| T1 | **Phone format.** Phone stays optional (UC03 student profile, UC11 company). If given, spaces, dots, dashes and parentheses are removed and the result must be `0` + 9 digits (e.g. `0901234567`) or `+84` + 9 digits (e.g. `+84901234567`). It is stored in that normalized form. Otherwise `400` with `fields.phone`. Enforced in `PUT /recruiter/company` and the mobile company form. | The spec said "contact formats" with no rule. |
+| T2 | **Suspension reason (UC17, P2).** The reason is optional. If the admin leaves it empty, the system records the general reason **"Violated app policy"**. | BR11 needs a recorded "why" without blocking the admin. |
+| T3 | **Reactivation (UC17, P2).** After reactivation, a Published job reappears in search only while its own deadline has not passed. A job whose deadline passed during the suspension stays out of search. Closed jobs stay Closed. | BR07: the deadline decides availability. |
+
 ## Still open
 | Topic | Notes |
 |---|---|
@@ -135,6 +142,7 @@ Newest first. Each entry says what changed in these docs and why.
 
 | Date | Change | By |
 |---|---|---|
+| 26 Nov 2026 | Added test-case decisions T1 (phone format), T2 (default suspension reason) and T3 (reactivation follows the job deadline). | Trung |
 | 25 Nov 2026 | Adopted **Hải's PA4 contract v1.1**: D5 replaced (CVs in Neon `cv_file_content`, PDF returned directly) and D11–D15 added. A1, A3 and A19 superseded, A2 partly superseded. Backend aligned (Spring Boot 3.5.16, `ddl-auto=update` after `schema.sql`, 403 for another recruiter's job, deadline-only reopen, `salary` and `companyIndustry` back). [api.md](api.md) and the other docs were updated to match, and so was the Test Plan (D4, D6, D7). | Trung |
 | 25 Nov 2026 | Renamed the docs folder `doc/` to `docs/`. Links updated. | Trung |
 | 24 Nov 2026 | Approved the API amendments A1–A19 after the documentation review. Recorded conflicts C1–C10. | Team |
