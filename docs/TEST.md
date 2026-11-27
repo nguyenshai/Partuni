@@ -18,8 +18,16 @@ How to run the automated tests, start the app on your own laptop for manual test
 cd backend
 ./mvnw test
 ```
-- Docker must be running. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
-- Last full run (26 Nov 2026): **169 tests, 0 failures** (including the 4 CORS tests in `CorsIT`).
+For environments without Docker, JDK 21 can run the same tests against an isolated PostgreSQL 16.4 process:
+```bash
+./mvnw -Dpartuni.test.database=embedded verify
+```
+This mode downloads platform-specific test binaries, requires a non-root OS user, and uses no Neon credentials. The default command still uses Docker/Testcontainers. Mockito is started as a Java agent so tests also work where dynamic attach is disabled.
+
+- Docker must be running for the default mode. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
+- Verified locally on 28 Nov 2026 on Windows with Temurin JDK 21.0.13.1: **169 tests, 0 failures, 0 errors, 0 skipped**, using `sh mvnw -Dpartuni.test.database=embedded verify`; JAR packaging passed. In PowerShell, quote the `-Dpartuni.test.database=embedded` argument. Docker/Testcontainers mode and `scripts/smoke.sh` were not run in this verification.
+- Mobile (28 Nov 2026, Node 24.21.0): clean `npm ci`, `npm run typecheck`, `npx expo-doctor` **20/20**, and `npm run export:android` passed after aligning Expo dependencies. `npm audit` reports three moderate findings through Expo/fingerprint/minimatch; its suggested automatic fix changes the Expo major version and was not applied. APK/device testing was not run. Hosted GitHub Actions status must be checked on the pushed commit.
+- Tracking: `python -m unittest discover -s tracking/tests -v` passed **8 tests** on Python 3.13.17 (28 Nov 2026). GitHub API calls in these unit tests are mocked.
 - Reports go to `backend/target/surefire-reports/`. Old report files can stay there from earlier runs, so check the file dates.
 
 | Test class | What it checks |
