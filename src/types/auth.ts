@@ -3,7 +3,7 @@ export type RegisterRole = "STUDENT" | "RECRUITER";
 
 export interface Session {
   token: string;
-  role: Role;
+  role: string;
   userId: string;
 }
 
