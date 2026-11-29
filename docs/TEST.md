@@ -83,7 +83,8 @@ npx expo export --platform android   # the Android bundle builds
 | Android emulator | `http://10.0.2.2:8080` (the emulator's name for the laptop), or the LAN IP below |
 | Expo Go on a phone | `http://<LAN-IP>:8080`, for example `http://192.168.1.10:8080` |
 | Expo web in a browser | `http://localhost:8080` or `http://<LAN-IP>:8080` |
-| APK (release) | The HTTPS Render URL, set in `eas.json` |
+| APK v0.1.0 (PA4) | `http://192.168.1.10:8080`, baked into the tagged build for the test laptop. Both devices need the same reachable Wi-Fi network. |
+| A later cloud APK | Render HTTPS URL in `eas.json` after the service passes `GET /health`. |
 
 - Find the LAN IP with `ipconfig`: the **IPv4 Address** under the Wi-Fi adapter (not the WSL or VPN adapters). It can change when you reconnect to Wi-Fi.
 - The LAN IP works for all three dev targets, so it is the simplest choice.
@@ -123,8 +124,8 @@ These files are kept outside the repository, in the team's `sprint/Sprint 4/` fo
 
 | File | Use |
 |---|---|
-| `PartUni_Test_Plan_v2.docx` | Scope, approach and environments (the 4 environment `[TBD]` items are still open) |
-| `PartUni_Test_Cases_v2.xlsx` | The test cases for all 19 use cases. Fill in the result of each case here. Cases for features not in v0.1.0 (CV rename, day and time-slot filters; decisions D6, D7) are marked *Not run*. |
-| `test-report template-v1.1 (1).xlsx` | Template for the test report (environments, defects, 2–3 screenshots). |
+| `PartUni_Test_Plan_v4.docx` | Scope, environments and procedure for the LAN test with the real API and PostgreSQL. |
+| `PartUni_Test_Cases_v5.xlsx` | 167 cases for all 19 use cases, 6–13 each. Deferred features are marked *Not run*. |
+| `PartUni_Test_Report.xlsx` | Environments, defects and three embedded screenshots. The Galaxy A15 device evidence is also recorded in `results_A15.csv`. |
 
 Record the result, date, tester and environment (APK, emulator, Expo Go or web, and the backend URL) for each case. For a failed case, describe the defect and add its Jira key if one was created. Known differences between the test cases and the API are listed in [decisions.md](decisions.md) (for example TC-UC12-12 expects 404, the API returns 403).
