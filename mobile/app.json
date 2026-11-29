@@ -32,10 +32,22 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 29
+            "minSdkVersion": 29,
+            "usesCleartextTraffic": true
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "340f2940-b8e8-448f-8412-6e2ae650c02a"
+      }
+    },
+    "owner": "cvtrung"
   }
 }

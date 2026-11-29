@@ -11,7 +11,8 @@ export type PickedFile = { uri: string; name: string; mimeType?: string | null }
 /** POST /cvs multipart (`file`, optional `displayName`) → 201. 400 with fields.file for a bad PDF. */
 export function uploadCv(file: PickedFile, displayName?: string): Promise<CVResponse> {
   const form = new FormData();
-  // React Native's FormData accepts {uri, name, type} for a file part.
+  // React Native's FormData accepts {uri, name, type} for a file part. client.ts sends FormData
+  // with XMLHttpRequest, because expo/fetch (the global fetch in SDK 58) rejects this shape (DEF-01).
   form.append("file", {
     uri: file.uri,
     name: file.name,

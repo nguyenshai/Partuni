@@ -20,12 +20,12 @@ Add packages with `npx expo install <package>` so the versions match the SDK.
 ## Environment variables
 | Variable | Where | Purpose |
 |---|---|---|
-| `EXPO_PUBLIC_API_URL` | `.env` for development, `eas.json` (`preview`) for the APK | Backend base URL. Android emulator + local backend: `http://10.0.2.2:8080`. Release: `https://<service-name>.onrender.com` (replace the placeholder in `eas.json`). |
+| `EXPO_PUBLIC_API_URL` | `.env` for development, `eas.json` (`preview`) for the APK | Backend base URL. Android emulator + local backend: `http://10.0.2.2:8080`. Release: `v0.1.0` uses the test laptop's backend on the local Wi-Fi, `http://192.168.1.10:8080`, because Render is not deployed yet. Switch to `https://<service-name>.onrender.com` once it is. |
 | `EXPO_PUBLIC_USE_MOCK` | `eas.json` | Always `"false"`. Mock mode is not implemented in v0.1.0. |
 
 `EXPO_PUBLIC_*` values are inlined when the bundle is built, so restart `npx expo start` (or rebuild) after changing them.
 
-Note: the Android release build blocks plain `http://` traffic by default, so the APK must use the HTTPS Render URL.
+Note: the Android release build blocks plain `http://` traffic by default. `app.json` sets `usesCleartextTraffic: true` so the `v0.1.0` APK can reach the laptop backend over `http://`. The phone must be on the same Wi-Fi as the laptop, the laptop's IP must still be `192.168.1.10`, and Windows Firewall must allow inbound TCP 8080. Remove the flag when the APK switches to the HTTPS Render URL.
 
 ## Behaviour notes
 - Every request has a 90 s timeout (Render free tier cold start). A timeout shows "Server is waking up, try again"; no connection shows "Cannot reach the server".

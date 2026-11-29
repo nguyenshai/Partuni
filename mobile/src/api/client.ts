@@ -64,6 +64,50 @@ function defaultMessage(status: number): string {
   }
 }
 
+/** The parts of an HTTP response that requestWithStatus reads. */
+type RawResponse = { ok: boolean; status: number; text: string };
+
+async function sendWithFetch(
+  url: string,
+  method: string,
+  headers: Record<string, string>,
+  body: string | undefined,
+  signal: AbortSignal,
+): Promise<RawResponse> {
+  const res = await fetch(url, { method, headers, body, signal });
+  return { ok: res.ok, status: res.status, text: await res.text() };
+}
+
+/**
+ * Multipart uploads go through XMLHttpRequest (DEF-01). Expo SDK 58 replaces the global fetch
+ * with expo/fetch, which rejects React Native's {uri, name, type} file parts with
+ * "Unsupported FormDataPart implementation". React Native's XMLHttpRequest reads the file
+ * from its uri natively and sets the multipart boundary itself.
+ */
+function sendWithXhr(
+  url: string,
+  method: string,
+  headers: Record<string, string>,
+  body: FormData,
+  signal: AbortSignal,
+): Promise<RawResponse> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
+    xhr.onload = () =>
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, text: xhr.responseText ?? "" });
+    xhr.onerror = () => reject(new Error("Network request failed"));
+    xhr.onabort = () => reject(new Error("Request aborted"));
+    if (signal.aborted) {
+      reject(new Error("Request aborted"));
+      return;
+    }
+    signal.addEventListener("abort", () => xhr.abort());
+    xhr.send(body);
+  });
+}
+
 type Options = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
@@ -110,11 +154,12 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
     controller.abort();
   }, TIMEOUT_MS);
 
-  let response: Response;
-  let text = "";
+  let response: RawResponse;
   try {
-    response = await fetch(url, { method, headers, body: payload, signal: controller.signal });
-    text = await response.text();
+    response =
+      payload instanceof FormData
+        ? await sendWithXhr(url, method, headers, payload, controller.signal)
+        : await sendWithFetch(url, method, headers, payload, controller.signal);
   } catch {
     throw new ApiError(
       0,
@@ -126,6 +171,7 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
     clearTimeout(timer);
   }
 
+  const text = response.text;
   let data: unknown = undefined;
   if (text) {
     try {

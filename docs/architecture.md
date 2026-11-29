@@ -2,11 +2,13 @@
 
 Source: *PartUni Software Architecture Document (SAD) v0.4, 15 Nov 2026*. Provider, authentication and API details are updated from the PA4 decisions ([decisions.md](decisions.md)).
 
+PA4 baseline: [v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0), commit `281d75a` on `trung`. The APK tested on 29 November uses the real Spring Boot API and seeded PostgreSQL on the test laptop over Wi-Fi. Render and Neon are the planned cloud deployment.
+
 Related: [backend-design.md](backend-design.md) · [mobile-design.md](mobile-design.md) · [database.md](database.md) · [api.md](api.md)
 
 ## 1. Scope
 
-The architecture covers the whole system: the Android app, the backend REST API, the PostgreSQL database and private CV file storage. It supports all 19 use cases (14 P1, 5 P2). It does not cover iOS, push notifications, in-app chat, external recruitment-platform integration or AI features (see [§8](#8-future-extension-ai-job-matching)).
+The architecture covers the Android app, REST API, PostgreSQL and private CV storage. The requirements baseline contains 19 use cases (14 P1, 5 P2). The v0.1.0 main flows are UC09 (apply for a job) and UC12 (manage job postings). Supporting code covers UC01, UC02, UC04 (list, upload and remove PDFs), UC06, UC07 (city, monthly salary and skills), UC08 and a minimal UC11 company profile. Dedicated UC11 system tests were not run. AI matching remains a [future extension](#7-future-extension-ai-job-matching).
 
 | Term | Meaning |
 |---|---|
@@ -23,7 +25,7 @@ The architecture covers the whole system: the Android app, the backend REST API,
 - **Data integrity (NFR04):** one application per student and job, enforced by both the service and the database. An application keeps a complete snapshot (profile, CV, portfolio links, message) that later edits do not change.
 - **Reliability and network resilience (NFR05, NFR09):** failures are reported clearly and never shown as success. Retrying a submission never creates a duplicate.
 - **Usability and performance (NFR01, NFR02):** a thin mobile client with simple REST calls. Thresholds are set from an initial trial, and there is no production-scale guarantee.
-- **Maintainability and testability (NFR07):** presentation, business logic and data are kept separate. The backend is layered, the code is under version control, and there are unit tests (JUnit 5, Mockito) and API checks against the deployed backend.
+- **Maintainability and testability (NFR07):** presentation, business logic and data are kept separate. The backend is layered, the code is under version control, and there are unit tests (JUnit 5, Mockito) and API checks against the local backend.
 
 ### Constraints
 - **Platform:** an Android APK with a minimum of Android 10 (API 29). Online use only, with no iOS.
@@ -35,7 +37,7 @@ The architecture covers the whole system: the Android app, the backend REST API,
 
 ## 3. Use-case model
 
-The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-and-use-cases.md#3-use-case-diagrams). The table below maps each use case to the component modules that realize it.
+The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-and-use-cases.md#3-use-case-diagrams). The table maps the requirements baseline to implemented and planned modules. UC03, UC05, the standalone UC10 list and UC13–UC19 are deferred in v0.1.0.
 
 | UC | Use case | Pri. | Actor | Mobile module | Backend module |
 |---|---|---|---|---|---|
@@ -89,8 +91,8 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 
 | From → To | Protocol | Notes |
 |---|---|---|
-| Mobile App → Backend | HTTPS, REST + JSON, `multipart/form-data` for CV upload, `Authorization: Bearer <JWT>` | Every use case goes through the API. The app never touches the DB or the storage directly. |
-| Backend → PostgreSQL | JDBC via JPA over TLS | Entity persistence and transactions |
+| Mobile App → Backend | HTTP on the Sprint 4 LAN. HTTPS in the planned cloud environment. REST + JSON, `multipart/form-data` for CV upload, `Authorization: Bearer <JWT>` | The app accesses data through the API. |
+| Backend → PostgreSQL | JDBC via JPA. TLS for the planned Neon connection. | Entity persistence and transactions |
 | Backend → File storage | JDBC (same PostgreSQL connection) | The PDF bytes are written in the same transaction as the `cv_version` row and read back for downloads. The backend checks permission before every access. |
 | Mobile App → device services (P2) | Android camera API, email and dialer intents | A scanned CV becomes a PDF on the device and goes through the normal upload. External contact opens the email app or the dialer. |
 
@@ -99,15 +101,15 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - Backend REST API: see [backend-design.md](backend-design.md)
 - PostgreSQL Database and Private File Storage: see [database.md](database.md)
 
-## 5. Security design
+### 4.4 Security design
 - Passwords are stored only as salted hashes.
 - Login returns a **JWT** that is valid for **24 hours**, with no refresh token. Logout deletes the token on the device. An invalid or expired token returns **401**, and the app goes back to Sign In. A locked account gets **403** at login.
 - There are three roles: Student, Recruiter and Administrator. Administrator accounts cannot be created through public registration.
-- The security filter validates the token and the role. Services then check ownership: a recruiter reads only applications to their own jobs, and a student reads only their own applications.
-- Suspended accounts cannot log in. All traffic uses HTTPS.
+- The security filter validates the token and role. Services check ownership, including recruiters' own job postings and students' own applications. Recruiter access to applicants is deferred in v0.1.0.
+- Suspended accounts cannot log in. The tagged APK permits HTTP to the test laptop on the LAN. The planned Render endpoint uses HTTPS.
 - CV downloads: the backend checks permission and then returns the PDF file itself (`application/pdf`). The app never gets a link to the file.
 
-## 6. Example: UC09 Apply for job across components
+### 4.5 UC09 Apply for job across components
 
 | Step | What happens |
 |---|---|
@@ -118,14 +120,31 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 | 5 | The backend returns **201** with the new application, and the app shows the confirmation. |
 | 6 | If the network fails and the student retries, the duplicate check returns the existing application with **200**. |
 
-## 7. Deployment
+## 5. Deployment
+
+The 29 November run used a Samsung Galaxy A15 (Android 16), the release APK and PostgreSQL 16 in Docker. The Java process and database container ran on the test laptop.
+
+```mermaid
+flowchart LR
+    phone["«device» Android phone<br/>«artifact» PartUni v0.1.0 APK"]
+    subgraph laptop["«device» Test laptop"]
+        api["«artifact» Spring Boot API :8080"]
+        db["«executionEnvironment» Docker<br/>«artifact» PostgreSQL 16"]
+        api ---|JDBC TCP 5432| db
+    end
+    phone ---|Wi-Fi HTTP / REST + multipart| api
+```
+
+The APK targets `http://192.168.1.10:8080`. Earlier emulator sessions used the host alias `10.0.2.2`. The API exposes `GET /health`.
+
+### Planned cloud topology
 
 | Element | Choice |
 |---|---|
 | Backend | Spring Boot app in a Docker image on **Render Free**, Singapore region (`https://<service-name>.onrender.com`). Health check: `GET /health`. The JVM memory limit is set in the Dockerfile (`-XX:MaxRAMPercentage=75`). |
 | Database | **Neon** PostgreSQL. The connection settings (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`) are set as environment variables. Tables come from `schema.sql` on every start, then Hibernate `ddl-auto=update` (D12). |
-| CV storage | Table `cv_file_content` in the same Neon database (D5). Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB. |
-| Mobile | An APK built with Expo EAS Build (profile `preview`) and attached by hand to the GitHub release (`v0.1.0`) |
+| CV storage | Table `cv_file_content` in PostgreSQL (D5), reached through the backend. |
+| Mobile | A later APK built with Expo EAS Build (profile `preview`) using the validated Render HTTPS endpoint. |
 
 **Deployment and demo checks** (Plan v0.3):
 - Set a JVM memory budget and measure startup time on Render Free.
@@ -133,17 +152,29 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - Send a warm-up request about 5 minutes before a demo, because free instances sleep. Optionally, UptimeRobot pings `/health` every 5 minutes during testing and the demo (D13).
 - Test storing and reading a 10 MB PDF, and check that only the owner can download it.
 
-If memory or startup time makes demos unreliable, the team may consider a paid backend plan.
+## 6. Implementation and folder structure
 
-> The full Deployment and Implementation views of the SAD are still to be written for PA4.
+```text
+mobile/app/                     Expo Router auth, student and recruiter screens
+mobile/src/                     API, components, session, utilities and types
+mobile/assets/                  Android images and icons
+mobile/app.json, mobile/eas.json Android and preview APK configuration
+backend/src/main/java/           Feature packages and shared services
+backend/src/main/resources/      Runtime profiles, schema.sql and seed.sql
+backend/src/test/                Java unit and integration tests
+backend/scripts/                 Local API smoke test
+docs/                            Requirements, API contract and developer guides
+```
 
-## 8. Future extension: AI job matching
+See [repository-structure.md](repository-structure.md) for the full tree. CI and tracking tooling are on `thai/pa4-tracking`.
+
+## 7. Future extension: AI job matching
 
 AI job matching (Vision F08) and CV analysis (F09) are **outside the committed scope** and are not built in PA4 (decision D2). The SAD keeps a sketch so that the extension would not change the architecture:
 
 - A separate AI matching component, called **only by the backend**, over an internal HTTPS/JSON API.
 - The backend sends the student's profile and the open jobs, and receives a ranked list of job IDs.
 - The mobile app never calls it directly, so the three-tier structure stays the same.
-- UI Option 1 shows an AI matching shortcut on Explore Jobs. In the current build it is only a placeholder.
+- The Option 1 prototype depicts an AI matching shortcut. Sprint 4 does not implement it.
 
 The design has no autonomous AI agents.

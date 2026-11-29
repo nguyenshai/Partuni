@@ -1,6 +1,10 @@
 # PartUni Execution and Tracking
 
-Bổ sung cho SCRUM-49, PA4 mục f (20 điểm), phụ trách theo tiêu đề task là Thái. Đây là công cụ lập bằng chứng quản lý dự án. Không bổ sung UC10 vào backend vì UC10 là chức năng khác.
+Optional helper for collecting Jira/GitHub evidence. This is not a PartUni application feature and does not replace the Sprint 4 Execution report.
+
+[SCRUM-49](https://vutrung2903.atlassian.net/browse/SCRUM-49) requires the Sprint 3 report format: tasks, board screenshots from 25/11 and 28/11, member commits/PRs, meeting notes, team decisions, issues and open work. Generated output is input for review, not proof that periodic tracking or acceptance is complete.
+
+Keep reports and private evidence outside this repository, in the [team Sprint 4 folder](https://drive.google.com/drive/folders/1NAoIiLNtW2oqZD-F9PynXE_Pa8PC4z9O). Distinguish Jira state, team-reported claims and independently checked evidence. Branch names alone do not identify feature authors; an integration commit can contain existing team code.
 
 Python 3.10 trở lên; chạy offline không cần thư viện ngoài. Thu thập GitHub trực tiếp cần GitHub CLI (`gh`), tài khoản có quyền vào repository và `gh auth login`. Không đưa token hoặc mật khẩu vào source.
 
@@ -32,6 +36,6 @@ Không dùng metadata file hoặc ảnh dựng để thay thế ảnh Jira thậ
 python -m unittest discover -s tracking/tests -v
 ```
 
-8 tests kiểm tra phân trang, gộp SHA, thời gian, quyền truy cập và dữ liệu đầu ra. API GitHub trong unit test là giả lập. Ngày 27/11 đã đọc GitHub qua trình duyệt và tải archive branch `trung`; chưa xác minh toàn bộ API commit/PR bằng `gh`. Báo cáo và dữ liệu riêng tư được giao riêng ngoài source.
+The eight unit tests cover pagination, SHA deduplication, dates, access errors and output handling. GitHub responses are mocked. Real collection requires an authorized account and review of the returned data.
 
-Commit message gợi ý: `feat(tracking): add Sprint 4 execution evidence collector`
+For private inputs, use paths outside the repository for both inputs and `--out`. Do not commit Jira snapshots, internal comments, reports or screenshots. Missing historical screenshots or meeting records must be marked as missing; current screenshots cannot replace historical evidence.
