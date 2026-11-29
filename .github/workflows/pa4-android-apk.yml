@@ -3,8 +3,18 @@ name: PA4 Android APK
 on:
   push:
     branches: [trung]
-    paths: [.github/workflows/pa4-android-apk.yml]
+    paths:
+      - .github/workflows/pa4-android-apk.yml
+      - mobile/eas.json
   workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        default: preview
+        options:
+          - preview
+          - render-preview
 
 permissions:
   contents: read
@@ -19,10 +29,12 @@ jobs:
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
+      BUILD_PROFILE: ${{ inputs.profile || 'render-preview' }}
+      APK_NAME: ${{ inputs.profile == 'preview' && 'PartUni-v0.1.0-lan-rebuild' || 'PartUni-render-preview' }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v0.1.0
+          ref: ${{ inputs.profile == 'preview' && 'v0.1.0' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -33,9 +45,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Load the tagged EAS preview configuration
+      - name: Load the EAS preview configuration
         run: |
-          node -e 'for (const [key, value] of Object.entries(require("./eas.json").build.preview.env)) console.log(key + "=" + value)' >> "$GITHUB_ENV"
+          node -e 'for (const [key, value] of Object.entries(require("./eas.json").build[process.env.BUILD_PROFILE].env)) console.log(key + "=" + value)' >> "$GITHUB_ENV"
       - name: Install JavaScript dependencies
         run: npm ci --no-audit --no-fund
       - name: Generate Android project
@@ -48,10 +60,10 @@ jobs:
           test -s "$apk"
           build_tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
           "$build_tools/apksigner" verify --verbose "$apk"
-          cp "$apk" "$RUNNER_TEMP/PartUni-v0.1.0-lan-rebuild.apk"
+          cp "$apk" "$RUNNER_TEMP/$APK_NAME.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: PartUni-v0.1.0-lan-rebuild
-          path: ${{ runner.temp }}/PartUni-v0.1.0-lan-rebuild.apk
+          name: ${{ env.APK_NAME }}
+          path: ${{ runner.temp }}/${{ env.APK_NAME }}.apk
           if-no-files-found: error
           retention-days: 7
