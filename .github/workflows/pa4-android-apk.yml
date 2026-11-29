@@ -1,0 +1,57 @@
+name: PA4 Android APK
+
+on:
+  push:
+    branches: [trung]
+    paths: [.github/workflows/pa4-android-apk.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.1.0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Load the tagged EAS preview configuration
+        run: |
+          node -e 'for (const [key, value] of Object.entries(require("./eas.json").build.preview.env)) console.log(key + "=" + value)' >> "$GITHUB_ENV"
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build APK
+        run: ./android/gradlew -p android --no-daemon :app:assembleRelease
+      - name: Verify APK and prepare artifact
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          build_tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
+          "$build_tools/apksigner" verify --verbose "$apk"
+          cp "$apk" "$RUNNER_TEMP/PartUni-v0.1.0-lan-rebuild.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PartUni-v0.1.0-lan-rebuild
+          path: ${{ runner.temp }}/PartUni-v0.1.0-lan-rebuild.apk
+          if-no-files-found: error
+          retention-days: 7
