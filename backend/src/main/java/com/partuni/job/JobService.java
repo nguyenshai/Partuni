@@ -60,6 +60,7 @@ public class JobService {
                 Map.of("company", "Company profile is missing")));
         JobPosting job = JobPosting.createDraft(company, clock.instant());
         job.apply(input);
+        job.requireSalaryOrder();
         return detail(jobs.save(job));
     }
 
@@ -71,6 +72,7 @@ public class JobService {
     public JobDetail update(UUID recruiterId, UUID jobId, JobInput input) {
         JobPosting job = owned(recruiterId, jobId);
         job.apply(input);
+        job.requireSalaryOrder();
         if (job.getStatus() == JobStatus.PUBLISHED) {
             job.requirePublishable(clock.instant(), job.getCompany().isComplete());
         } else if (job.getStatus() == JobStatus.CLOSED) {
@@ -147,6 +149,27 @@ public class JobService {
     /** Open = accepts applications now (state, visibility, active owner, deadline). */
     public boolean isOpen(JobPosting job, Instant now) {
         return job.acceptsApplications(now, isOwnerActive(job));
+    }
+
+    /** api.md v1.2 jobAvailability: computed only, never changes an application's status. */
+    public JobAvailability availability(JobPosting job, Instant now) {
+        boolean ownerActive = isOwnerActive(job);
+        if (job.acceptsApplications(now, ownerActive)) {
+            return JobAvailability.OPEN;
+        }
+        if (job.getVisibility() == Visibility.HIDDEN || !ownerActive) {
+            return JobAvailability.UNAVAILABLE;
+        }
+        if (job.getStatus() == JobStatus.CLOSED) {
+            return JobAvailability.CLOSED;
+        }
+        return JobAvailability.EXPIRED;
+    }
+
+    /** 404 if the job does not exist, 403 if another recruiter owns it (UC13, point P-b). */
+    @Transactional(readOnly = true)
+    public JobPosting requireOwned(UUID recruiterId, UUID jobId) {
+        return owned(recruiterId, jobId);
     }
 
     private boolean isOwnerActive(JobPosting job) {

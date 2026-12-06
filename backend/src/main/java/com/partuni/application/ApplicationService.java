@@ -4,6 +4,7 @@ import com.partuni.common.Emails;
 import com.partuni.common.error.BadRequestException;
 import com.partuni.common.error.ConflictException;
 import com.partuni.common.error.NotFoundException;
+import com.partuni.cv.CVFile;
 import com.partuni.cv.CVService;
 import com.partuni.cv.CVVersion;
 import com.partuni.job.JobPosting;
@@ -42,11 +43,13 @@ public class ApplicationService {
     private final ObjectMapper json;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final ApplicationViews views;
 
     public ApplicationService(ApplicationRepository applications, SubmittedInformationRepository submittedInfo,
                               ApplicationStatusHistoryRepository history, StudentProfileRepository profiles,
                               JobService jobService, CVService cvService, JdbcTemplate jdbc, ObjectMapper json,
-                              PlatformTransactionManager txManager, Clock clock) {
+                              PlatformTransactionManager txManager, Clock clock,
+                              ApplicationViews views) {
         this.applications = applications;
         this.submittedInfo = submittedInfo;
         this.history = history;
@@ -57,6 +60,7 @@ public class ApplicationService {
         this.json = json;
         this.tx = new TransactionTemplate(txManager);
         this.clock = clock;
+        this.views = views;
     }
 
     /**
@@ -112,14 +116,40 @@ public class ApplicationService {
         return new ApplyResult(ApplicationResponse.from(application), true);
     }
 
+    /** UC10: the caller's applications, newest first, optionally filtered by status. */
     @Transactional(readOnly = true)
-    public ApplicationSummary getOwn(UUID studentId, UUID applicationId) {
-        Application a = applications.findByIdAndStudentAccountId(applicationId, studentId)
-                .orElseThrow(() -> new NotFoundException("Application not found"));
+    public List<ApplicationListItem> listOwn(UUID studentId, ApplicationStatus status) {
+        Instant now = clock.instant();
+        return applications.findByStudentAccountIdOrderBySubmittedAtDescIdAsc(studentId).stream()
+                .filter(a -> status == null || a.getStatus() == status)
+                .map(a -> {
+                    JobPosting job = jobService.getJobAnyState(a.getJobId());
+                    return new ApplicationListItem(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
+                            a.getStatus(), a.getSubmittedAt(), jobService.availability(job, now));
+                })
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public StudentApplicationDetail getOwn(UUID studentId, UUID applicationId) {
+        Application a = owned(studentId, applicationId);
         JobPosting job = jobService.getJobAnyState(a.getJobId());
-        String coverNote = submittedInfo.findById(a.getId()).map(SubmittedInformation::getCoverNote).orElse(null);
-        return new ApplicationSummary(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
-                a.getStatus(), a.getSubmittedAt(), a.getCvVersionId(), coverNote);
+        SubmittedInformation info = views.info(a);
+        return new StudentApplicationDetail(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
+                a.getStatus(), a.getSubmittedAt(), a.getCvVersionId(), info.getCoverNote(),
+                jobService.availability(job, clock.instant()), views.cv(a).getDisplayName(),
+                views.profile(info), views.links(info), views.history(a));
+    }
+
+    /** GET /applications/{id}/cv: the submitted PDF, even if removed from the library since. */
+    @Transactional(readOnly = true)
+    public CVFile submittedCv(UUID studentId, UUID applicationId) {
+        return views.cvFile(owned(studentId, applicationId));
+    }
+
+    private Application owned(UUID studentId, UUID applicationId) {
+        return applications.findByIdAndStudentAccountId(applicationId, studentId)
+                .orElseThrow(() -> new NotFoundException("Application not found"));
     }
 
     private String profileSnapshot(StudentProfile p) {
