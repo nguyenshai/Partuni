@@ -1,0 +1,16 @@
+Repository and release links
+
+GitHub repository: https://github.com/nguyenshai/Partuni
+Integrated source branch: main
+PA4 tested source tag: https://github.com/nguyenshai/Partuni/tree/v0.1.0 (commit 281d75a)
+GitHub release: https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0
+Public release download: https://github.com/nguyenshai/Partuni/releases/download/v0.1.0/PartUni-v0.1.0-lan-rebuild.apk
+
+The 29 November Galaxy A15 system tests used the team's original PartUni-v0.1.0.apk with the Spring Boot API and seeded PostgreSQL on the test laptop. The GitHub asset is a signed LAN rebuild from the same tag. Both LAN builds target http://192.168.1.10:8080. This package contains download links and test documents.
+Local reproduction instructions: https://github.com/nguyenshai/Partuni/blob/main/docs/TEST.md
+
+Separate Render preview
+Public API: https://partuni-backend.onrender.com
+Preview build: https://github.com/nguyenshai/Partuni/actions/runs/46252409904 (PartUni-render-preview.apk; sign in to GitHub to download the artifact).
+Preview source: commit bb4fb9f, built from trung.
+External API verification returned HTTP 200 for health, 201 for registration and 200 for login. The team confirmed the preview connects to Render. The submitted Galaxy A15 results cover the team-built LAN APK.

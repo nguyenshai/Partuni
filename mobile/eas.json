@@ -13,6 +13,13 @@
         "EXPO_PUBLIC_API_URL": "http://192.168.1.10:8080",
         "EXPO_PUBLIC_USE_MOCK": "false"
       }
+    },
+    "render-preview": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://partuni-backend.onrender.com",
+        "EXPO_PUBLIC_USE_MOCK": "false"
+      }
     }
   }
 }
