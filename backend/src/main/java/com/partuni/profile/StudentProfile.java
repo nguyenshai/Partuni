@@ -83,4 +83,16 @@ public class StudentProfile {
     public void setContactEmail(String contactEmail) {
         this.contactEmail = contactEmail;
     }
+
+    /** UC03: replaces every field of the profile with already validated values. */
+    public void replace(String fullName, String contactEmail, String phone, String education, String skills,
+                        String experience, String availability) {
+        this.fullName = fullName;
+        this.contactEmail = contactEmail;
+        this.phone = phone;
+        this.education = education;
+        this.skills = skills;
+        this.experience = experience;
+        this.availability = availability;
+    }
 }

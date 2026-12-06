@@ -287,9 +287,10 @@ class AuthControllerIT extends PostgresIT {
     }
 
     @Test
-    void healthAndUnknownRoutesNeedNoToken() throws Exception {
+    void healthNeedsNoTokenButUnknownRoutesDo() throws Exception {
         mvc.perform(get("/health")).andExpect(status().isOk());
-        mvc.perform(get("/no-such-route")).andExpect(status().isNotFound());
+        // api.md v1.2 security rules: an unlisted path is never public.
+        mvc.perform(get("/no-such-route")).andExpect(status().isUnauthorized());
     }
 
     private void suspend(String email) {

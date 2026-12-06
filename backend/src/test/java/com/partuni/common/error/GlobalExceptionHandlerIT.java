@@ -19,6 +19,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(GlobalExceptionHandlerIT.ProbeController.class)
 class GlobalExceptionHandlerIT extends PostgresIT {
 
+    /** v1.2 security rules: unlisted paths need a valid token, so the probes are called signed in. */
+    private String auth;
+
+    @org.junit.jupiter.api.BeforeEach
+    void signIn() throws Exception {
+        auth = bearer(newToken("STUDENT"));
+    }
+
     enum Color { RED, BLUE }
 
     record ProbeBody(@NotBlank String name, Color color) {}
@@ -64,21 +72,21 @@ class GlobalExceptionHandlerIT extends PostgresIT {
 
     @Test
     void missingRequiredHeaderIs400NotServerError() throws Exception {
-        mvc.perform(get("/test-probe/header"))
+        mvc.perform(get("/test-probe/header").header("Authorization", auth))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
     void malformedMultipartIs400NotServerError() throws Exception {
-        mvc.perform(get("/test-probe/multipart"))
+        mvc.perform(get("/test-probe/multipart").header("Authorization", auth))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
     void badRequestHasMessageAndFields() throws Exception {
-        mvc.perform(get("/test-probe/bad-request"))
+        mvc.perform(get("/test-probe/bad-request").header("Authorization", auth))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Invalid data"))
                 .andExpect(jsonPath("$.fields.email").value("Invalid email"));
@@ -86,7 +94,7 @@ class GlobalExceptionHandlerIT extends PostgresIT {
 
     @Test
     void notFoundHasMessageAndNoFields() throws Exception {
-        mvc.perform(get("/test-probe/not-found"))
+        mvc.perform(get("/test-probe/not-found").header("Authorization", auth))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Job not found"))
                 .andExpect(jsonPath("$.fields").doesNotExist());
@@ -94,14 +102,14 @@ class GlobalExceptionHandlerIT extends PostgresIT {
 
     @Test
     void conflictIs409() throws Exception {
-        mvc.perform(get("/test-probe/conflict"))
+        mvc.perform(get("/test-probe/conflict").header("Authorization", auth))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Job is not a draft"));
     }
 
     @Test
     void beanValidationFailureListsFields() throws Exception {
-        mvc.perform(post("/test-probe/body").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
+        mvc.perform(post("/test-probe/body").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").isNotEmpty())
                 .andExpect(jsonPath("$.fields.name").isNotEmpty());
@@ -109,14 +117,14 @@ class GlobalExceptionHandlerIT extends PostgresIT {
 
     @Test
     void malformedJsonIs400() throws Exception {
-        mvc.perform(post("/test-probe/body").contentType(MediaType.APPLICATION_JSON).content("{not json"))
+        mvc.perform(post("/test-probe/body").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content("{not json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
     void unknownEnumValueIs400() throws Exception {
-        mvc.perform(post("/test-probe/body").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/test-probe/body").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"a\",\"color\":\"GREEN\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").isNotEmpty());
@@ -124,22 +132,30 @@ class GlobalExceptionHandlerIT extends PostgresIT {
 
     @Test
     void nonUuidPathIdIs404() throws Exception {
-        mvc.perform(get("/test-probe/items/not-a-uuid"))
+        mvc.perform(get("/test-probe/items/not-a-uuid").header("Authorization", auth))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
     void badQueryParamTypeIs400() throws Exception {
-        mvc.perform(get("/test-probe/query").param("amount", "abc"))
+        mvc.perform(get("/test-probe/query").header("Authorization", auth).param("amount", "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.amount").isNotEmpty());
     }
 
     @Test
     void unknownRouteIs404Json() throws Exception {
-        mvc.perform(get("/no-such-route"))
+        mvc.perform(get("/no-such-route").header("Authorization", auth))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    /** api.md v1.2 security rules: an unlisted path is never public, so no token means 401 first. */
+    @Test
+    void unknownRouteWithoutTokenIs401() throws Exception {
+        mvc.perform(get("/no-such-route"))
+                .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 }

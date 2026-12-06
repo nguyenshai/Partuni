@@ -45,8 +45,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health", "/auth/register", "/auth/login", "/error").permitAll()
                         .requestMatchers("/recruiter/**").hasRole("RECRUITER")
-                        .requestMatchers("/jobs/**", "/cvs/**", "/applications/**").hasRole("STUDENT")
-                        .anyRequest().permitAll());
+                        .requestMatchers("/admin/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers("/profile/**", "/profile", "/jobs/**", "/cvs/**", "/applications/**")
+                        .hasRole("STUDENT")
+                        // v1.2 security rules: an unlisted path is never public.
+                        .anyRequest().authenticated());
         return http.build();
     }
 
