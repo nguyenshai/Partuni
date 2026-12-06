@@ -1,4 +1,11 @@
-# API Contract v1.1
+# API Contract v1.2 (draft)
+
+> **Status: DRAFT, 06/12/2026.** v1.2 adds the Sprint 5 endpoints (UC03, UC10, UC13–UC15, UC17) and the B004 rule. Everything from v1.1 is unchanged. The new parts become binding once Hải approves them (PA5 Task Distribution, point P-a). Until then, mobile and test work may start from this draft, but expect small changes.
+
+| Version | Date | Change | By |
+|---|---|---|---|
+| 1.2 draft | 06/12/2026 | Added §2 "Student profile", "Applications (student)" list, history and CV, "Recruiter: applications", "Administrator: users"; B004 salary rule on drafts; new table `account_state_change`; security rules; updated §3 and §4 | Trung |
+| 1.1 | 25/11/2026 | Hải's PA4 contract (see Sources) | Hải |
 
 Sources:
 - **Primary:** *PA4 – Technical decisions and API contract v1.1* by Hải, 25 Nov 2026 (shared by Hải, not stored in the repo), translated from Vietnamese. It wins on any conflict.
@@ -24,7 +31,9 @@ Backend, mobile and test work in parallel against this document. Report any furt
 | `state` (job) | `DRAFT`, `PUBLISHED`, `CLOSED` |
 | `visibility` | `VISIBLE`, `HIDDEN` |
 | `status` (application) | `PENDING`, `ACCEPTED`, `REJECTED` |
-| `role` | `STUDENT`, `RECRUITER` |
+| `role` | `STUDENT`, `RECRUITER`. *(v1.2)* `ADMINISTRATOR` is returned by login for seeded admin accounts; it can never be registered. |
+| `jobAvailability` *(v1.2)* | `OPEN`, `CLOSED`, `EXPIRED`, `UNAVAILABLE` (hidden, or its recruiter is suspended). Computed by the server; it never changes an application's status. |
+| `decision` *(v1.2)* | `ACCEPTED`, `REJECTED` |
 | account state (server only) | `ACTIVE`, `SUSPENDED`. "Locked" in the docs means `SUSPENDED`. |
 
 ### Errors
@@ -189,6 +198,8 @@ Every `/recruiter/jobs/{id}` endpoint returns **404** if the job does not exist 
 ```
 `requirements` is kept as an input field from the team amendments; it is not in Hải's field list.
 
+**Salary on every save *(v1.2, B004)*.** `POST /recruiter/jobs` and `PUT /recruiter/jobs/{id}` check the salary in **every** state, drafts included: each given bound must be ≥ 0, and when both are given `salaryMin ≤ salaryMax`. Otherwise **400** with `fields.salaryMax` (or `fields.salaryMin` for a negative value) and nothing is saved. The other draft fields may still be missing.
+
 **Job** (the response of every recruiter job endpoint) has the same shape as the student **JobDetail**. Missing draft fields are `null`, `myApplicationId` is always `null`, and `acceptingApplications` shows whether students could apply right now.
 
 **Publish rules (used by publish, by PUT on a published job, and, without the deadline rule, by PUT on a closed job)**
@@ -209,17 +220,123 @@ Reopen does not apply these rules; it checks only the new deadline. PUT on a clo
 | delete | `DRAFT` | (removed) |
 | PUT | any | same state |
 
+### Student profile *(v1.2, UC03)*
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /profile` | Student | — | `200` **StudentProfile** |
+| `PUT /profile` | Student | **StudentProfileInput** (replaces the whole profile, portfolio links included) | `200` **StudentProfile**. **400** with `fields` naming every problem; nothing is saved. Earlier applications keep their snapshots (BR06). |
+
+**StudentProfileInput** (the response **StudentProfile** has the same fields plus `complete`)
+```json
+{
+  "fullName": "string",
+  "contactEmail": "string",
+  "phone": "string or null",
+  "education": "string or null",
+  "skills": "string or null",
+  "experience": "string or null",
+  "availability": "string or null",
+  "portfolioLinks": [ { "label": "GitHub", "url": "https://github.com/..." } ]
+}
+```
+- **Required:** `fullName` (1–200 characters, not blank) and `contactEmail` (a valid email, ≤ 254).
+- `phone`: optional, rule T1 (same as the company phone). Stored in normalized form; otherwise `fields.phone`.
+- `education`, `skills`, `experience`, `availability`: optional free text, ≤ 2000 characters each. `skills` is free text (for example `"Java, SQL, English B2"`), not a list.
+- `portfolioLinks`: optional, at most 10. Each needs a `label` (1–100 characters) and an `http`/`https` `url` (≤ 2048). The saved list replaces the old one. Field errors use the index, for example `fields["portfolioLinks[1].url"]`.
+- `complete` is `true` when `fullName` and a valid `contactEmail` are present: the profile condition for applying (BR05).
+
+### Applications (student) *(v1.2 additions, UC10)*
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /applications` | Student | Optional query `status` | `200`: the caller's applications, newest `submittedAt` first, as **ApplicationListItem** `{applicationId, jobId, jobTitle, companyName, status, submittedAt, jobAvailability}`. An empty list is valid (UC10 A1). **400** for an unknown `status`. |
+| `GET /applications/{id}` | Student (owner) | — | `200` **StudentApplicationDetail** (below). The v1.1 fields are kept unchanged. **404** if it is not the caller's application. |
+| `GET /applications/{id}/cv` | Student (owner) | — | `200` with the **submitted** PDF, as for `GET /cvs/{id}/download`. Works even if the CV was later removed from the library. **404** if it is not the caller's application. |
+
+**StudentApplicationDetail** = the v1.1 fields `{applicationId, jobId, jobTitle, companyName, status, submittedAt, cvVersionId, coverNote}` + the fields below:
+```json
+{
+  "jobAvailability": "OPEN",
+  "cvDisplayName": "string",
+  "submittedProfile": { "fullName": "...", "contactEmail": "...", "phone": null, "education": null, "skills": null, "experience": null, "availability": null },
+  "portfolioLinks": [ { "label": "...", "url": "..." } ],
+  "history": [ { "status": "PENDING", "changedAt": "2026-12-01T03:00:00Z", "message": null } ]
+}
+```
+- `submittedProfile` and `portfolioLinks` are the snapshots taken at submission, not the current profile.
+- **History (point P-c):** every status change, oldest first. The first entry is the submission (`PENDING`). Each entry has the new `status`, the time and the recruiter's optional message. Names of the people who acted are not shown to the student.
+
+### Recruiter: applications *(v1.2, UC13–UC15)*
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /recruiter/jobs/{jobId}/applications` (UC13) | Recruiter (owner) | Optional query `status` | `200`: **ApplicantSummary** `{applicationId, applicantName, submittedAt, status}`, newest first. Works in every job state, closed and expired included. An empty list is valid. **404** unknown job, **403** another recruiter's job (point P-b, same as every `/recruiter/jobs/{id}` endpoint), **400** unknown `status`. No paging (point P-d). |
+| `GET /recruiter/applications/{id}` (UC14) | Recruiter (owner of the job) | — | `200` **RecruiterApplicationDetail** (below). **404** if the application does not exist or belongs to another recruiter's job (A2: its existence is not revealed). Viewing never changes the status. |
+| `GET /recruiter/applications/{id}/cv` (UC14) | Recruiter (owner of the job) | — | `200` with the submitted PDF (`Content-Type: application/pdf`, `Content-Disposition: attachment`). **404** as above. |
+| `POST /recruiter/applications/{id}/decision` (UC15) | Recruiter (owner of the job) | `{decision, message?}` | `200` **RecruiterApplicationDetail** with the new status. See the check order below. |
+
+`applicantName` is `fullName` from the submission snapshot.
+
+**RecruiterApplicationDetail**
+```json
+{
+  "applicationId": "uuid",
+  "jobId": "uuid",
+  "jobTitle": "string",
+  "status": "PENDING",
+  "submittedAt": "2026-12-01T03:00:00Z",
+  "coverNote": "string or null",
+  "submittedProfile": { "fullName": "...", "contactEmail": "...", "phone": "...", "education": "...", "skills": "...", "experience": "...", "availability": "..." },
+  "portfolioLinks": [ { "label": "...", "url": "..." } ],
+  "cv": { "displayName": "string", "originalFilename": "string", "sizeBytes": 123456 },
+  "history": [ { "status": "PENDING", "changedAt": "...", "message": null } ]
+}
+```
+- UC16 (contact candidate) needs **no endpoint**. The app uses `submittedProfile.contactEmail` (`mailto:` with the job title as the subject) and `submittedProfile.phone` (`tel:`). If both are missing, the app explains that there are no contact details (UC16 A2).
+
+**Check order for `POST /recruiter/applications/{id}/decision`.** The first failure is returned:
+1. **401** invalid token, **403** not a recruiter.
+2. **404** the application does not exist or belongs to another recruiter's job.
+3. **400** `decision` missing or not `ACCEPTED`/`REJECTED`, or `message` over 500 characters (`fields`).
+4. **409** the application is no longer `PENDING` (already decided, including by a concurrent request). The message says so, and the app reloads the detail (UC15 A2, A5).
+
+The status and its history entry (actor, time, message) are saved in one transaction. The update only succeeds if the status is still `PENDING`, so two concurrent decisions cannot both win (point P-h). A decision is allowed whatever the job's state. No email or notification is sent.
+
+### Administrator: users *(v1.2, UC17)*
+Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other roles). Admin accounts exist only in the seed data.
+
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /admin/users` | Admin | Optional query: `query` (matches email or name, ignoring case), `role`, `state` | `200`: **UserSummary** `{accountId, email, role, state, displayName, createdAt}`, newest first. `displayName` is the student's full name or the company name, or `null`. No paging. **400** unknown `role` or `state`. |
+| `GET /admin/users/{id}` | Admin | — | `200` **UserDetail** = UserSummary + `stateHistory` `[{fromState, toState, reason, adminEmail, changedAt}]`, newest first. No password hash and no CV content. **404** unknown account. |
+| `POST /admin/users/{id}/suspend` | Admin | `{reason?}` | `200` **UserDetail**. An empty reason is saved as **"Violated app policy"** (T2). **400** for the admin's own account (UC17 A2) or a `reason` over 500 characters. **404** unknown account. **409** already `SUSPENDED`. |
+| `POST /admin/users/{id}/reactivate` | Admin | `{reason?}` | `200` **UserDetail**. **404** unknown account. **409** already `ACTIVE`. |
+
+- The state and its audit row are saved in one transaction (BR11, BR12) in a new table (point P-i):
+  `account_state_change (change_id UUID PK, account_id → account, admin_account_id → account, state_from, state_to, reason TEXT NOT NULL, changed_at TIMESTAMPTZ)`.
+- After suspension, the account's existing tokens get **401** on their next request, and its login gets **403** (v1.1 rules).
+- A suspended recruiter's jobs leave search and stop accepting applications, because an open job needs an `ACTIVE` owner. Existing applications are kept (UC17 A4).
+- Reactivation does not reopen or extend anything: a published job comes back to search only while its deadline is still in the future, and closed jobs stay closed (T3).
+- Accounts are never deleted.
+
+### Security rules *(v1.2)*
+- `/profile/**`, `/jobs/**`, `/cvs/**`, `/applications/**` → `STUDENT`
+- `/recruiter/**` → `RECRUITER`
+- `/admin/**` → `ADMINISTRATOR`
+- Every other path except `/health`, `/auth/register`, `/auth/login` and `/error` requires a valid token. (In v0.1.0 unlisted paths are open to everyone, so a new `/admin` endpoint would be public without this rule.)
+
 ## 3. Backend build order
 1. `/health` and `/auth`
 2. `GET /jobs`
 3. `/cvs`
 4. Create application
 5. `/recruiter/jobs`
+6. *(v1.2)* Security rules, then `/profile` (UC03, unblocks B002)
+7. *(v1.2)* `GET /applications` list, detail additions and `/applications/{id}/cv` (UC10)
+8. *(v1.2)* `/recruiter/jobs/{jobId}/applications`, `/recruiter/applications/...` and the decision (UC13–UC15)
+9. *(v1.2)* B004 salary rule on drafts
+10. *(v1.2)* `account_state_change` table, admin seed account and `/admin/users` (UC17)
 
-## 4. Not in v0.1.0 (planned)
-- Student profile read and update, and portfolio links (UC03, plus the UC04 links). CV rename (UC04, D6).
-- Student application list (UC10), and submitted-CV download for an application.
-- Recruiter applicant list, application detail, submitted-CV download and status decision (UC13–UC15).
-- P2: administration (`/admin/...`), moderation, company verification. Once moderation exists, a hidden job returns **404** to students, except a student who has already applied to it (A9).
+## 4. Not in v1.2
+- CV rename (UC04, D6) and the date and time-slot filters (D7): only if the 13/12 freeze is safe.
+- Paging for list endpoints (UC06, UC13 A3, UC17): a known limitation.
+- P2: UC05 photo capture, UC18 moderation, UC19 company verification. Once moderation exists, a hidden job returns **404** to students, except a student who has already applied to it (A9).
 - AI matching (D2).
-- Paging for list endpoints. Date and time-slot filters (D7).
