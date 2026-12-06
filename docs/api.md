@@ -4,6 +4,7 @@
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 1.2 draft (impl.) | 06/12/2026 | Backend implements every v1.2 endpoint (branch `trung`). Added sample JSON for ApplicantSummary, UserSummary and UserDetail (P-o); seed IDs in [test/test-data.md](test/test-data.md) | Trung |
 | 1.2 draft | 06/12/2026 | Added §2 "Student profile", "Applications (student)" list, history and CV, "Recruiter: applications", "Administrator: users"; B004 salary rule on drafts; new table `account_state_change`; security rules; updated §3 and §4 | Trung |
 | 1.1 | 25/11/2026 | Hải's PA4 contract (see Sources) | Hải |
 
@@ -275,6 +276,14 @@ Reopen does not apply these rules; it checks only the new deadline. PUT on a clo
 
 `applicantName` is `fullName` from the submission snapshot.
 
+**ApplicantSummary** (sample, point P-o)
+```json
+[
+  { "applicationId": "00000000-0000-4000-8000-000000000504", "applicantName": "Nguyễn Minh Khoa", "submittedAt": "2026-12-06T02:10:00Z", "status": "PENDING" },
+  { "applicationId": "00000000-0000-4000-8000-000000000501", "applicantName": "Trần Thị Lan", "submittedAt": "2026-12-02T03:00:00Z", "status": "ACCEPTED" }
+]
+```
+
 **RecruiterApplicationDetail**
 ```json
 {
@@ -309,6 +318,34 @@ Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other role
 | `GET /admin/users/{id}` | Admin | — | `200` **UserDetail** = UserSummary + `stateHistory` `[{fromState, toState, reason, adminEmail, changedAt}]`, newest first. No password hash and no CV content. **404** unknown account. |
 | `POST /admin/users/{id}/suspend` | Admin | `{reason?}` | `200` **UserDetail**. An empty reason is saved as **"Violated app policy"** (T2). **400** for the admin's own account (UC17 A2) or a `reason` over 500 characters. **404** unknown account. **409** already `SUSPENDED`. |
 | `POST /admin/users/{id}/reactivate` | Admin | `{reason?}` | `200` **UserDetail**. **404** unknown account. **409** already `ACTIVE`. |
+
+**UserSummary** (sample, point P-o)
+```json
+{
+  "accountId": "00000000-0000-4000-8000-000000000103",
+  "email": "recruiter-suspended@partuni.test",
+  "role": "RECRUITER",
+  "state": "SUSPENDED",
+  "displayName": "Quán Cà Phê Mộc",
+  "createdAt": "2026-12-06T01:02:00Z"
+}
+```
+
+**UserDetail** (sample) = UserSummary + `stateHistory`, newest first:
+```json
+{
+  "accountId": "00000000-0000-4000-8000-000000000103",
+  "email": "recruiter-suspended@partuni.test",
+  "role": "RECRUITER",
+  "state": "SUSPENDED",
+  "displayName": "Quán Cà Phê Mộc",
+  "createdAt": "2026-12-06T01:02:00Z",
+  "stateHistory": [
+    { "fromState": "ACTIVE", "toState": "SUSPENDED", "reason": "Đăng tin tuyển dụng sai sự thật", "adminEmail": "admin@partuni.test", "changedAt": "2026-12-06T01:11:00Z" }
+  ]
+}
+```
+- Reactivate with an empty reason saves **"Reactivated by an administrator"** *(proposed default; the column is NOT NULL and T2 only names the suspend default)*.
 
 - The state and its audit row are saved in one transaction (BR11, BR12) in a new table (point P-i):
   `account_state_change (change_id UUID PK, account_id → account, admin_account_id → account, state_from, state_to, reason TEXT NOT NULL, changed_at TIMESTAMPTZ)`.
