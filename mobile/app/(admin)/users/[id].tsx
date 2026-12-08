@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Button } from "@/components/Button";
@@ -30,6 +30,11 @@ export default function AdminUserScreen() {
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  // Fresh data (after a reload, or a change by another admin) replaces the local post-action copy.
+  useEffect(() => {
+    setChanged(null);
+  }, [user.data]);
 
   const u = changed ?? user.data;
 
@@ -85,6 +90,7 @@ export default function AdminUserScreen() {
     <Screen>
       <SuccessBanner message={success} />
       <ErrorBanner message={error} />
+      {user.error ? <ErrorBanner message={user.error} onRetry={user.reload} retryTestID="adminUser.retryButton" /> : null}
 
       <Card>
         <Text className="text-xl font-bold text-slate-900">{u.email}</Text>

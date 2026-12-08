@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { Button } from "@/components/Button";
@@ -17,9 +17,13 @@ export default function ApplicationScreen() {
   const { id, justSubmitted } = useLocalSearchParams<{ id: string; justSubmitted?: string }>();
   const app = useLoad(() => getApplication(String(id)));
   const [opening, setOpening] = useState(false);
+  // Set synchronously, so a fast double tap cannot open the CV twice before the state updates.
+  const sending = useRef(false);
   const [cvError, setCvError] = useState<string | null>(null);
 
   async function openCv(appId: string, name: string) {
+    if (sending.current) return;
+    sending.current = true;
     setOpening(true);
     setCvError(null);
     try {
@@ -27,6 +31,7 @@ export default function ApplicationScreen() {
     } catch (e) {
       setCvError(errorMessage(e));
     } finally {
+      sending.current = false;
       setOpening(false);
     }
   }

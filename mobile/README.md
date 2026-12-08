@@ -2,7 +2,7 @@
 
 Android app built with TypeScript, React Native, Expo (SDK 58), Expo Router and NativeWind 4 (Tailwind CSS 3.4). The minimum is Android 10 (API 29), and the app is delivered as an APK. See [docs/mobile-design.md](../docs/mobile-design.md) and [docs/ui-design.md](../docs/ui-design.md). The UI style is Option 1 Classic (blue).
 
-> **Status (Sprint 5):** UC01, UC02, UC03, UC04 (list, upload, remove), UC06–UC16 and UC17 (admin user list, suspend, reactivate) are implemented against API contract v1.2 ([docs/api.md](../docs/api.md)). `npm test` (Jest, 85 tests) and `npm run typecheck` pass, `npx expo export --platform android` builds the bundle, and `npx expo-doctor` reports one patch-version mismatch (`expo`, `expo-router`; fix with `npx expo install --check`). The screens are not yet checked on a device or against a real backend; the manual checks are listed in the Sprint 5 task reports.
+> **Status (Sprint 5):** UC01, UC02, UC03, UC04 (list, upload, remove), UC06–UC16 and UC17 (admin user list, suspend, reactivate) are implemented against API contract v1.2 ([docs/api.md](../docs/api.md)). `npm test` (Jest) and `npm run typecheck` pass, `npx expo export --platform android` builds the bundle, and `npx expo-doctor` reports one patch-version mismatch (`expo`, `expo-router`; fix with `npx expo install --check`). The screens are not yet checked on a device or against a real backend; the manual checks are listed in [docs/test/mobile-sprint5-manual-checks.md](../docs/test/mobile-sprint5-manual-checks.md).
 
 ## Setup and commands
 ```bash

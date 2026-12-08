@@ -3,7 +3,8 @@ export const MAX_DECISION_MESSAGE = 500;
 
 /** UC16: mailto link with the job title as the subject. */
 export function mailtoUrl(email: string, jobTitle: string | null): string {
-  return `mailto:${email}?subject=${encodeURIComponent(jobTitle ?? "PartUni application")}`;
+  // Encode the address so "+" or "?" cannot change the link; keep "@" readable for mail apps.
+  return `mailto:${encodeURIComponent(email).replace(/%40/g, "@")}?subject=${encodeURIComponent(jobTitle ?? "PartUni application")}`;
 }
 
 /** UC16: tel link for the dialer. */

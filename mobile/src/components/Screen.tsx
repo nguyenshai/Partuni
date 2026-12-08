@@ -32,11 +32,20 @@ export function Card({ children, className = "", testID }: { children: ReactNode
 }
 
 /** Label + value row for detail screens. */
-export function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
+export function InfoRow({
+  label,
+  value,
+  selectable,
+}: {
+  label: string;
+  value: string | null | undefined;
+  /** Lets the user long-press to copy the value (UC16 A4). */
+  selectable?: boolean;
+}) {
   return (
     <View className="mb-2">
       <Text className="text-xs uppercase text-slate-500">{label}</Text>
-      <Text className="text-base text-slate-900">{value && value.trim() ? value : "—"}</Text>
+      <Text selectable={selectable} className="text-base text-slate-900">{value && value.trim() ? value : "—"}</Text>
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
+import { Button } from "@/components/Button";
 import { Choice } from "@/components/Choice";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Card, Screen } from "@/components/Screen";
@@ -18,6 +19,13 @@ const FILTER_OPTIONS: { value: Filter; label: string }[] = [
   { value: "ACCEPTED", label: "Accepted" },
   { value: "REJECTED", label: "Rejected" },
 ];
+
+const EMPTY_TEXT: Record<Filter, string> = {
+  ALL: "You have not applied to any jobs yet.",
+  PENDING: "No pending applications.",
+  ACCEPTED: "No accepted applications.",
+  REJECTED: "No rejected applications.",
+};
 
 /** UC10 My applications: the student's applications with an optional status filter. */
 export default function ApplicationsList() {
@@ -41,9 +49,17 @@ export default function ApplicationsList() {
 
       {!apps.error && !apps.loading && apps.data ? (
         apps.data.length === 0 ? (
-          <Text testID="applications.empty" className="mt-4 text-center text-slate-500">
-            You have not applied to any jobs yet.
-          </Text>
+          <View>
+            <Text testID="applications.empty" className="mt-4 text-center text-slate-500">
+              {EMPTY_TEXT[filter]}
+            </Text>
+            <Button
+              testID="applications.browseJobsButton"
+              title="Browse jobs"
+              className="mt-4"
+              onPress={() => router.navigate("/(student)/jobs" as Href)}
+            />
+          </View>
         ) : (
           apps.data.map((a) => <ApplicationRow key={a.applicationId} item={a} />)
         )

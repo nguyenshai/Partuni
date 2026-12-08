@@ -102,6 +102,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | applications | `applications.item.<applicationId>` | One application row |
 | applications | `applications.empty` | Empty-state text |
 | applications | `applications.retryButton` | Retry button of the error banner |
+| applications | `applications.browseJobsButton` | "Browse jobs" button in the empty state (UC10 A1, opens the jobs list) |
 
 ## My CVs (`app/(student)/cvs.tsx`)
 

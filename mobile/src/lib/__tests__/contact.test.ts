@@ -9,6 +9,10 @@ describe("contact", () => {
     expect(mailtoUrl("a@b.vn", null).endsWith("subject=PartUni%20application")).toBe(true);
   });
 
+  it("encodes + and ? in the address", () => {
+    expect(mailtoUrl("a+b?c@d.vn", null)).toBe("mailto:a%2Bb%3Fc@d.vn?subject=PartUni%20application");
+  });
+
   it("builds a tel link", () => {
     expect(telUrl("+84901234567")).toBe("tel:+84901234567");
   });

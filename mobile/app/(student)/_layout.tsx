@@ -17,7 +17,7 @@ export default function StudentLayout() {
       <Stack.Screen name="applications/index" options={{ title: "My applications" }} />
       <Stack.Screen name="applications/[id]" options={{ title: "Application" }} />
       <Stack.Screen name="profile" options={{ title: "My profile" }} />
-      <Stack.Screen name="cvs"options={{ title: "My CVs" }} />
+      <Stack.Screen name="cvs" options={{ title: "My CVs" }} />
     </Stack>
   );
 }

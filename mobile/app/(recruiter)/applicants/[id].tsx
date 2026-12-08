@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Button } from "@/components/Button";
@@ -33,6 +33,11 @@ export default function ApplicantScreen() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+
+  // Fresh data (after a reload, or a change made elsewhere) replaces the local post-action copy.
+  useEffect(() => {
+    setDecided(null);
+  }, [app.data]);
 
   const a = decided ?? app.data;
 
@@ -91,8 +96,12 @@ export default function ApplicantScreen() {
     }
   }
 
-  async function openLink(url: string) {
+  async function openLink(url: string, webOnly = false) {
     setLinkError(null);
+    if (webOnly && !/^https?:\/\//i.test(url)) {
+      setLinkError(NO_APP);
+      return;
+    }
     try {
       await Linking.openURL(url);
     } catch {
@@ -115,6 +124,7 @@ export default function ApplicantScreen() {
     <Screen>
       <SuccessBanner message={success} />
       <ErrorBanner message={error} />
+      {app.error ? <ErrorBanner message={app.error} onRetry={app.reload} retryTestID="applicant.retryButton" /> : null}
 
       <Card>
         <Text className="text-xl font-bold text-slate-900">{p.fullName}</Text>
@@ -130,14 +140,14 @@ export default function ApplicantScreen() {
         <Text className="text-base font-semibold text-slate-900">Submitted information</Text>
         <Text className="mb-3 text-xs text-slate-500">As sent with the application</Text>
         <InfoRow label="Full name" value={p.fullName} />
-        <InfoRow label="Contact email" value={p.contactEmail} />
-        <InfoRow label="Phone" value={p.phone} />
+        <InfoRow label="Contact email" value={p.contactEmail} selectable />
+        <InfoRow label="Phone" value={p.phone} selectable />
         <InfoRow label="Education" value={p.education} />
         <InfoRow label="Skills" value={p.skills} />
         <InfoRow label="Experience" value={p.experience} />
         <InfoRow label="Availability" value={p.availability} />
         {a.portfolioLinks.map((l, i) => (
-          <Pressable key={`${l.url}-${i}`} accessibilityRole="link" onPress={() => openLink(l.url)} className="mb-2">
+          <Pressable key={`${l.url}-${i}`} accessibilityRole="link" onPress={() => openLink(l.url, true)} className="mb-2">
             <Text className="text-xs uppercase text-slate-500">{l.label || "Link"}</Text>
             <Text className="text-base text-blue-700 underline">{l.url}</Text>
           </Pressable>
