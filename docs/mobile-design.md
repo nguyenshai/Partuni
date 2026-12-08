@@ -68,7 +68,7 @@ The four figures cover the key P1 screens, data types and client services for UC
 > **Note:** the figures predate API contract v1.0 and use some older field names (`location`, `requiredSkills`, `skillTags`, `SalaryRangeVnd`, `renameCv`). The current names are in the [diagram name mapping](decisions.md#diagram-name-mapping). In code, the types in `src/types` follow PA4 contract v1.1 (25 Nov) and [api.md](api.md).
 
 ### 4.1 Navigation, authentication and shared API client
-`RootNavigator` picks the route group from the role in `AuthContext`. `AuthContext` handles sign-in and restoring the session. `SessionStore` keeps the token, role and user ID in secure storage. `ApiClient` adds the bearer token to protected calls. `AuthService` calls `POST /auth/register` (201) and `POST /auth/login` (200 with `{token, role, userId}`). Admin is shown only as a future route.
+`RootNavigator` picks the route group from the role in `AuthContext`. `AuthContext` handles sign-in and restoring the session. `SessionStore` keeps the token, role and user ID in secure storage. `ApiClient` adds the bearer token to protected calls. `AuthService` calls `POST /auth/register` (201) and `POST /auth/login` (200 with `{token, role, userId}`). The Admin route group `(admin)/` (UC17) is guarded to the ADMINISTRATOR role.
 
 ![Mobile class diagram 1](images/mobile-class-1-navigation-auth.png)
 
