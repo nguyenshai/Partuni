@@ -1,7 +1,11 @@
+import { mockRequest } from "./mocks";
 import type { ErrorBody } from "@/types/api";
 
 /** Backend base URL, e.g. https://<service-name>.onrender.com (trailing slashes removed). */
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+/** Fake-data switch for development builds: answers the v1.2 routes from memory (see mocks/). */
+export const USE_MOCKS = process.env.EXPO_PUBLIC_USE_MOCKS === "true";
 
 /** Render's free tier can take about a minute to wake up. */
 const TIMEOUT_MS = 90_000;
@@ -24,6 +28,11 @@ let onUnauthorized: (() => void) | null = null;
 
 export function setToken(value: string | null) {
   token = value;
+}
+
+/** The current bearer token, or null when signed out. */
+export function getToken(): string | null {
+  return token;
 }
 
 /** Set by AuthContext: a 401 on an authenticated call clears the session. */
@@ -121,6 +130,16 @@ export type ApiResult<T> = { status: number; data: T };
 /** Sends one request. Resolves with the status and parsed JSON body, or throws ApiError. */
 export async function requestWithStatus<T>(path: string, options: Options = {}): Promise<ApiResult<T>> {
   const { method = "GET", body, query, auth = true } = options;
+
+  if (USE_MOCKS) {
+    try {
+      const mocked = mockRequest(method, path, body, query, auth ? token : null);
+      if (mocked) return mocked as ApiResult<T>;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401 && auth && onUnauthorized) onUnauthorized();
+      throw e;
+    }
+  }
 
   if (!API_URL || API_URL.includes("<")) {
     // Empty, or still the "<service-name>" placeholder from eas.json.
