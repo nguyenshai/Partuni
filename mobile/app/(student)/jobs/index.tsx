@@ -75,14 +75,15 @@ export default function JobsList() {
         options={{
           headerRight: () => (
             <View className="flex-row">
-              <HeaderButton title="My CVs" onPress={() => router.push("/(student)/cvs" as Href)} />
-              <SignOutButton />
+              <HeaderButton testID="jobs.cvsButton" title="My CVs" onPress={() => router.push("/(student)/cvs" as Href)} />
+              <SignOutButton testID="jobs.signOutButton" />
             </View>
           ),
         }}
       />
       <Screen>
         <TextField
+          testID="jobs.keyword"
           label="Keyword"
           value={keyword}
           onChangeText={setKeyword}
@@ -91,16 +92,17 @@ export default function JobsList() {
           onSubmitEditing={() => search()}
         />
 
-        <Pressable onPress={() => setShowFilters((v) => !v)} className="mb-3 self-start">
+        <Pressable testID="jobs.filtersToggle" onPress={() => setShowFilters((v) => !v)} className="mb-3 self-start">
           <Text className="font-semibold text-blue-700">{showFilters ? "Hide filters ▲" : "Show filters ▼"}</Text>
         </Pressable>
 
         {showFilters ? (
           <Card>
-            <TextField label="City" value={city} onChangeText={setCity} placeholder="e.g. Ho Chi Minh City" />
+            <TextField testID="jobs.city" label="City" value={city} onChangeText={setCity} placeholder="e.g. Ho Chi Minh City" />
             <View className="flex-row">
               <View className="mr-2 flex-1">
                 <TextField
+                  testID="jobs.salaryMin"
                   label="Salary min (VND/month)"
                   value={salaryMin}
                   onChangeText={setSalaryMin}
@@ -110,6 +112,7 @@ export default function JobsList() {
               </View>
               <View className="ml-2 flex-1">
                 <TextField
+                  testID="jobs.salaryMax"
                   label="Salary max (VND/month)"
                   value={salaryMax}
                   onChangeText={setSalaryMax}
@@ -119,6 +122,7 @@ export default function JobsList() {
               </View>
             </View>
             <TextField
+              testID="jobs.skills"
               label="Skills"
               value={skills}
               onChangeText={setSkills}
@@ -126,11 +130,11 @@ export default function JobsList() {
               placeholder="e.g. Excel, English"
               hint="Comma-separated. Jobs must have all of them."
             />
-            <Button title="Clear filters" variant="secondary" onPress={() => search(true)} disabled={jobs.loading} />
+            <Button testID="jobs.clearFiltersButton" title="Clear filters" variant="secondary" onPress={() => search(true)} disabled={jobs.loading} />
           </Card>
         ) : null}
 
-        <Button title="Search" onPress={() => search()} loading={jobs.loading} className="mb-4" />
+        <Button testID="jobs.searchButton" title="Search" onPress={() => search()} loading={jobs.loading} className="mb-4" />
 
         {activeFilters.length ? (
           <View className="mb-3 flex-row flex-wrap">
@@ -140,7 +144,7 @@ export default function JobsList() {
           </View>
         ) : null}
 
-        <ErrorBanner message={jobs.error} onRetry={jobs.reload} />
+        <ErrorBanner message={jobs.error} onRetry={jobs.reload} retryTestID="jobs.retryButton" />
         {jobs.loading ? <Text className="mt-4 text-center text-slate-500">Loading jobs…</Text> : null}
 
         {!jobs.error && !jobs.loading && jobs.data ? (
@@ -157,7 +161,7 @@ export default function JobsList() {
 
 function JobCard({ job }: { job: JobSummary }) {
   return (
-    <Pressable onPress={() => router.push({ pathname: "/(student)/jobs/[id]", params: { id: job.id } } as Href)}>
+    <Pressable testID={`jobs.item.${job.id}`} onPress={() => router.push({ pathname: "/(student)/jobs/[id]", params: { id: job.id } } as Href)}>
       <Card>
         <Text className="text-lg font-semibold text-slate-900">{job.title ?? "Untitled job"}</Text>
         <Text className="mb-1 text-base text-blue-700">{job.companyName ?? ""}</Text>

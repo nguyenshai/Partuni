@@ -40,7 +40,7 @@ export default function ApplyScreen() {
   if (loaded.error || !loaded.data) {
     return (
       <Screen>
-        <ErrorBanner message={loaded.error ?? "Could not load the application form."} onRetry={loaded.reload} />
+        <ErrorBanner message={loaded.error ?? "Could not load the application form."} onRetry={loaded.reload} retryTestID="apply.retryButton" />
       </Screen>
     );
   }
@@ -54,6 +54,7 @@ export default function ApplyScreen() {
       <Screen>
         <Text className="mb-4 text-base text-slate-700">You have already applied to this job.</Text>
         <Button
+          testID="apply.viewApplicationButton"
           title="View my application"
           onPress={() =>
             router.replace({ pathname: "/(student)/applications/[id]", params: { id: job.myApplicationId! } } as Href)
@@ -67,7 +68,7 @@ export default function ApplyScreen() {
     return (
       <Screen>
         <ErrorBanner message="This job is no longer accepting applications." />
-        <Button title="Back to job" variant="secondary" onPress={() => router.back()} />
+        <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -129,11 +130,11 @@ export default function ApplyScreen() {
           </Text>
         </Card>
         {notOpen ? (
-          <Button title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
+          <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
         ) : (
           <>
-            <Button title="Confirm submission" onPress={confirm} loading={submitting} className="mb-3" />
-            <Button title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
+            <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} className="mb-3" />
+            <Button testID="apply.editButton" title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
           </>
         )}
       </Screen>
@@ -150,13 +151,13 @@ export default function ApplyScreen() {
       {cvs.length === 0 ? (
         <Card>
           <Text className="mb-3 text-sm text-slate-700">Your CV library is empty. Upload a PDF CV first.</Text>
-          <Button title="Go to My CVs" variant="secondary" onPress={() => router.push("/(student)/cvs" as Href)} />
+          <Button testID="apply.goToCvsButton" title="Go to My CVs" variant="secondary" onPress={() => router.push("/(student)/cvs" as Href)} />
         </Card>
       ) : (
         cvs.map((cv) => {
           const selected = cv.id === cvId;
           return (
-            <Pressable key={cv.id} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
+            <Pressable key={cv.id} testID={`apply.cv.${cv.id}`} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
               <View
                 className={`mb-2 flex-row items-center rounded-xl border p-3 ${
                   selected ? "border-blue-700 bg-blue-50" : "border-slate-200 bg-white"
@@ -180,12 +181,13 @@ export default function ApplyScreen() {
       )}
       {errors.cvVersionId ? <Text className="mb-2 text-sm text-red-600">{errors.cvVersionId}</Text> : null}
       {cvs.length > 0 ? (
-        <Pressable onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
+        <Pressable testID="apply.manageCvsButton" onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
           <Text className="font-semibold text-blue-700">Manage CV library</Text>
         </Pressable>
       ) : null}
 
       <TextField
+        testID="apply.coverNote"
         label="Cover note (optional)"
         value={coverNote}
         onChangeText={setCoverNote}
@@ -195,7 +197,7 @@ export default function ApplyScreen() {
         error={errors.coverNote}
       />
 
-      <Button title="Review application" onPress={review} disabled={cvs.length === 0} />
+      <Button testID="apply.reviewButton" title="Review application" onPress={review} disabled={cvs.length === 0} />
     </Screen>
   );
 }

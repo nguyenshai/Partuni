@@ -27,7 +27,7 @@ export default function JobDetailScreen() {
   if (job.error || !job.data) {
     return (
       <Screen>
-        <ErrorBanner message={job.error ?? "This job could not be loaded."} onRetry={job.reload} />
+        <ErrorBanner message={job.error ?? "This job could not be loaded."} onRetry={job.reload} retryTestID="jobDetail.retryButton" />
       </Screen>
     );
   }
@@ -78,6 +78,7 @@ export default function JobDetailScreen() {
         <>
           <Text className="mb-2 text-sm text-slate-600">You have already applied to this job.</Text>
           <Button
+            testID="jobDetail.viewApplicationButton"
             title="View my application"
             variant="secondary"
             onPress={() =>
@@ -87,13 +88,14 @@ export default function JobDetailScreen() {
         </>
       ) : j.acceptingApplications ? (
         <Button
+          testID="jobDetail.applyButton"
           title="Apply"
           onPress={() => router.push({ pathname: "/(student)/jobs/[id]/apply", params: { id: j.id } } as Href)}
         />
       ) : (
         <>
           <Text className="mb-2 text-sm text-slate-600">{unavailableReason(j)}</Text>
-          <Button title="Apply" onPress={() => {}} disabled />
+          <Button testID="jobDetail.applyButton" title="Apply" onPress={() => {}} disabled />
         </>
       )}
     </Screen>

@@ -17,7 +17,7 @@ export default function ApplicationScreen() {
   if (app.error || !app.data) {
     return (
       <Screen>
-        <ErrorBanner message={app.error ?? "The application could not be loaded."} onRetry={app.reload} />
+        <ErrorBanner message={app.error ?? "The application could not be loaded."} onRetry={app.reload} retryTestID="application.retryButton" />
       </Screen>
     );
   }
@@ -47,13 +47,14 @@ export default function ApplicationScreen() {
       ) : null}
 
       <Button
+        testID="application.viewJobButton"
         title="View job"
         variant="secondary"
         className="mb-3"
         // navigate (not push) reuses the job screen if it is already on the stack.
         onPress={() => router.navigate({ pathname: "/(student)/jobs/[id]", params: { id: a.jobId } } as Href)}
       />
-      <Button title="Back to jobs" onPress={() => router.dismissTo("/(student)/jobs" as Href)} />
+      <Button testID="application.backToJobsButton" title="Back to jobs" onPress={() => router.dismissTo("/(student)/jobs" as Href)} />
     </Screen>
   );
 }

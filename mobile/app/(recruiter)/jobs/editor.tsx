@@ -300,7 +300,7 @@ export default function JobEditor() {
   if (loadError) {
     return (
       <Screen>
-        <ErrorBanner message={loadError} onRetry={() => setLoadCount((n) => n + 1)} />
+        <ErrorBanner message={loadError} onRetry={() => setLoadCount((n) => n + 1)} retryTestID="jobEditor.retryButton" />
       </Screen>
     );
   }
@@ -333,12 +333,13 @@ export default function JobEditor() {
         {errors.company ? (
           <View className="mb-4">
             <Text className="mb-2 text-sm text-red-600">{errors.company}</Text>
-            <Button title="Open company profile" variant="secondary" onPress={() => router.push("/(recruiter)/company" as Href)} />
+            <Button testID="jobEditor.companyButton" title="Open company profile" variant="secondary" onPress={() => router.push("/(recruiter)/company" as Href)} />
           </View>
         ) : null}
 
-        <TextField label="Title *" value={form.title} onChangeText={set("title")} error={errors.title} maxLength={200} editable={!disabled} />
+        <TextField testID="jobEditor.title" label="Title *" value={form.title} onChangeText={set("title")} error={errors.title} maxLength={200} editable={!disabled} />
         <TextField
+          testID="jobEditor.description"
           label="Description *"
           value={form.description}
           onChangeText={set("description")}
@@ -347,6 +348,7 @@ export default function JobEditor() {
           editable={!disabled}
         />
         <TextField
+          testID="jobEditor.requirements"
           label="Requirements"
           value={form.requirements}
           onChangeText={set("requirements")}
@@ -355,6 +357,7 @@ export default function JobEditor() {
           editable={!disabled}
         />
         <TextField
+          testID="jobEditor.skills"
           label="Required skills *"
           value={form.skills}
           onChangeText={set("skills")}
@@ -362,8 +365,9 @@ export default function JobEditor() {
           error={errors.skills}
           editable={!disabled}
         />
-        <TextField label="City or province *" value={form.city} onChangeText={set("city")} error={errors.city} maxLength={100} editable={!disabled} />
+        <TextField testID="jobEditor.city" label="City or province *" value={form.city} onChangeText={set("city")} error={errors.city} maxLength={100} editable={!disabled} />
         <Choice<EmploymentType>
+          testID="jobEditor.employmentType"
           label="Employment type *"
           value={form.employmentType}
           onChange={(v) => setForm((f) => ({ ...f, employmentType: v }))}
@@ -372,6 +376,7 @@ export default function JobEditor() {
           disabled={disabled}
         />
         <Choice<WorkArrangement>
+          testID="jobEditor.workArrangement"
           label="Work arrangement *"
           value={form.workArrangement}
           onChange={(v) => setForm((f) => ({ ...f, workArrangement: v }))}
@@ -380,6 +385,7 @@ export default function JobEditor() {
           disabled={disabled}
         />
         <TextField
+          testID="jobEditor.schedule"
           label="Schedule *"
           value={form.schedule}
           onChangeText={set("schedule")}
@@ -389,6 +395,7 @@ export default function JobEditor() {
           editable={!disabled}
         />
         <TextField
+          testID="jobEditor.deadline"
           label="Deadline *"
           value={form.deadline}
           onChangeText={set("deadline")}
@@ -400,6 +407,7 @@ export default function JobEditor() {
         <View className="flex-row">
           <View className="mr-2 flex-1">
             <TextField
+              testID="jobEditor.salaryMin"
               label="Salary min (VND/month)"
               value={form.salaryMin}
               onChangeText={set("salaryMin")}
@@ -410,6 +418,7 @@ export default function JobEditor() {
           </View>
           <View className="ml-2 flex-1">
             <TextField
+              testID="jobEditor.salaryMax"
               label="Salary max (VND/month)"
               value={form.salaryMax}
               onChangeText={set("salaryMax")}
@@ -423,27 +432,28 @@ export default function JobEditor() {
 
         {state === null || state === "DRAFT" ? (
           <>
-            <Button title="Save draft" variant="secondary" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
-            <Button title="Publish" onPress={publish} loading={busy === "publish"} disabled={disabled} className="mb-3" />
+            <Button testID="jobEditor.saveDraftButton" title="Save draft" variant="secondary" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
+            <Button testID="jobEditor.publishButton" title="Publish" onPress={publish} loading={busy === "publish"} disabled={disabled} className="mb-3" />
             {state === "DRAFT" ? (
-              <Button title="Delete draft" variant="danger" onPress={confirmDelete} loading={busy === "delete"} disabled={disabled} />
+              <Button testID="jobEditor.deleteButton" title="Delete draft" variant="danger" onPress={confirmDelete} loading={busy === "delete"} disabled={disabled} />
             ) : null}
           </>
         ) : null}
 
         {state === "PUBLISHED" ? (
           <>
-            <Button title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
-            <Button title="Close posting" variant="danger" onPress={confirmClose} loading={busy === "close"} disabled={disabled} />
+            <Button testID="jobEditor.saveButton" title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
+            <Button testID="jobEditor.closeButton" title="Close posting" variant="danger" onPress={confirmClose} loading={busy === "close"} disabled={disabled} />
           </>
         ) : null}
 
         {state === "CLOSED" ? (
           <>
-            <Button title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-4" />
+            <Button testID="jobEditor.saveButton" title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-4" />
             <Card>
               <Text className="mb-2 text-base font-semibold text-slate-900">Reopen posting</Text>
               <TextField
+                testID="jobEditor.reopenDeadline"
                 label="New deadline"
                 value={reopenDeadline}
                 onChangeText={setReopenDeadline}
@@ -452,7 +462,7 @@ export default function JobEditor() {
                 error={errors.reopenDeadline}
                 editable={!disabled}
               />
-              <Button title="Reopen" onPress={reopen} loading={busy === "reopen"} disabled={disabled} />
+              <Button testID="jobEditor.reopenButton" title="Reopen" onPress={reopen} loading={busy === "reopen"} disabled={disabled} />
             </Card>
           </>
         ) : null}

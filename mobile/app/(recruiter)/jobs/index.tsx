@@ -20,20 +20,21 @@ export default function PostingsList() {
         options={{
           headerRight: () => (
             <View className="flex-row">
-              <HeaderButton title="Company" onPress={() => router.push("/(recruiter)/company" as Href)} />
-              <SignOutButton />
+              <HeaderButton testID="recruiterJobs.companyButton" title="Company" onPress={() => router.push("/(recruiter)/company" as Href)} />
+              <SignOutButton testID="recruiterJobs.signOutButton" />
             </View>
           ),
         }}
       />
       <Screen>
         <Button
+          testID="recruiterJobs.createButton"
           title="Create posting"
           onPress={() => router.push("/(recruiter)/jobs/editor" as Href)}
           className="mb-4"
         />
 
-        <ErrorBanner message={jobs.error} onRetry={jobs.reload} />
+        <ErrorBanner message={jobs.error} onRetry={jobs.reload} retryTestID="recruiterJobs.retryButton" />
         {jobs.loading && !jobs.data ? <Text className="text-center text-slate-500">Loading postings…</Text> : null}
 
         {!jobs.error && jobs.data ? (
@@ -50,7 +51,7 @@ export default function PostingsList() {
 
 function PostingCard({ job }: { job: RecruiterJobSummary }) {
   return (
-    <Pressable onPress={() => router.push({ pathname: "/(recruiter)/jobs/editor", params: { id: job.id } } as Href)}>
+    <Pressable testID={`recruiterJobs.item.${job.id}`} onPress={() => router.push({ pathname: "/(recruiter)/jobs/editor", params: { id: job.id } } as Href)}>
       <Card>
         <Text className="mb-1 text-lg font-semibold text-slate-900">{job.title || "Untitled draft"}</Text>
         <View className="flex-row flex-wrap">

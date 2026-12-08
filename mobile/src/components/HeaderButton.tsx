@@ -11,11 +11,12 @@ export function HeaderButton({ title, onPress, testID }: { title: string; onPres
 }
 
 /** Asks for confirmation, then deletes the session on the device (D4). */
-export function SignOutButton() {
+export function SignOutButton({ testID }: { testID?: string } = {}) {
   const { signOut } = useAuth();
   return (
     <HeaderButton
       title="Sign out"
+      testID={testID}
       onPress={() =>
         Alert.alert("Sign out", "Do you want to sign out?", [
           { text: "Cancel", style: "cancel" },

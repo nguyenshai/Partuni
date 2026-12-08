@@ -23,8 +23,12 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 }
 
 /** White card used for list items and sections. */
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <View className={`mb-3 rounded-xl border border-slate-200 bg-white p-4 ${className}`}>{children}</View>;
+export function Card({ children, className = "", testID }: { children: ReactNode; className?: string; testID?: string }) {
+  return (
+    <View testID={testID} className={`mb-3 rounded-xl border border-slate-200 bg-white p-4 ${className}`}>
+      {children}
+    </View>
+  );
 }
 
 /** Label + value row for detail screens. */
