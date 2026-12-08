@@ -6,10 +6,10 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 - TypeScript, React Native, **Expo SDK 58**, **Expo Router** (navigation defined by the folder structure), **NativeWind 4** with Tailwind CSS 3.4 (D18). `expo-secure-store` for the session, `expo-document-picker` for CV PDFs.
 - Android APK, package `com.partuni.app`, minimum Android 10 (API 29, set with `expo-build-properties`). This minimum is set separately from `targetSdkVersion`. The app is online-only.
 - UI style: **Option 1 Classic (blue)** from the [UI design](ui-design.md).
-- **No mock mode**: the app always calls the real backend (D16).
+- **Fake-data switch (P-o):** `EXPO_PUBLIC_USE_MOCKS=true` answers the v1.2 endpoints and login from the sample data, for development. Every other path, and every build with the switch off (the default, and `eas.json`), calls the real backend. This replaces the earlier "No mock mode" rule (D16); a decision record is still pending.
 - Build (D14): Expo EAS Build, profile `preview`, produces the APK. The API URL (`EXPO_PUBLIC_API_URL`) is set in `eas.json`, not in `.env`. While it is still the `<service-name>` placeholder, every request fails with "The app is not configured".
 
-## 1a. What v0.1.0 implements (26 Nov)
+## 1a. What the app implements (v0.1.0 plus Sprint 5)
 
 | Route (`mobile/app/`) | UC | Behaviour |
 |---|---|---|
@@ -18,15 +18,22 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 | `(student)/jobs/index.tsx` | UC06–UC07 | Keyword, city, salary min/max, skills |
 | `(student)/jobs/[id]/index.tsx` | UC08 | Apply only when `acceptingApplications && !myApplicationId`; otherwise a link to the existing application |
 | `(student)/jobs/[id]/apply.tsx` | UC09 | Pick a CV, cover note ≤ 1000, review, confirm. 201 (new) and 200 (already applied) are both success; 409 and 400 are shown. |
-| `(student)/applications/[id].tsx` | UC09 | Confirmation with status Pending |
+| `(student)/applications/index.tsx` | UC10 | My applications with a status filter and empty state |
+| `(student)/applications/[id].tsx` | UC09, UC10 | Confirmation with status Pending; snapshot, status history and open CV |
+| `(student)/profile.tsx` | UC03 | Edit profile and portfolio links |
 | `(student)/cvs.tsx` | UC04 | List, upload a PDF ≤ 10 MB, remove (no rename, D6) |
 | `(recruiter)/company.tsx` | UC11 | View and save the company; phone rule T1 |
 | `(recruiter)/jobs/index.tsx` | UC12 | Own postings with state, expired flag and application count |
 | `(recruiter)/jobs/editor.tsx` | UC12 | Save draft, publish, edit, close, reopen with a new deadline, delete draft; field errors from 400 |
+| `(recruiter)/applicants/index.tsx` | UC13 | Applicants of one posting with a status filter |
+| `(recruiter)/applicants/[id].tsx` | UC14–UC16 | Review, Accept or Reject with an optional message, open CV, email or call |
+| `(admin)/_layout.tsx` | – | Admin role guard and header |
+| `(admin)/users/index.tsx` | UC17 | User list with search, role and state filters |
+| `(admin)/users/[id].tsx` | UC17 | Suspend with a reason, reactivate, state history |
 
-Not built yet: UC03, UC10, UC13–UC15 and the P2 admin routes (`(admin)/` is a placeholder).
+Not built: CV rename, day and time-slot filters, paging, UC05, UC18, UC19 and AI matching.
 
-Code in `mobile/src/`: `api/` (`client.ts` plus one file per resource group), `context/AuthContext.tsx`, `lib/` (`session`, `format`, `validation`, `useLoad`, `routes`), `components/` (`Button`, `TextField`, `ErrorBanner`, `Screen`, `StateBadge`, `Choice`, `HeaderButton`) and `types/api.ts`. The class names in §3 map to these files: `ApiClient` → `api/client.ts`, `SessionStore` → `lib/session.ts`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, and each feature service → its file in `api/`.
+Code in `mobile/src/`: `api/` (`client.ts` plus one file per resource group), `context/AuthContext.tsx`, `lib/` (`session`, `format`, `validation`, `useLoad`, `routes`, `jobForm`, `profileForm`, `pdf`, `contact`), `api/mocks/` (fake-data mode), `components/` (`Button`, `TextField`, `ErrorBanner`, `Screen`, `StateBadge`, `Choice`, `HeaderButton`, `History`) and `types/api.ts`. The class names in §3 map to these files: `ApiClient` → `api/client.ts`, `SessionStore` → `lib/session.ts`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, and each feature service → its file in `api/`.
 
 Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response (timeout after ~90 s, for a Render cold start, or no network). A 401 clears the session and returns to Sign In.
 
@@ -79,12 +86,12 @@ The four figures cover the key P1 screens, data types and client services for UC
   - authorized access to submitted CVs.
 - `ApplyRequest` = `{cvVersionId, coverNote?}`.
 - `ApplicationDetail` (in the diagram) holds the submitted profile and portfolio snapshot, the CV reference and the dated history.
-- **For v0.1.0, the types follow PA4 contract v1.1:**
+- **Types follow API contract v1.2:**
   - `submit()` returns `ApplicationCreated` = `{applicationId, jobId, status, submittedAt}`.
-  - `GET /applications/{id}` returns the flat `ApplicationSummary` = `{applicationId, jobId, jobTitle, companyName, status, submittedAt, cvVersionId, coverNote}`.
-  - The snapshot and history in `ApplicationDetail` arrive with the UC10 and UC14 endpoints (not yet defined).
+  - The student list (`GET /applications`) returns `ApplicationListItem`s; the detail (`GET /applications/{id}`) returns the submitted profile and portfolio snapshot, the CV reference and the dated status history.
+  - The recruiter list (`GET /recruiter/jobs/{id}/applications`) and detail (`GET /recruiter/applications/{id}`) carry the same snapshot and history. The submitted CV is fetched with `GET /applications/{id}/cv` (student) or `GET /recruiter/applications/{id}/cv` (recruiter) and opened with `openPdf`.
 - The server creates the initial Pending status and history entry in the same transaction as the application.
-- `ApplicantDetailScreen` sends an Accepted or Rejected decision, then refreshes the saved status and history. The request shape for the optional decision message is still proposed (UC13–UC15 endpoints are not in API v1.0).
+- `ApplicantDetailScreen` sends an Accepted or Rejected decision, then refreshes the saved status and history. The decision (`POST /recruiter/applications/{id}/decision`) takes the decision and an optional message (max 500), and a 409 reloads the screen because the application was already decided.
 
 ![Mobile class diagram 3](images/mobile-class-3-applications.png)
 
