@@ -44,7 +44,8 @@ Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline 
 - Check input before calling the backend: required fields, valid email, PDF type and size (≤ 10 MB).
 - Call the backend over HTTPS with the user's token. Show clear messages with a retry option when a request fails.
 - Keep the login session in secure storage and open the navigation for the user's role.
-- P2: capture CV pages with the camera and build a PDF, and open the email app or dialer to contact a candidate.
+- Open the email app or dialer to contact a candidate (UC16, `src/lib/contact.ts`), and let an administrator list, suspend and reactivate accounts (UC17).
+- P2 (not built): capture CV pages with the camera and build a PDF (UC05).
 
 ![Mobile app internal structure](images/mobile-internal-structure.png)
 
@@ -52,13 +53,13 @@ Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline 
 
 | Class / module | Responsibility |
 |---|---|
-| `RootNavigator` | Picks the Student, Recruiter or Admin (P2) route group from the role, and blocks protected screens for signed-out users |
+| `RootNavigator` | Picks the Student, Recruiter or Admin route group from the role, and blocks protected screens for signed-out users |
 | `SessionStore` / `AuthContext` | Stores and clears the token, role and user ID in secure storage, and exposes the current user. A 401 response clears the session and goes to Sign In. |
 | `ApiClient` | Sends HTTPS requests, adds the bearer token, turns errors (`{message, fields?}`) into user messages and supports retry |
 | Feature services: `AuthService`, `ProfileService`, `DocumentService`, `JobService`, `ApplicationService`, `CompanyService` | One per backend resource group. They hold the API calls and map responses to app models. |
 | Screens and hooks | For example `ExploreJobsScreen`, `JobDetailsScreen`, `ApplyForJobScreen`, `CVPortfolioScreen`, `JobPostingsScreen`, `JobEditorScreen`, `JobApplicantsScreen`, `ApplicantDetailScreen` |
 | `CameraCaptureModule` (P2) | Captures pages, lets the user reorder or remove them, and builds the PDF that goes through the normal CV upload |
-| `ExternalContactModule` (P2) | Opens the email app or dialer with the candidate's submitted contact details |
+| `ExternalContactModule` (`lib/contact.ts`, UC16) | Opens the email app or dialer with the candidate's submitted contact details |
 
 ## 4. Class diagrams
 
@@ -100,4 +101,4 @@ The four figures cover the key P1 screens, data types and client services for UC
 
 ![Mobile class diagram 4](images/mobile-class-4-company-jobs.png)
 
-External contact and administration are P2.
+External contact (UC16) and the administrator user list (UC17) are built. UC05, UC18 and UC19 are P2.
