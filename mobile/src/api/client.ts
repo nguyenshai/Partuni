@@ -40,6 +40,11 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
 }
 
+/** Signs the user out as a 401 on an authenticated call would (for code that bypasses `request`). */
+export function notifyUnauthorized(): void {
+  if (onUnauthorized) onUnauthorized();
+}
+
 /** Turns any thrown value into a message for the UI. */
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) return e.message;
