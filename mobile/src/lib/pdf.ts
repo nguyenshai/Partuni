@@ -8,6 +8,15 @@ function safeFileName(fileName: string): string {
   return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
 }
 
+/** Best-effort delete: a cleanup failure must never hide the real error. */
+async function removeQuietly(uri: string): Promise<void> {
+  try {
+    await FileSystem.deleteAsync(uri, { idempotent: true });
+  } catch {
+    // ignored on purpose
+  }
+}
+
 function statusMessage(status: number): string {
   switch (status) {
     case 401:
@@ -41,22 +50,33 @@ export async function openPdf(path: string, fileName: string): Promise<void> {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
   } catch {
+    // A dropped connection can leave a partial file behind.
+    await removeQuietly(target);
     throw new ApiError(0, "Cannot reach the server. Check your internet connection and try again.");
   }
 
   if (result.status !== 200) {
     // The body of an error response was saved as a file; remove it.
-    try {
-      await FileSystem.deleteAsync(result.uri, { idempotent: true });
-    } catch {
-      // Cleanup is best effort; the real error below matters more.
-    }
+    await removeQuietly(result.uri);
     if (result.status === 401) notifyUnauthorized();
     throw new ApiError(result.status, statusMessage(result.status));
   }
 
-  if (!(await Sharing.isAvailableAsync())) {
+  let canShare = false;
+  try {
+    canShare = await Sharing.isAvailableAsync();
+  } catch {
+    canShare = false;
+  }
+  if (!canShare) {
+    await removeQuietly(result.uri);
     throw new ApiError(0, "Opening files is not available on this device.");
   }
-  await Sharing.shareAsync(result.uri, { mimeType: "application/pdf" });
+
+  try {
+    await Sharing.shareAsync(result.uri, { mimeType: "application/pdf" });
+  } catch {
+    await removeQuietly(result.uri);
+    throw new ApiError(0, "Could not open the CV on this device.");
+  }
 }

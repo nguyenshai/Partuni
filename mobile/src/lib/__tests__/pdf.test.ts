@@ -38,6 +38,10 @@ const available = Sharing.isAvailableAsync as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // clearAllMocks keeps implementations, so reset the ones tests override.
+  remove.mockReset();
+  share.mockReset();
+  download.mockReset();
   available.mockResolvedValue(true);
 });
 
@@ -100,6 +104,53 @@ describe("openPdf", () => {
       message: "Opening files is not available on this device.",
     });
     expect(share).not.toHaveBeenCalled();
+  });
+});
+
+describe("openPdf cleanup", () => {
+  const target = "file:///cache/x.pdf";
+
+  it("deletes the partial file after a network throw", async () => {
+    download.mockRejectedValue(new Error("dropped"));
+    await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({ status: 0 });
+    expect(remove).toHaveBeenCalledWith(target, { idempotent: true });
+  });
+
+  it.each([401, 403, 500])("deletes the file on status %i", async (status) => {
+    download.mockResolvedValue({ status, uri: target });
+    await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({ status });
+    expect(remove).toHaveBeenCalledWith(target, { idempotent: true });
+  });
+
+  it("still throws the original ApiError when deleteAsync rejects", async () => {
+    remove.mockRejectedValue(new Error("disk"));
+    download.mockResolvedValue({ status: 404, uri: target });
+    await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({
+      status: 404,
+      message: "The CV could not be found.",
+    });
+    download.mockRejectedValue(new Error("dropped"));
+    await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({
+      status: 0,
+      message: "Cannot reach the server. Check your internet connection and try again.",
+    });
+  });
+
+  it("turns a shareAsync rejection into ApiError and deletes the file", async () => {
+    download.mockResolvedValue({ status: 200, uri: target });
+    share.mockRejectedValue(new Error("no app"));
+    const err = await openPdf("/p", "x.pdf").catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(0);
+    expect(err.message).toBe("Could not open the CV on this device.");
+    expect(remove).toHaveBeenCalledWith(target, { idempotent: true });
+  });
+
+  it("deletes the file when sharing is unavailable", async () => {
+    available.mockResolvedValue(false);
+    download.mockResolvedValue({ status: 200, uri: target });
+    await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({ status: 0 });
+    expect(remove).toHaveBeenCalledWith(target, { idempotent: true });
   });
 });
 
