@@ -328,6 +328,19 @@ export default function JobEditor() {
           </Card>
         ) : null}
 
+        {job && state !== "DRAFT" ? (
+          <Button
+            testID="jobEditor.applicantsButton"
+            title="View applicants"
+            variant="secondary"
+            className="mb-4"
+            disabled={disabled}
+            onPress={() =>
+              router.push({ pathname: "/(recruiter)/applicants", params: { jobId: job.id, jobTitle: job.title ?? "" } } as Href)
+            }
+          />
+        ) : null}
+
         <SuccessBanner message={success} />
         <ErrorBanner message={message} />
         {errors.company ? (

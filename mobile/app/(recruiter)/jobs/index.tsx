@@ -63,6 +63,18 @@ function PostingCard({ job }: { job: RecruiterJobSummary }) {
         <Text className="text-sm text-slate-600">
           {job.applicationCount} application{job.applicationCount === 1 ? "" : "s"}
         </Text>
+        {job.state !== "DRAFT" ? (
+          // A separate Pressable inside the row: the inner press wins over the row press (open editor).
+          <Button
+            testID={`recruiterJobs.applicants.${job.id}`}
+            title={`Applicants (${job.applicationCount})`}
+            variant="secondary"
+            className="mt-3"
+            onPress={() =>
+              router.push({ pathname: "/(recruiter)/applicants", params: { jobId: job.id, jobTitle: job.title ?? "" } } as Href)
+            }
+          />
+        ) : null}
       </Card>
     </Pressable>
   );

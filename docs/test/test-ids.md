@@ -124,6 +124,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | recruiterJobs | `recruiterJobs.createButton` | "Create posting" button |
 | recruiterJobs | `recruiterJobs.retryButton` | Retry button of the error banner |
 | recruiterJobs | `recruiterJobs.item.<jobId>` | One posting card |
+| recruiterJobs | `recruiterJobs.applicants.<jobId>` | "Applicants (n)" button on a non-draft posting |
 
 ## Job editor (`app/(recruiter)/jobs/editor.tsx`)
 
@@ -149,6 +150,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | jobEditor | `jobEditor.closeButton` | "Close posting" button (PUBLISHED posting) |
 | jobEditor | `jobEditor.reopenDeadline` | New deadline input (CLOSED posting) |
 | jobEditor | `jobEditor.reopenButton` | "Reopen" button (CLOSED posting) |
+| jobEditor | `jobEditor.applicantsButton` | "View applicants" button (PUBLISHED or CLOSED posting) |
 
 ## Company profile (`app/(recruiter)/company.tsx`)
 
@@ -163,6 +165,29 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | company | `company.phone` | Phone input |
 | company | `company.industry` | Industry input |
 | company | `company.saveButton` | "Save" button |
+
+## Applicants list (`app/(recruiter)/applicants/index.tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| applicants | `applicants.statusFilter` | Status choice group (options `applicants.statusFilter.<value>`) |
+| applicants | `applicants.item.<applicationId>` | One applicant row |
+| applicants | `applicants.empty` | Empty-state text |
+| applicants | `applicants.retryButton` | Retry button of the error banner (not shown on a 403) |
+
+## Applicant review (`app/(recruiter)/applicants/[id].tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| applicant | `applicant.retryButton` | Retry button of the error banner |
+| applicant | `applicant.openCvButton` | Open the applicant's CV |
+| applicant | `applicant.message` | Decision message input (PENDING only) |
+| applicant | `applicant.acceptButton` | "Accept" button (PENDING only) |
+| applicant | `applicant.rejectButton` | "Reject" button (PENDING only) |
+| applicant | `applicant.emailButton` | Email the applicant |
+| applicant | `applicant.callButton` | Call the applicant |
+| applicant | `applicant.noContact` | "No contact details" text |
+| applicant | `applicant.history` | Status history block |
 
 ## Student profile (`app/(student)/profile.tsx`)
 
@@ -187,25 +212,6 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 ## Planned (not in the code yet)
 
 Added by the Sprint 5 tasks listed. Move each ID into its section above when its screen is built.
-
-### Applicants (Task 7, UC13-UC16) `app/(recruiter)/applicants/index.tsx` and `[id].tsx`
-
-| Screen | testID | Element |
-| --- | --- | --- |
-| applicants | `applicants.statusFilter` | Status choice group (options `applicants.statusFilter.<value>`) |
-| applicants | `applicants.item.<applicationId>` | One applicant row |
-| applicants | `applicants.empty` | Empty-state text |
-| applicants | `applicants.retryButton` | Retry button of the error banner |
-| applicant | `applicant.openCvButton` | Open the applicant's CV |
-| applicant | `applicant.message` | Message input |
-| applicant | `applicant.acceptButton` | "Accept" button |
-| applicant | `applicant.rejectButton` | "Reject" button |
-| applicant | `applicant.emailButton` | Email the applicant |
-| applicant | `applicant.callButton` | Call the applicant |
-| applicant | `applicant.noContact` | "No contact details" text |
-| applicant | `applicant.history` | Status history block |
-| recruiterJobs | `recruiterJobs.applicants.<jobId>` | Applicants button on a posting in the recruiter list |
-| jobEditor | `jobEditor.applicantsButton` | Applicants button in the job editor |
 
 ### Admin users (Task 8, UC17) `app/(admin)/users/index.tsx` and `[id].tsx`
 
