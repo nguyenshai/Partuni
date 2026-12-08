@@ -106,6 +106,13 @@ export default function ApplyScreen() {
       if (e instanceof ApiError && e.status === 409) setNotOpen(true);
       // Field problems are fixed on the first step.
       if (fields.cvVersionId || fields.coverNote) setStep("prepare");
+      // B003: the CV is gone (removed on another device). The job 404 is checked first by the server
+      // and the job was just shown, so any 404 here means the CV. Reload the list and drop the selection.
+      if ((e instanceof ApiError && e.status === 404) || fields.cvVersionId) {
+        setCvId(null);
+        setStep("prepare");
+        loaded.reload();
+      }
       setSubmitting(false);
     }
   }

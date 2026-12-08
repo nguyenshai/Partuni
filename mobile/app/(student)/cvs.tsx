@@ -5,7 +5,7 @@ import { Button } from "@/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
 import { Card, Screen } from "@/components/Screen";
 import { TextField } from "@/components/TextField";
-import { errorMessage, fieldErrors } from "@/api/client";
+import { ApiError, errorMessage, fieldErrors } from "@/api/client";
 import { deleteCv, listCvs, uploadCv, type PickedFile } from "@/api/cvs";
 import type { CVResponse } from "@/types/api";
 import { formatDateTime, formatSize } from "@/lib/format";
@@ -95,6 +95,8 @@ export default function CvsScreen() {
       cvs.reload();
     } catch (e) {
       setMessage(errorMessage(e));
+      // Already removed elsewhere: refresh so the stale row disappears.
+      if (e instanceof ApiError && e.status === 404) cvs.reload();
     } finally {
       setDeletingId(null);
     }
