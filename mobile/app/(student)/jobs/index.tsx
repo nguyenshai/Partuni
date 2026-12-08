@@ -75,6 +75,7 @@ export default function JobsList() {
         options={{
           headerRight: () => (
             <View className="flex-row">
+              <HeaderButton testID="jobs.applicationsButton" title="Applications" onPress={() => router.push("/(student)/applications" as Href)} />
               <HeaderButton testID="jobs.profileButton" title="Profile" onPress={() => router.push("/(student)/profile" as Href)} />
               <HeaderButton testID="jobs.cvsButton" title="My CVs" onPress={() => router.push("/(student)/cvs" as Href)} />
               <SignOutButton testID="jobs.signOutButton" />

@@ -44,6 +44,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 
 | Screen | testID | Element |
 | --- | --- | --- |
+| jobs | `jobs.applicationsButton` | "Applications" header button |
 | jobs | `jobs.profileButton` | "Profile" header button |
 | jobs | `jobs.cvsButton` | "My CVs" header button |
 | jobs | `jobs.signOutButton` | "Sign out" header button |
@@ -90,6 +91,17 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | application | `application.retryButton` | Retry button of the error banner |
 | application | `application.viewJobButton` | "View job" button |
 | application | `application.backToJobsButton` | "Back to jobs" button |
+| application | `application.openCvButton` | Open the submitted CV |
+| application | `application.history` | Status history block |
+
+## My applications (`app/(student)/applications/index.tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| applications | `applications.statusFilter` | Status choice group (values `ALL`, `PENDING`, `ACCEPTED`, `REJECTED`, so options are `applications.statusFilter.<value>`) |
+| applications | `applications.item.<applicationId>` | One application row |
+| applications | `applications.empty` | Empty-state text |
+| applications | `applications.retryButton` | Retry button of the error banner |
 
 ## My CVs (`app/(student)/cvs.tsx`)
 
@@ -175,18 +187,6 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 ## Planned (not in the code yet)
 
 Added by the Sprint 5 tasks listed. Move each ID into its section above when its screen is built.
-
-### My applications (Task 6, UC10) `app/(student)/applications/index.tsx` and `[id].tsx`
-
-| Screen | testID | Element |
-| --- | --- | --- |
-| applications | `applications.statusFilter` | Status choice group (values `ALL`, `PENDING`, `ACCEPTED`, `REJECTED`, so options are `applications.statusFilter.<value>`) |
-| applications | `applications.item.<applicationId>` | One application row |
-| applications | `applications.empty` | Empty-state text |
-| applications | `applications.retryButton` | Retry button of the error banner |
-| application | `application.openCvButton` | Open the submitted CV |
-| application | `application.history` | Status history block |
-| jobs | `jobs.applicationsButton` | "My applications" header button on the student jobs list |
 
 ### Applicants (Task 7, UC13-UC16) `app/(recruiter)/applicants/index.tsx` and `[id].tsx`
 

@@ -23,8 +23,11 @@ export function StateBadge({ label, tone = "blue" }: { label: string; tone?: Ton
 export function stateTone(state: string): Tone {
   switch (state) {
     case "PUBLISHED":
+    case "OPEN":
       return "green";
     case "DRAFT":
+    case "EXPIRED":
+    case "UNAVAILABLE":
       return "gray";
     case "CLOSED":
       return "red";
