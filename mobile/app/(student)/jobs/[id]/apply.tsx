@@ -9,12 +9,13 @@ import { ApiError, errorMessage, fieldErrors } from "@/api/client";
 import { apply } from "@/api/applications";
 import { listCvs } from "@/api/cvs";
 import { getJob } from "@/api/jobs";
-import type { CVResponse, JobDetail } from "@/types/api";
+import { getProfile } from "@/api/profile";
+import type { CVResponse, JobDetail, StudentProfile } from "@/types/api";
 import { formatDateTime, formatSize } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { MAX_COVER_NOTE } from "@/lib/validation";
 
-type Loaded = { job: JobDetail; cvs: CVResponse[] };
+type Loaded = { job: JobDetail; cvs: CVResponse[]; profile: StudentProfile };
 
 /**
  * UC09 Apply for job: pick one CV, optional cover note (≤ 1000), review, confirm.
@@ -24,8 +25,8 @@ export default function ApplyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const jobId = String(id);
   const loaded = useLoad<Loaded>(async () => {
-    const [job, cvs] = await Promise.all([getJob(jobId), listCvs()]);
-    return { job, cvs };
+    const [job, cvs, profile] = await Promise.all([getJob(jobId), listCvs(), getProfile()]);
+    return { job, cvs, profile };
   });
 
   const [cvId, setCvId] = useState<string | null>(null);
@@ -45,7 +46,7 @@ export default function ApplyScreen() {
     );
   }
 
-  const { job, cvs } = loaded.data;
+  const { job, cvs, profile } = loaded.data;
   const selectedCv = cvs.find((c) => c.id === cvId) ?? null;
 
   // Already applied: open the existing application instead (UC08 A4, UC09 A2).
@@ -123,17 +124,33 @@ export default function ApplyScreen() {
           <InfoRow label="CV" value={selectedCv ? selectedCv.displayName : null} />
           <InfoRow label="Cover note" value={coverNote.trim() || "(none)"} />
         </Card>
+        <Card testID="apply.profileSummary">
+          <InfoRow label="Name" value={profile.fullName} />
+          <InfoRow label="Contact email" value={profile.contactEmail} />
+          <InfoRow label="Phone" value={profile.phone || "(none)"} />
+          <InfoRow label="Portfolio links" value={String(profile.portfolioLinks.length)} />
+          <Text className="mt-1 text-sm text-slate-700">This information is saved with your application.</Text>
+        </Card>
+        {!profile.complete ? (
+          <>
+            <ErrorBanner message="Complete your name and contact email before applying." />
+            <Button
+              testID="apply.editProfileButton"
+              title="Edit profile"
+              variant="secondary"
+              onPress={() => router.push("/(student)/profile" as Href)}
+              className="mb-3"
+            />
+          </>
+        ) : null}
         <Card>
-          <Text className="text-sm text-slate-700">
-            Your name and contact email are taken from your profile when you submit. The application starts as
-            Pending. You can apply only once to each job.
-          </Text>
+          <Text className="text-sm text-slate-700">The application starts as Pending. You can apply only once to each job.</Text>
         </Card>
         {notOpen ? (
           <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
         ) : (
           <>
-            <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} className="mb-3" />
+            <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} disabled={!profile.complete} className="mb-3" />
             <Button testID="apply.editButton" title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
           </>
         )}

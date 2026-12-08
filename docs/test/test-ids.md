@@ -44,6 +44,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 
 | Screen | testID | Element |
 | --- | --- | --- |
+| jobs | `jobs.profileButton` | "Profile" header button |
 | jobs | `jobs.cvsButton` | "My CVs" header button |
 | jobs | `jobs.signOutButton` | "Sign out" header button |
 | jobs | `jobs.keyword` | Keyword input |
@@ -79,6 +80,8 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | apply | `apply.reviewButton` | "Review application" button |
 | apply | `apply.confirmButton` | "Confirm submission" button (review step) |
 | apply | `apply.editButton` | "Edit" button (review step) |
+| apply | `apply.profileSummary` | Profile summary block (review step) |
+| apply | `apply.editProfileButton` | "Edit profile" button (review step, shown when the profile is incomplete) |
 
 ## Application detail (`app/(student)/applications/[id].tsx`)
 
@@ -149,16 +152,11 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | company | `company.industry` | Industry input |
 | company | `company.saveButton` | "Save" button |
 
----
-
-## Planned (not in the code yet)
-
-Added by the Sprint 5 tasks listed. Move each ID into its section above when its screen is built.
-
-### Profile (Task 5, UC03, B002) `app/(student)/profile.tsx`
+## Student profile (`app/(student)/profile.tsx`)
 
 | Screen | testID | Element |
 | --- | --- | --- |
+| profile | `profile.retryButton` | Retry button of the error banner |
 | profile | `profile.fullName` | Full name input |
 | profile | `profile.contactEmail` | Contact email input |
 | profile | `profile.phone` | Phone input |
@@ -171,15 +169,12 @@ Added by the Sprint 5 tasks listed. Move each ID into its section above when its
 | profile | `profile.removeLink.<i>` | Remove button of link number i |
 | profile | `profile.addLink` | "Add link" button |
 | profile | `profile.saveButton` | "Save" button |
-| profile | `profile.retryButton` | Retry button of the error banner |
 
-### Additions to existing screens (Task 5)
+---
 
-| Screen | testID | Element |
-| --- | --- | --- |
-| apply | `apply.profileSummary` | Profile summary block on the Apply screen |
-| apply | `apply.editProfileButton` | Button from Apply to the profile screen |
-| jobs | `jobs.profileButton` | Profile header button on the student jobs list |
+## Planned (not in the code yet)
+
+Added by the Sprint 5 tasks listed. Move each ID into its section above when its screen is built.
 
 ### My applications (Task 6, UC10) `app/(student)/applications/index.tsx` and `[id].tsx`
 
