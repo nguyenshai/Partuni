@@ -9,10 +9,12 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   error?: string | null;
   disabled?: boolean;
+  /** Each option gets `${testID}.${value}`. */
+  testID?: string;
 };
 
 /** A row of pill buttons for picking one enum value (role, employment type, ...). */
-export function Choice<T extends string>({ label, options, value, onChange, error, disabled }: Props<T>) {
+export function Choice<T extends string>({ label, options, value, onChange, error, disabled, testID }: Props<T>) {
   return (
     <View className="mb-4">
       <Text className="mb-1 text-sm font-medium text-slate-700">{label}</Text>
@@ -22,6 +24,7 @@ export function Choice<T extends string>({ label, options, value, onChange, erro
           return (
             <Pressable
               key={o.value}
+              testID={testID ? `${testID}.${o.value}` : undefined}
               accessibilityRole="radio"
               accessibilityState={{ selected, disabled }}
               disabled={disabled}
