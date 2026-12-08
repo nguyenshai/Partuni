@@ -27,6 +27,9 @@ function loadClient(env: { mocks: boolean } = { mocks: true }): ClientModule {
   let loaded!: ClientModule;
   jest.isolateModules(() => {
     loaded = require("@/api/client");
+    // The client loads ./mocks lazily on its first request. Do that now, inside the isolated
+    // registry, so both modules share one ApiError class.
+    loaded.request("/__warm-up", { auth: false }).catch(() => undefined);
   });
   return loaded;
 }
@@ -272,8 +275,31 @@ test("resetMocks_restoresSeedState", async () => {
   expect((again?.data as UserDetail).state).toBe("ACTIVE");
 });
 
-test("unmockedPath_fallsThroughToRealRequest", async () => {
-  await asStudent();
+test("unmockedPath_noToken_fallsThroughToRealRequest", async () => {
+  await expect(client.request("/jobs")).rejects.toMatchObject({
+    status: 0,
+    message: expect.stringContaining("not configured"),
+  });
+});
+
+test("unmockedPath_mockToken_failsWithoutCallingFetch", async () => {
+  const fetchSpy = jest.fn();
+  const original = globalThis.fetch;
+  globalThis.fetch = fetchSpy as unknown as typeof fetch;
+  try {
+    await asStudent();
+    const err = (await client.request("/jobs").catch((e: unknown) => e)) as InstanceType<typeof client.ApiError>;
+    expect(err).toBeInstanceOf(client.ApiError);
+    expect(err.status).toBe(0);
+    expect(err.message).toBe("Not available in fake-data mode.");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("unmockedPath_realToken_fallsThroughToRealRequest", async () => {
+  client.setToken("real-jwt");
   await expect(client.request("/jobs")).rejects.toMatchObject({
     status: 0,
     message: expect.stringContaining("not configured"),

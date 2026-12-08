@@ -1,4 +1,3 @@
-import { mockRequest } from "./mocks";
 import type { ErrorBody } from "@/types/api";
 
 /** Backend base URL, e.g. https://<service-name>.onrender.com (trailing slashes removed). */
@@ -23,6 +22,8 @@ export class ApiError extends Error {
   }
 }
 
+/** The fake-data module, loaded on the first request when the switch is on (never in release builds). */
+let mocks: typeof import("./mocks") | undefined;
 let token: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 
@@ -136,13 +137,20 @@ export type ApiResult<T> = { status: number; data: T };
 export async function requestWithStatus<T>(path: string, options: Options = {}): Promise<ApiResult<T>> {
   const { method = "GET", body, query, auth = true } = options;
 
-  if (USE_MOCKS) {
+  // The env comparison is inlined so Metro folds it to `false` in release builds and drops the
+  // require (and with it the seed accounts and passwords in mocks/fixtures.ts) from the bundle.
+  if (process.env.EXPO_PUBLIC_USE_MOCKS === "true") {
+    mocks ??= require("./mocks") as typeof import("./mocks");
     try {
-      const mocked = mockRequest(method, path, body, query, auth ? token : null);
+      const mocked = mocks.mockRequest(method, path, body, query, auth ? token : null);
       if (mocked) return mocked as ApiResult<T>;
     } catch (e) {
       if (e instanceof ApiError && e.status === 401 && auth && onUnauthorized) onUnauthorized();
       throw e;
+    }
+    if (auth && token && token.startsWith("mock-token-")) {
+      // A fake token would get a real 401 from the backend and sign the user out.
+      throw new ApiError(0, "Not available in fake-data mode.");
     }
   }
 
