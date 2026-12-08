@@ -207,16 +207,11 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | profile | `profile.addLink` | "Add link" button |
 | profile | `profile.saveButton` | "Save" button |
 
----
-
-## Planned (not in the code yet)
-
-Added by the Sprint 5 tasks listed. Move each ID into its section above when its screen is built.
-
-### Admin users (Task 8, UC17) `app/(admin)/users/index.tsx` and `[id].tsx`
+## Admin users (`app/(admin)/users/index.tsx`)
 
 | Screen | testID | Element |
 | --- | --- | --- |
+| adminUsers | `adminUsers.signOutButton` | "Sign out" button in the header |
 | adminUsers | `adminUsers.search` | Search input |
 | adminUsers | `adminUsers.searchButton` | Search button |
 | adminUsers | `adminUsers.roleFilter` | Role choice group (values `ALL`, `STUDENT`, `RECRUITER`, `ADMINISTRATOR`, so options are `adminUsers.roleFilter.<value>`) |
@@ -224,7 +219,20 @@ Added by the Sprint 5 tasks listed. Move each ID into its section above when its
 | adminUsers | `adminUsers.item.<accountId>` | One account row |
 | adminUsers | `adminUsers.empty` | Empty-state text |
 | adminUsers | `adminUsers.retryButton` | Retry button of the error banner |
-| adminUser | `adminUser.reason` | Suspension reason input |
-| adminUser | `adminUser.suspendButton` | "Suspend" button |
-| adminUser | `adminUser.reactivateButton` | "Reactivate" button |
+
+## Admin user detail (`app/(admin)/users/[id].tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| adminUser | `adminUser.retryButton` | Retry button of the error banner |
 | adminUser | `adminUser.history` | State history block |
+| adminUser | `adminUser.reason` | Suspension reason input (ACTIVE account of another admin only) |
+| adminUser | `adminUser.suspendButton` | "Suspend" button |
+| adminUser | `adminUser.reactivateButton` | "Reactivate" button (SUSPENDED account) |
+| adminUser | `adminUser.ownAccount` | "You cannot suspend your own account." text |
+
+---
+
+## Planned (not in the code yet)
+
+None. Add new IDs here before their screen is built, and move them up when it is.

@@ -1,4 +1,4 @@
-import { isValidPhone, normalizePhone, parseMoney, parseSkills } from "@/lib/validation";
+import { isValidPhone, MAX_REASON, normalizePhone, parseMoney, parseSkills } from "@/lib/validation";
 test("isValidPhone_vnFormats_true", () => {
   expect(isValidPhone("090 123 4567")).toBe(true);
   expect(isValidPhone("+84901234567")).toBe(true);
@@ -8,3 +8,4 @@ test("normalizePhone_strips", () => expect(normalizePhone("(090) 123-45.67")).to
 test("parseMoney_decimal_NaN", () => expect(parseMoney("1.5")).toBeNaN());
 test("parseMoney_groups", () => expect(parseMoney("1.500.000")).toBe(1500000));
 test("parseSkills_dedupIgnoreCase", () => expect(parseSkills("React, sql , react")).toEqual(["React", "sql"]));
+test("MAX_REASON_is500", () => expect(MAX_REASON).toBe(500));
