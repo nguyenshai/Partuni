@@ -56,7 +56,7 @@ export default function Register() {
       {emailTaken ? (
         <View className="mb-4 flex-row">
           <Text className="text-slate-600">Already registered? </Text>
-          <Link href="/(auth)/sign-in" className="font-semibold text-blue-700">
+          <Link testID="register.signIn" href="/(auth)/sign-in" className="font-semibold text-blue-700">
             Sign in instead
           </Link>
         </View>
@@ -98,7 +98,7 @@ export default function Register() {
 
       <View className="mt-6 flex-row justify-center">
         <Text className="text-slate-600">Have an account? </Text>
-        <Link href="/(auth)/sign-in" className="font-semibold text-blue-700">
+        <Link testID="register.signIn" href="/(auth)/sign-in" className="font-semibold text-blue-700">
           Sign in
         </Link>
       </View>

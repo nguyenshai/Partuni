@@ -4,6 +4,7 @@ import type { Role } from "@/types/api";
 export function homeFor(role: Role | undefined | null): string {
   if (role === "STUDENT") return "/(student)/jobs";
   if (role === "RECRUITER") return "/(recruiter)/jobs";
+  if (role === "ADMINISTRATOR") return "/(admin)/users";
   return "/(auth)/sign-in";
 }
 

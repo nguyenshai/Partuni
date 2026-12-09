@@ -1,8 +1,10 @@
+import {useTestId} from "@/lib/testId";
 import { ActivityIndicator, Pressable, Text } from "react-native";
 
 type Variant = "primary" | "secondary" | "danger";
 
 type Props = {
+  testID?: string;
   title: string;
   onPress: () => void;
   variant?: Variant;
@@ -24,10 +26,11 @@ const label: Record<Variant, string> = {
   danger: "text-red-600",
 };
 
-export function Button({ title, onPress, variant = "primary", disabled, loading, className = "" }: Props) {
+export function Button({ testID, title, onPress, variant = "primary", disabled, loading, className = "" }: Props) {
+  const id=useTestId(title);
   const off = disabled || loading;
   return (
-    <Pressable
+    <Pressable testID={testID??id}
       accessibilityRole="button"
       onPress={onPress}
       disabled={off}

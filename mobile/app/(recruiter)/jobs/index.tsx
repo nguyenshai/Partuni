@@ -50,7 +50,7 @@ export default function PostingsList() {
 
 function PostingCard({ job }: { job: RecruiterJobSummary }) {
   return (
-    <Pressable onPress={() => router.push({ pathname: "/(recruiter)/jobs/editor", params: { id: job.id } } as Href)}>
+    <View><Pressable testID={"postings.job."+job.id} onPress={() => router.push({ pathname: "/(recruiter)/jobs/editor", params: { id: job.id } } as Href)}>
       <Card>
         <Text className="mb-1 text-lg font-semibold text-slate-900">{job.title || "Untitled draft"}</Text>
         <View className="flex-row flex-wrap">
@@ -63,6 +63,6 @@ function PostingCard({ job }: { job: RecruiterJobSummary }) {
           {job.applicationCount} application{job.applicationCount === 1 ? "" : "s"}
         </Text>
       </Card>
-    </Pressable>
+    </Pressable><Button title="View applicants" onPress={()=>router.push({pathname:"/(recruiter)/applicants",params:{id:job.id}} as Href)}/></View>
   );
 }

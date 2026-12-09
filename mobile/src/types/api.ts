@@ -1,6 +1,6 @@
 // Payload types mirroring docs/api.md (contract v1.1) and the backend DTOs.
 
-export type Role = "STUDENT" | "RECRUITER";
+export type Role = "STUDENT" | "RECRUITER" | "ADMINISTRATOR";
 export type EmploymentType = "PART_TIME" | "INTERNSHIP" | "FULL_TIME";
 export type WorkArrangement = "ON_SITE" | "REMOTE" | "HYBRID";
 export type JobState = "DRAFT" | "PUBLISHED" | "CLOSED";
@@ -94,6 +94,9 @@ export interface ApplicationResponse {
   submittedAt: string;
 }
 export interface ApplicationSummary {
+  history?: StatusEvent[];
+  cvDisplayName?: string;
+  jobAvailability?: string;
   applicationId: string;
   jobId: string;
   jobTitle: string | null;
@@ -153,4 +156,34 @@ export interface JobInput {
 
 export interface ReopenRequest {
   deadline: string;
+}
+
+export interface StudentProfile {
+  fullName: string;
+  contactEmail: string;
+  phone: string | null;
+  education: string | null;
+  skills: string | null;
+  experience: string | null;
+  availability: string | null;
+  portfolioLinks: {label: string; url: string}[];
+}
+export interface ApplicationRow {
+  applicationId: string; status: ApplicationStatus; submittedAt: string;
+}
+export interface StudentRow extends ApplicationRow {
+  jobId: string; jobTitle: string; companyName: string; jobAvailability: string;
+}
+export interface Candidate extends ApplicationRow {
+  jobTitle: string; submittedProfile: Omit<StudentProfile, "portfolioLinks">;
+  portfolioLinks: StudentProfile["portfolioLinks"]; coverNote: string | null;
+  cv: {displayName: string}; history: StatusEvent[];
+}
+export interface StatusEvent {status: ApplicationStatus; changedAt: string; message: string | null}
+export interface ManagedUser {
+  accountId: string; displayName: string | null; email: string; role: Role;
+  state: "ACTIVE" | "SUSPENDED"; createdAt: string;
+}
+export interface ManagedUserDetail extends ManagedUser {
+  stateHistory: {fromState: string; toState: string; adminEmail: string; reason: string; changedAt: string}[];
 }

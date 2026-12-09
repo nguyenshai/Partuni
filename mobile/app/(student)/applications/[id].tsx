@@ -1,3 +1,4 @@
+import {SubmittedCv} from "@/components/SubmittedCv";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { Button } from "@/components/Button";
@@ -40,6 +41,9 @@ export default function ApplicationScreen() {
         <InfoRow label="Cover note" value={a.coverNote || "(none)"} />
       </Card>
 
+      {a.history?.map((h,i)=><InfoRow key={i} label={h.status} value={[formatDateTime(h.changedAt),h.message].filter(Boolean).join(" · ")}/>)}
+      <InfoRow label="Job availability" value={a.jobAvailability}/>
+      {a.cvDisplayName&&<SubmittedCv path={"/applications/"+id+"/cv"}/>}
       {a.status === "PENDING" ? (
         <Text className="mb-4 text-sm text-slate-600">
           The recruiter will review your application. Its status stays Pending until they decide.

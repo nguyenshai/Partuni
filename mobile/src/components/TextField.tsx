@@ -1,3 +1,4 @@
+import {useTestId} from "@/lib/testId";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
 type Props = Omit<TextInputProps, "className"> & {
@@ -8,10 +9,11 @@ type Props = Omit<TextInputProps, "className"> & {
 };
 
 export function TextField({ label, error, hint, multiline, ...input }: Props) {
+  const id=useTestId(label);
   return (
     <View className="mb-4">
       <Text className="mb-1 text-sm font-medium text-slate-700">{label}</Text>
-      <TextInput
+      <TextInput testID={id}
         placeholderTextColor="#94a3b8"
         multiline={multiline}
         textAlignVertical={multiline ? "top" : "center"}

@@ -82,6 +82,8 @@ export default function JobsList() {
         }}
       />
       <Screen>
+        <Button title="My profile" onPress={()=>router.push("/(student)/profile" as Href)}/>
+        <Button title="My applications" onPress={()=>router.push("/(student)/applications" as Href)}/>
         <TextField
           label="Keyword"
           value={keyword}
@@ -91,7 +93,7 @@ export default function JobsList() {
           onSubmitEditing={() => search()}
         />
 
-        <Pressable onPress={() => setShowFilters((v) => !v)} className="mb-3 self-start">
+        <Pressable testID="explore.filters" onPress={() => setShowFilters((v) => !v)} className="mb-3 self-start">
           <Text className="font-semibold text-blue-700">{showFilters ? "Hide filters ▲" : "Show filters ▼"}</Text>
         </Pressable>
 
@@ -157,7 +159,7 @@ export default function JobsList() {
 
 function JobCard({ job }: { job: JobSummary }) {
   return (
-    <Pressable onPress={() => router.push({ pathname: "/(student)/jobs/[id]", params: { id: job.id } } as Href)}>
+    <Pressable testID={"explore.job."+job.id} onPress={() => router.push({ pathname: "/(student)/jobs/[id]", params: { id: job.id } } as Href)}>
       <Card>
         <Text className="text-lg font-semibold text-slate-900">{job.title ?? "Untitled job"}</Text>
         <Text className="mb-1 text-base text-blue-700">{job.companyName ?? ""}</Text>

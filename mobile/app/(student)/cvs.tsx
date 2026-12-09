@@ -97,6 +97,7 @@ export default function CvsScreen() {
       setMessage(errorMessage(e));
     } finally {
       setDeletingId(null);
+      cvs.reload();
     }
   }
 

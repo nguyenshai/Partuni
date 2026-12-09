@@ -77,7 +77,7 @@ export default function SignIn() {
 
       <View className="mt-6 flex-row justify-center">
         <Text className="text-slate-600">No account yet? </Text>
-        <Link href="/(auth)/register" className="font-semibold text-blue-700">
+        <Link testID="signIn.register" href="/(auth)/register" className="font-semibold text-blue-700">
           Create one
         </Link>
       </View>

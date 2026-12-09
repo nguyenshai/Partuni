@@ -73,3 +73,9 @@ Config files: `app.json` (package `com.partuni.app`, `expo-build-properties` wit
 - UC13–UC15 recruiter applicant list, applicant detail and status decisions.
 - P2: UC05 camera CV scan, UC16 contact candidate, administration (UC17–UC19), AI matching.
 - Mock mode, paging, day and time-slot filters.
+
+## Sprint 5 mobile
+
+Install the pinned packages with `npm ci` from this folder. Copy `.env.example` to `.env` and launch with `npx expo start --clear`. For live data, use a backend implementing API contract v1.2. Android emulators reach the host at `http://10.0.2.2:8080`. Physical devices need a reachable backend address.
+
+For the Sprint 5 screen demo, set `EXPO_PUBLIC_USE_MOCKS=true`. Sign in as `student@partuni.test`, `recruiter@partuni.test` or `admin@partuni.test` using the local fixture password `PartUniDemo`. Fixtures reset on app restart. Use the live backend for the full PA4 flows. The Android submitted-CV button opens a PDF reader installed on the device.

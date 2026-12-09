@@ -14,7 +14,7 @@ export async function loadSession(): Promise<Session | null> {
     if (
       typeof parsed.token === "string" &&
       typeof parsed.userId === "string" &&
-      (parsed.role === "STUDENT" || parsed.role === "RECRUITER")
+      (parsed.role === "STUDENT" || parsed.role === "RECRUITER" || parsed.role === "ADMINISTRATOR")
     ) {
       return { token: parsed.token, role: parsed.role, userId: parsed.userId };
     }

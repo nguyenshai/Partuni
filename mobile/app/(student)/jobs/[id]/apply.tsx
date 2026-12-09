@@ -6,6 +6,8 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
 import { TextField } from "@/components/TextField";
 import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import {getProfile} from "@/api/sprint5";
+import type {StudentProfile} from "@/types/api";
 import { apply } from "@/api/applications";
 import { listCvs } from "@/api/cvs";
 import { getJob } from "@/api/jobs";
@@ -14,7 +16,7 @@ import { formatDateTime, formatSize } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { MAX_COVER_NOTE } from "@/lib/validation";
 
-type Loaded = { job: JobDetail; cvs: CVResponse[] };
+type Loaded = { profile: StudentProfile; job: JobDetail; cvs: CVResponse[] };
 
 /**
  * UC09 Apply for job: pick one CV, optional cover note (≤ 1000), review, confirm.
@@ -24,8 +26,8 @@ export default function ApplyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const jobId = String(id);
   const loaded = useLoad<Loaded>(async () => {
-    const [job, cvs] = await Promise.all([getJob(jobId), listCvs()]);
-    return { job, cvs };
+    const [job, cvs, profile] = await Promise.all([getJob(jobId), listCvs(), getProfile()]);
+    return { job, cvs, profile };
   });
 
   const [cvId, setCvId] = useState<string | null>(null);
@@ -103,6 +105,7 @@ export default function ApplyScreen() {
       setErrors(fields);
       if (e instanceof ApiError && e.status === 409) setNotOpen(true);
       // Field problems are fixed on the first step.
+      if (fields.cvVersionId || (e instanceof ApiError && e.status===404)) { setCvId(null); setStep("prepare"); loaded.reload(); }
       if (fields.cvVersionId || fields.coverNote) setStep("prepare");
       setSubmitting(false);
     }
@@ -112,6 +115,7 @@ export default function ApplyScreen() {
     return (
       <Screen>
         <Text className="mb-3 text-xl font-bold text-slate-900">Review application</Text>
+        <InfoRow label="Applicant" value={loaded.data.profile.fullName}/><InfoRow label="Contact email" value={loaded.data.profile.contactEmail}/>
         <ErrorBanner message={message} />
         <Card>
           <InfoRow label="Job" value={job.title} />
@@ -147,6 +151,7 @@ export default function ApplyScreen() {
       <ErrorBanner message={message} />
 
       <Text className="mb-2 text-base font-semibold text-slate-900">Choose a PDF CV</Text>
+        <InfoRow label="Applicant" value={loaded.data.profile.fullName}/><InfoRow label="Contact email" value={loaded.data.profile.contactEmail}/>
       {cvs.length === 0 ? (
         <Card>
           <Text className="mb-3 text-sm text-slate-700">Your CV library is empty. Upload a PDF CV first.</Text>
@@ -156,7 +161,7 @@ export default function ApplyScreen() {
         cvs.map((cv) => {
           const selected = cv.id === cvId;
           return (
-            <Pressable key={cv.id} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
+            <Pressable testID={"apply.cv."+cv.id} key={cv.id} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
               <View
                 className={`mb-2 flex-row items-center rounded-xl border p-3 ${
                   selected ? "border-blue-700 bg-blue-50" : "border-slate-200 bg-white"
@@ -180,7 +185,7 @@ export default function ApplyScreen() {
       )}
       {errors.cvVersionId ? <Text className="mb-2 text-sm text-red-600">{errors.cvVersionId}</Text> : null}
       {cvs.length > 0 ? (
-        <Pressable onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
+        <Pressable testID="apply.manageCvs" onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
           <Text className="font-semibold text-blue-700">Manage CV library</Text>
         </Pressable>
       ) : null}

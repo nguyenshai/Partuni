@@ -1,3 +1,4 @@
+import {demoRequest} from "./demo";
 import type { ErrorBody } from "@/types/api";
 
 /** Backend base URL, e.g. https://<service-name>.onrender.com (trailing slashes removed). */
@@ -122,6 +123,13 @@ export type ApiResult<T> = { status: number; data: T };
 export async function requestWithStatus<T>(path: string, options: Options = {}): Promise<ApiResult<T>> {
   const { method = "GET", body, query, auth = true } = options;
 
+  if (process.env.EXPO_PUBLIC_USE_MOCKS === "true") {
+    try { return {status:200,data:demoRequest(path,options,token) as T}; }
+    catch (error) { const status=Number((error as {status?:number}).status)||400;
+      if(status===401&&auth)onUnauthorized?.();
+      throw new ApiError(status,errorMessage(error));
+    }
+  }
   if (!API_URL || API_URL.includes("<")) {
     // Empty, or still the "<service-name>" placeholder from eas.json.
     throw new ApiError(0, "The app is not configured: EXPO_PUBLIC_API_URL is missing or still a placeholder.");

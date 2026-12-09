@@ -1,3 +1,4 @@
+import {useTestId} from "@/lib/testId";
 import { Pressable, Text, View } from "react-native";
 
 type Option<T extends string> = { value: T; label: string };
@@ -13,6 +14,7 @@ type Props<T extends string> = {
 
 /** A row of pill buttons for picking one enum value (role, employment type, ...). */
 export function Choice<T extends string>({ label, options, value, onChange, error, disabled }: Props<T>) {
+  const id=useTestId(label);
   return (
     <View className="mb-4">
       <Text className="mb-1 text-sm font-medium text-slate-700">{label}</Text>
@@ -20,7 +22,7 @@ export function Choice<T extends string>({ label, options, value, onChange, erro
         {options.map((o) => {
           const selected = o.value === value;
           return (
-            <Pressable
+            <Pressable testID={`${id}.${o.value||"all"}`}
               key={o.value}
               accessibilityRole="radio"
               accessibilityState={{ selected, disabled }}
