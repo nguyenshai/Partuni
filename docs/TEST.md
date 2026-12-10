@@ -18,8 +18,16 @@ How to run the automated tests, start the app on your own laptop for manual test
 cd backend
 ./mvnw test
 ```
-- Docker must be running. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
-- Last full run (26 Nov 2026): **169 tests, 0 failures** (including the 4 CORS tests in `CorsIT`).
+For environments without Docker, JDK 21 can run the same tests against an isolated PostgreSQL 16.4 process:
+```bash
+./mvnw -Dpartuni.test.database=embedded verify
+```
+This mode downloads platform-specific test binaries, requires a non-root OS user, and uses no Neon credentials. The default command still uses Docker/Testcontainers. Mockito is started as a Java agent so tests also work where dynamic attach is disabled.
+
+- Docker must be running for the default mode. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
+- Verified locally on 28 Nov 2026 on Windows with Temurin JDK 21.0.13.1: **169 tests, 0 failures, 0 errors, 0 skipped**, using `sh mvnw -Dpartuni.test.database=embedded verify`; JAR packaging passed. In PowerShell, quote the `-Dpartuni.test.database=embedded` argument. Docker/Testcontainers mode and `scripts/smoke.sh` were not run in this verification.
+- Mobile (28 Nov 2026, Node 24.21.0): clean `npm ci`, `npm run typecheck`, `npx expo-doctor` **20/20**, and `npm run export:android` passed after aligning Expo dependencies. `npm audit` reports three moderate findings through Expo/fingerprint/minimatch; its suggested automatic fix changes the Expo major version and was not applied. APK/device testing was not run. The original integration commit `7b13618` also passed [GitHub Actions](https://github.com/nguyenshai/Partuni/actions/runs/46142043923). These historical results do not verify later commits.
+- Tracking: `python -m unittest discover -s tracking/tests -v` passed **8 tests** on Python 3.13.17 (28 Nov 2026). GitHub API calls in these unit tests are mocked.
 - Reports go to `backend/target/surefire-reports/`. Old report files can stay there from earlier runs, so check the file dates.
 
 | Test class | What it checks |
@@ -84,7 +92,7 @@ npx expo export --platform android   # the Android bundle builds
 | Expo Go on a phone | `http://<LAN-IP>:8080`, for example `http://192.168.1.10:8080` |
 | Expo web in a browser | `http://localhost:8080` or `http://<LAN-IP>:8080` |
 | APK v0.1.0 (PA4) | `http://192.168.1.10:8080`, baked into the tagged build for the test laptop. Both devices need the same reachable Wi-Fi network. |
-| A later cloud APK | Render HTTPS URL in `eas.json` after the service passes `GET /health`. |
+| Cloud APK (`render-preview`) | `https://partuni-backend.onrender.com` in `eas.json`; verify `GET /health` and device connectivity before testing. A configured URL alone is not deployment evidence. |
 
 - Find the LAN IP with `ipconfig`: the **IPv4 Address** under the Wi-Fi adapter (not the WSL or VPN adapters). It can change when you reconnect to Wi-Fi.
 - The LAN IP works for all three dev targets, so it is the simplest choice.
@@ -129,3 +137,22 @@ These files are kept outside the repository, in the team's `sprint/Sprint 4/` fo
 | `PartUni_Test_Report.xlsx` | Environments, defects and three embedded screenshots. The Galaxy A15 device evidence is also recorded in `results_A15.csv`. |
 
 Record the result, date, tester and environment (APK, emulator, Expo Go or web, and the backend URL) for each case. For a failed case, describe the defect and add its Jira key if one was created. Known differences between the test cases and the API are listed in [decisions.md](decisions.md) (for example TC-UC12-12 expects 404, the API returns 403).
+
+### Verification of the integrated branch (29 Nov 2026)
+
+The working tree integrating `7b13618` with `origin/trung` at `bb4fb9f` passed:
+- Temurin JDK 21.0.13.1: `sh mvnw '-Dpartuni.test.database=embedded' verify` - 169 tests, 0 failures/errors/skips; JAR packaged.
+- Node 24.21.0: `npm ci`, `npm run typecheck`, `npx expo-doctor` (20/20) and `npm run export:android`.
+- Python 3.13.17: `python -m unittest discover -s tracking/tests -v` - 8 tests.
+
+`npm ci` still reports three moderate audit findings. Docker mode, smoke tests, APK builds and device tests were not run locally for this integration. Check the Actions run attached to the resulting merge commit for hosted verification.
+
+### Evidence scope and document versions
+
+The versioned test plan v4, cases v5, report and `results_A15.csv` are in the team's [Delivery folder](https://drive.google.com/drive/folders/1uCGsjwo7x3LhQNrXu9svqMGEQ9qQ_4_C). The [Tests folder](https://drive.google.com/drive/folders/10pAi0j3p7bVwlreeMwIvVOPmg_NjQ3oj) also contains unversioned plan/cases files and a separate report. Check the exact file and execution scope when comparing results; do not combine counts from different reports or assume they are identical.
+
+Existing device evidence refers to APK v0.1.0 / commit `281d75a`, not automatically to this branch. Backend tests, Expo Doctor and bundle export do not replace a phone/emulator retest of CV upload (DEF-01). Record the tested SHA/tag, API URL, device and date for each manual run.
+
+`Verify PartUni` runs backend verification, mobile typecheck/Expo Doctor/export, and tracking unit tests. The separate `PA4 Android APK` workflow can check out tag `v0.1.0` for `preview`; that build does not validate the latest branch. Its push trigger is limited to `trung`, so pushing `thai/pa4-tracking` does not produce a new APK.
+
+The optional [tracking tool](../tracking/README.md) helps prepare project evidence. Its tests and generated files do not constitute the Execution report or proof of SCRUM-49 acceptance.

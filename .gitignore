@@ -31,3 +31,7 @@ Thumbs.db
 
 # Office lock files
 ~$*
+
+# Python tracking tool
+__pycache__/
+*.py[cod]
