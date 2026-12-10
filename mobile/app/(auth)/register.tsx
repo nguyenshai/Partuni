@@ -56,14 +56,15 @@ export default function Register() {
       {emailTaken ? (
         <View className="mb-4 flex-row">
           <Text className="text-slate-600">Already registered? </Text>
-          <Link href="/(auth)/sign-in" className="font-semibold text-blue-700">
+          <Link testID="register.signInInsteadLink" href="/(auth)/sign-in" className="font-semibold text-blue-700">
             Sign in instead
           </Link>
         </View>
       ) : null}
 
-      <TextField label="Full name" value={fullName} onChangeText={setFullName} error={errors.fullName} editable={!submitting} />
+      <TextField testID="register.fullName" label="Full name" value={fullName} onChangeText={setFullName} error={errors.fullName} editable={!submitting} />
       <TextField
+        testID="register.email"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -73,6 +74,7 @@ export default function Register() {
         editable={!submitting}
       />
       <TextField
+        testID="register.password"
         label="Password"
         value={password}
         onChangeText={setPassword}
@@ -83,6 +85,7 @@ export default function Register() {
         editable={!submitting}
       />
       <Choice<Role>
+        testID="register.role"
         label="I am a"
         value={role}
         onChange={setRole}
@@ -94,11 +97,11 @@ export default function Register() {
         ]}
       />
 
-      <Button title="Create account" onPress={submit} loading={submitting} />
+      <Button testID="register.submitButton" title="Create account" onPress={submit} loading={submitting} />
 
       <View className="mt-6 flex-row justify-center">
         <Text className="text-slate-600">Have an account? </Text>
-        <Link href="/(auth)/sign-in" className="font-semibold text-blue-700">
+        <Link testID="register.signInLink" href="/(auth)/sign-in" className="font-semibold text-blue-700">
           Sign in
         </Link>
       </View>

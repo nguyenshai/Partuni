@@ -52,6 +52,11 @@ public class Account {
         state = AccountState.SUSPENDED;
     }
 
+    /** UC17: reactivation reopens nothing else (T3). */
+    public void reactivate() {
+        state = AccountState.ACTIVE;
+    }
+
     public UUID getId() {
         return id;
     }

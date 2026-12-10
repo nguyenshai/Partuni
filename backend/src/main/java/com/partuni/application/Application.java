@@ -49,6 +49,11 @@ public class Application {
         return a;
     }
 
+    /** UC15: only a PENDING application can be decided; the @Version column stops a second concurrent decision. */
+    public void decide(ApplicationStatus decision) {
+        this.status = decision;
+    }
+
     public UUID getId() {
         return id;
     }

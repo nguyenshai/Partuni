@@ -9,12 +9,13 @@ import { ApiError, errorMessage, fieldErrors } from "@/api/client";
 import { apply } from "@/api/applications";
 import { listCvs } from "@/api/cvs";
 import { getJob } from "@/api/jobs";
-import type { CVResponse, JobDetail } from "@/types/api";
+import { getProfile } from "@/api/profile";
+import type { CVResponse, JobDetail, StudentProfile } from "@/types/api";
 import { formatDateTime, formatSize } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { MAX_COVER_NOTE } from "@/lib/validation";
 
-type Loaded = { job: JobDetail; cvs: CVResponse[] };
+type Loaded = { job: JobDetail; cvs: CVResponse[]; profile: StudentProfile };
 
 /**
  * UC09 Apply for job: pick one CV, optional cover note (≤ 1000), review, confirm.
@@ -24,8 +25,8 @@ export default function ApplyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const jobId = String(id);
   const loaded = useLoad<Loaded>(async () => {
-    const [job, cvs] = await Promise.all([getJob(jobId), listCvs()]);
-    return { job, cvs };
+    const [job, cvs, profile] = await Promise.all([getJob(jobId), listCvs(), getProfile()]);
+    return { job, cvs, profile };
   });
 
   const [cvId, setCvId] = useState<string | null>(null);
@@ -40,12 +41,12 @@ export default function ApplyScreen() {
   if (loaded.error || !loaded.data) {
     return (
       <Screen>
-        <ErrorBanner message={loaded.error ?? "Could not load the application form."} onRetry={loaded.reload} />
+        <ErrorBanner message={loaded.error ?? "Could not load the application form."} onRetry={loaded.reload} retryTestID="apply.retryButton" />
       </Screen>
     );
   }
 
-  const { job, cvs } = loaded.data;
+  const { job, cvs, profile } = loaded.data;
   const selectedCv = cvs.find((c) => c.id === cvId) ?? null;
 
   // Already applied: open the existing application instead (UC08 A4, UC09 A2).
@@ -54,6 +55,7 @@ export default function ApplyScreen() {
       <Screen>
         <Text className="mb-4 text-base text-slate-700">You have already applied to this job.</Text>
         <Button
+          testID="apply.viewApplicationButton"
           title="View my application"
           onPress={() =>
             router.replace({ pathname: "/(student)/applications/[id]", params: { id: job.myApplicationId! } } as Href)
@@ -67,7 +69,7 @@ export default function ApplyScreen() {
     return (
       <Screen>
         <ErrorBanner message="This job is no longer accepting applications." />
-        <Button title="Back to job" variant="secondary" onPress={() => router.back()} />
+        <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -104,6 +106,13 @@ export default function ApplyScreen() {
       if (e instanceof ApiError && e.status === 409) setNotOpen(true);
       // Field problems are fixed on the first step.
       if (fields.cvVersionId || fields.coverNote) setStep("prepare");
+      // B003: the CV is gone (removed on another device). The job 404 is checked first by the server
+      // and the job was just shown, so any 404 here means the CV. Reload the list and drop the selection.
+      if ((e instanceof ApiError && e.status === 404) || fields.cvVersionId) {
+        setCvId(null);
+        setStep("prepare");
+        loaded.reload();
+      }
       setSubmitting(false);
     }
   }
@@ -122,18 +131,34 @@ export default function ApplyScreen() {
           <InfoRow label="CV" value={selectedCv ? selectedCv.displayName : null} />
           <InfoRow label="Cover note" value={coverNote.trim() || "(none)"} />
         </Card>
+        <Card testID="apply.profileSummary">
+          <InfoRow label="Name" value={profile.fullName} />
+          <InfoRow label="Contact email" value={profile.contactEmail} />
+          <InfoRow label="Phone" value={profile.phone || "(none)"} />
+          <InfoRow label="Portfolio links" value={String(profile.portfolioLinks.length)} />
+          <Text className="mt-1 text-sm text-slate-700">This information is saved with your application.</Text>
+        </Card>
+        {!profile.complete ? (
+          <>
+            <ErrorBanner message="Complete your name and contact email before applying." />
+            <Button
+              testID="apply.editProfileButton"
+              title="Edit profile"
+              variant="secondary"
+              onPress={() => router.push("/(student)/profile" as Href)}
+              className="mb-3"
+            />
+          </>
+        ) : null}
         <Card>
-          <Text className="text-sm text-slate-700">
-            Your name and contact email are taken from your profile when you submit. The application starts as
-            Pending. You can apply only once to each job.
-          </Text>
+          <Text className="text-sm text-slate-700">The application starts as Pending. You can apply only once to each job.</Text>
         </Card>
         {notOpen ? (
-          <Button title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
+          <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
         ) : (
           <>
-            <Button title="Confirm submission" onPress={confirm} loading={submitting} className="mb-3" />
-            <Button title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
+            <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} disabled={!profile.complete} className="mb-3" />
+            <Button testID="apply.editButton" title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
           </>
         )}
       </Screen>
@@ -150,13 +175,13 @@ export default function ApplyScreen() {
       {cvs.length === 0 ? (
         <Card>
           <Text className="mb-3 text-sm text-slate-700">Your CV library is empty. Upload a PDF CV first.</Text>
-          <Button title="Go to My CVs" variant="secondary" onPress={() => router.push("/(student)/cvs" as Href)} />
+          <Button testID="apply.goToCvsButton" title="Go to My CVs" variant="secondary" onPress={() => router.push("/(student)/cvs" as Href)} />
         </Card>
       ) : (
         cvs.map((cv) => {
           const selected = cv.id === cvId;
           return (
-            <Pressable key={cv.id} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
+            <Pressable key={cv.id} testID={`apply.cv.${cv.id}`} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
               <View
                 className={`mb-2 flex-row items-center rounded-xl border p-3 ${
                   selected ? "border-blue-700 bg-blue-50" : "border-slate-200 bg-white"
@@ -180,12 +205,13 @@ export default function ApplyScreen() {
       )}
       {errors.cvVersionId ? <Text className="mb-2 text-sm text-red-600">{errors.cvVersionId}</Text> : null}
       {cvs.length > 0 ? (
-        <Pressable onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
+        <Pressable testID="apply.manageCvsButton" onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
           <Text className="font-semibold text-blue-700">Manage CV library</Text>
         </Pressable>
       ) : null}
 
       <TextField
+        testID="apply.coverNote"
         label="Cover note (optional)"
         value={coverNote}
         onChangeText={setCoverNote}
@@ -195,7 +221,7 @@ export default function ApplyScreen() {
         error={errors.coverNote}
       />
 
-      <Button title="Review application" onPress={review} disabled={cvs.length === 0} />
+      <Button testID="apply.reviewButton" title="Review application" onPress={review} disabled={cvs.length === 0} />
     </Screen>
   );
 }

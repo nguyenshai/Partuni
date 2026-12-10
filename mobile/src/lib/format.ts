@@ -1,4 +1,4 @@
-import type { EmploymentType, WorkArrangement, JobState, ApplicationStatus } from "@/types/api";
+import type { EmploymentType, WorkArrangement, JobState, ApplicationStatus, JobAvailability } from "@/types/api";
 
 /** Vietnam time is UTC+07:00 with no daylight saving. */
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -64,6 +64,13 @@ export const STATE_LABELS: Record<JobState, string> = {
   DRAFT: "Draft",
   PUBLISHED: "Published",
   CLOSED: "Closed",
+};
+
+export const AVAILABILITY_LABELS: Record<JobAvailability, string> = {
+  OPEN: "Open",
+  CLOSED: "Closed",
+  EXPIRED: "Expired",
+  UNAVAILABLE: "Unavailable",
 };
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {

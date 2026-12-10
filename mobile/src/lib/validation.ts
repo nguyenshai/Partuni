@@ -66,3 +66,6 @@ export function blankToNull(value: string): string | null {
   const v = value.trim();
   return v ? v : null;
 }
+
+/** Longest suspension or reactivation reason the server accepts (UC17). */
+export const MAX_REASON = 500;

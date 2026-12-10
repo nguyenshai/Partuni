@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -28,8 +29,20 @@ public class ApplicationController {
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.application());
     }
 
+    /** UC10: an unknown status is a 400 (type mismatch). */
+    @GetMapping("/applications")
+    public List<ApplicationListItem> list(@AuthenticationPrincipal CurrentUser user,
+                                          @RequestParam(required = false) ApplicationStatus status) {
+        return applicationService.listOwn(user.accountId(), status);
+    }
+
     @GetMapping("/applications/{id}")
-    public ApplicationSummary get(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+    public StudentApplicationDetail get(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         return applicationService.getOwn(user.accountId(), id);
+    }
+
+    @GetMapping("/applications/{id}/cv")
+    public ResponseEntity<byte[]> cv(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return Pdf.attachment(applicationService.submittedCv(user.accountId(), id));
     }
 }

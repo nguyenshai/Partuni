@@ -1,5 +1,11 @@
 import { requestWithStatus, request } from "./client";
-import type { ApplicationResponse, ApplicationSummary, ApplyRequest } from "@/types/api";
+import type {
+  ApplicationListItem,
+  ApplicationResponse,
+  ApplicationStatus,
+  ApplyRequest,
+  StudentApplicationDetail,
+} from "@/types/api";
 
 /**
  * POST /jobs/{jobId}/applications (UC09).
@@ -17,7 +23,23 @@ export async function apply(
   return { application: data, created: status === 201 };
 }
 
-/** GET /applications/{id} (owner only, 404 otherwise). */
-export function getApplication(id: string): Promise<ApplicationSummary> {
-  return request<ApplicationSummary>(`/applications/${encodeURIComponent(id)}`);
+/**
+ * GET /applications (UC10): the caller's applications, newest first. An empty list is valid (A1).
+ * 400 unknown status.
+ */
+export function listApplications(status?: ApplicationStatus): Promise<ApplicationListItem[]> {
+  return request<ApplicationListItem[]>("/applications", { query: { status } });
+}
+
+/**
+ * GET /applications/{id} (UC10): owner only, 404 otherwise.
+ * Returns the v1.1 fields plus the submitted snapshots and the status history.
+ */
+export function getApplication(id: string): Promise<StudentApplicationDetail> {
+  return request<StudentApplicationDetail>(`/applications/${encodeURIComponent(id)}`);
+}
+
+/** Path of the PDF the student submitted: GET /applications/{id}/cv (404 if not the caller's). */
+export function submittedCvPath(applicationId: string): string {
+  return `/applications/${encodeURIComponent(applicationId)}/cv`;
 }

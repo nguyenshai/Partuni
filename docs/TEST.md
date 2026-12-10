@@ -53,6 +53,7 @@ It registers a new recruiter and student, publishes a job, uploads a CV and appl
 There are no automated UI tests. These checks must pass before a release (from `mobile/`):
 ```bash
 npm run typecheck                    # npx tsc --noEmit, expect 0 errors
+npm test -- --runInBand              # Sprint 5 mobile unit tests
 npx expo-doctor                      # dependency and config checks
 npx expo export --platform android   # the Android bundle builds
 ```

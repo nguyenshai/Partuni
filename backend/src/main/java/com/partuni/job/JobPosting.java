@@ -122,6 +122,14 @@ public class JobPosting {
         skills.addAll(unique.values());
     }
 
+    /** B004 (api.md v1.2): on every save, drafts included, salaryMin must not exceed salaryMax. */
+    public void requireSalaryOrder() {
+        if (salaryMin != null && salaryMax != null && salaryMin > salaryMax) {
+            throw new BadRequestException("Minimum salary must not exceed maximum salary",
+                    Map.of("salaryMax", "Maximum salary must be at least the minimum salary"));
+        }
+    }
+
     /** A12 publish rules plus company completeness. Empty map = valid. */
     public Map<String, String> validateForPublish(Instant now, boolean companyComplete) {
         Map<String, String> errors = new LinkedHashMap<>();
