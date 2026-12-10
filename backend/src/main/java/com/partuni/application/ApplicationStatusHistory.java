@@ -55,4 +55,12 @@ public class ApplicationStatusHistory {
     public ApplicationStatus getStatusTo() {
         return statusTo;
     }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public Instant getChangedAt() {
+        return changedAt;
+    }
 }

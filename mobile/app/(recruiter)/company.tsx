@@ -91,7 +91,7 @@ export default function CompanyScreen() {
     if (company.error) {
       return (
         <Screen>
-          <ErrorBanner message={company.error} onRetry={company.reload} />
+          <ErrorBanner message={company.error} onRetry={company.reload} retryTestID="company.retryButton" />
         </Screen>
       );
     }
@@ -111,16 +111,18 @@ export default function CompanyScreen() {
       <SuccessBanner message={success} />
       <ErrorBanner message={message} />
 
-      <TextField label="Company name *" value={form.name} onChangeText={set("name")} error={errors.name} maxLength={200} />
+      <TextField testID="company.name" label="Company name *" value={form.name} onChangeText={set("name")} error={errors.name} maxLength={200} />
       <TextField
+        testID="company.description"
         label="Description *"
         value={form.description}
         onChangeText={set("description")}
         multiline
         error={errors.description}
       />
-      <TextField label="City or province *" value={form.city} onChangeText={set("city")} error={errors.city} maxLength={100} />
+      <TextField testID="company.city" label="City or province *" value={form.city} onChangeText={set("city")} error={errors.city} maxLength={100} />
       <TextField
+        testID="company.contactEmail"
         label="Contact email *"
         value={form.contactEmail}
         onChangeText={set("contactEmail")}
@@ -129,6 +131,7 @@ export default function CompanyScreen() {
         error={errors.contactEmail}
       />
       <TextField
+        testID="company.website"
         label="Website"
         value={form.website}
         onChangeText={set("website")}
@@ -137,6 +140,7 @@ export default function CompanyScreen() {
         error={errors.website}
       />
       <TextField
+        testID="company.phone"
         label="Phone"
         value={form.phone}
         onChangeText={set("phone")}
@@ -144,9 +148,9 @@ export default function CompanyScreen() {
         placeholder="0901234567 or +84901234567"
         error={errors.phone}
       />
-      <TextField label="Industry" value={form.industry} onChangeText={set("industry")} error={errors.industry} maxLength={100} />
+      <TextField testID="company.industry" label="Industry" value={form.industry} onChangeText={set("industry")} error={errors.industry} maxLength={100} />
 
-      <Button title="Save" onPress={save} loading={saving} />
+      <Button testID="company.saveButton" title="Save" onPress={save} loading={saving} />
     </Screen>
   );
 }

@@ -123,3 +123,15 @@ CREATE TABLE IF NOT EXISTS application_status_history (
     changed_at       TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_status_history_application ON application_status_history (application_id);
+
+-- v1.2 (UC17, point P-i): audit row for every suspend/reactivate, saved with the state change (BR11, BR12).
+CREATE TABLE IF NOT EXISTS account_state_change (
+    change_id        UUID PRIMARY KEY,
+    account_id       UUID        NOT NULL REFERENCES account (account_id),
+    admin_account_id UUID        NOT NULL REFERENCES account (account_id),
+    state_from       VARCHAR(20) NOT NULL CHECK (state_from IN ('ACTIVE', 'SUSPENDED')),
+    state_to         VARCHAR(20) NOT NULL CHECK (state_to IN ('ACTIVE', 'SUSPENDED')),
+    reason           TEXT        NOT NULL,
+    changed_at       TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_account_state_change_account ON account_state_change (account_id);

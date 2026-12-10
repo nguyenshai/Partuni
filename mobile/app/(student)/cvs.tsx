@@ -5,7 +5,7 @@ import { Button } from "@/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
 import { Card, Screen } from "@/components/Screen";
 import { TextField } from "@/components/TextField";
-import { errorMessage, fieldErrors } from "@/api/client";
+import { ApiError, errorMessage, fieldErrors } from "@/api/client";
 import { deleteCv, listCvs, uploadCv, type PickedFile } from "@/api/cvs";
 import type { CVResponse } from "@/types/api";
 import { formatDateTime, formatSize } from "@/lib/format";
@@ -95,6 +95,8 @@ export default function CvsScreen() {
       cvs.reload();
     } catch (e) {
       setMessage(errorMessage(e));
+      // Already removed elsewhere: refresh so the stale row disappears.
+      if (e instanceof ApiError && e.status === 404) cvs.reload();
     } finally {
       setDeletingId(null);
     }
@@ -112,6 +114,7 @@ export default function CvsScreen() {
               {typeof picked.size === "number" ? ` (${formatSize(picked.size)})` : ""}
             </Text>
             <TextField
+              testID="cvs.displayName"
               label="Document name (optional)"
               value={displayName}
               onChangeText={setDisplayName}
@@ -119,11 +122,11 @@ export default function CvsScreen() {
               error={errors.displayName}
               editable={!uploading}
             />
-            <Button title="Upload" onPress={upload} loading={uploading} className="mb-2" />
-            <Button title="Choose another file" variant="secondary" onPress={pick} disabled={uploading} />
+            <Button testID="cvs.uploadButton" title="Upload" onPress={upload} loading={uploading} className="mb-2" />
+            <Button testID="cvs.chooseAnotherButton" title="Choose another file" variant="secondary" onPress={pick} disabled={uploading} />
           </>
         ) : (
-          <Button title="Choose PDF" variant="secondary" onPress={pick} />
+          <Button testID="cvs.chooseButton" title="Choose PDF" variant="secondary" onPress={pick} />
         )}
         {errors.file ? <Text className="mt-2 text-sm text-red-600">{errors.file}</Text> : null}
       </Card>
@@ -132,14 +135,14 @@ export default function CvsScreen() {
       <ErrorBanner message={message} />
 
       <Text className="mb-2 mt-2 text-base font-semibold text-slate-900">My CVs</Text>
-      <ErrorBanner message={cvs.error} onRetry={cvs.reload} />
+      <ErrorBanner message={cvs.error} onRetry={cvs.reload} retryTestID="cvs.retryButton" />
       {cvs.loading ? <Text className="text-slate-500">Loading CVs…</Text> : null}
       {!cvs.loading && !cvs.error && cvs.data ? (
         cvs.data.length === 0 ? (
           <Text className="text-slate-500">You have not uploaded any CV yet.</Text>
         ) : (
           cvs.data.map((cv) => (
-            <Card key={cv.id}>
+            <Card key={cv.id} testID={`cvs.item.${cv.id}`}>
               <View className="flex-row items-center">
                 <View className="mr-3 flex-1">
                   <Text className="text-base font-medium text-slate-900">{cv.displayName}</Text>
@@ -149,6 +152,7 @@ export default function CvsScreen() {
                   <Text className="text-xs text-slate-500">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
                 </View>
                 <Button
+                  testID={`cvs.removeButton.${cv.id}`}
                   title="Remove"
                   variant="danger"
                   onPress={() => confirmDelete(cv)}

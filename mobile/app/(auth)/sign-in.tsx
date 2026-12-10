@@ -52,6 +52,7 @@ export default function SignIn() {
       <ErrorBanner message={message} />
 
       <TextField
+        testID="signIn.email"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -63,6 +64,7 @@ export default function SignIn() {
         editable={!submitting}
       />
       <TextField
+        testID="signIn.password"
         label="Password"
         value={password}
         onChangeText={setPassword}
@@ -73,11 +75,11 @@ export default function SignIn() {
         onSubmitEditing={submit}
       />
 
-      <Button title="Log in" onPress={submit} loading={submitting} />
+      <Button testID="signIn.submitButton" title="Log in" onPress={submit} loading={submitting} />
 
       <View className="mt-6 flex-row justify-center">
         <Text className="text-slate-600">No account yet? </Text>
-        <Link href="/(auth)/register" className="font-semibold text-blue-700">
+        <Link testID="signIn.registerLink" href="/(auth)/register" className="font-semibold text-blue-700">
           Create one
         </Link>
       </View>

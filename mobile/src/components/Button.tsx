@@ -10,6 +10,7 @@ type Props = {
   /** Shows a spinner and disables the button. */
   loading?: boolean;
   className?: string;
+  testID?: string;
 };
 
 const box: Record<Variant, string> = {
@@ -24,11 +25,12 @@ const label: Record<Variant, string> = {
   danger: "text-red-600",
 };
 
-export function Button({ title, onPress, variant = "primary", disabled, loading, className = "" }: Props) {
+export function Button({ title, onPress, variant = "primary", disabled, loading, className = "", testID }: Props) {
   const off = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
+      testID={testID}
       onPress={onPress}
       disabled={off}
       className={`flex-row items-center justify-center rounded-lg border px-4 py-3 ${box[variant]} ${

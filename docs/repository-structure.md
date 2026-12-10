@@ -41,18 +41,22 @@ partuni/
 │   │   ├── (student)/
 │   │   │   ├── jobs/index.tsx                # UC06–07
 │   │   │   ├── jobs/[id]/index.tsx, apply.tsx # UC08, UC09
-│   │   │   ├── applications/[id].tsx         # UC09 confirmation
+│   │   │   ├── applications/index.tsx, [id].tsx # UC10, UC09 confirmation
+│   │   │   ├── profile.tsx                   # UC03
 │   │   │   └── cvs.tsx                       # UC04
 │   │   ├── (recruiter)/
 │   │   │   ├── company.tsx                   # UC11
-│   │   │   └── jobs/index.tsx, editor.tsx    # UC12
-│   │   └── (admin)/              # P2 placeholder
+│   │   │   ├── jobs/index.tsx, editor.tsx    # UC12
+│   │   │   └── applicants/index.tsx, [id].tsx # UC13–UC16
+│   │   └── (admin)/
+│   │       ├── _layout.tsx                   # role guard
+│   │       └── users/index.tsx, [id].tsx     # UC17
 │   ├── assets/images/
 │   └── src/
-│       ├── api/                  # client.ts + one file per resource group
-│       ├── components/           # Button, TextField, ErrorBanner, Screen, ...
+│       ├── api/                  # client.ts + one file per resource group; mocks/ = fake-data mode
+│       ├── components/           # Button, TextField, ErrorBanner, Screen, History, ...
 │       ├── context/              # AuthContext
-│       ├── lib/                  # session, format, validation, useLoad, routes
+│       ├── lib/                  # session, format, validation, useLoad, routes, jobForm, profileForm, pdf, contact
 │       └── types/                # api.ts (payloads from api.md)
 └── .github/workflows/            # CI later (backend tests, APK build)
 ```
@@ -75,7 +79,7 @@ The details of each tier are in [backend/README.md](../backend/README.md) and [m
 
 **Mobile**
 - `app/` holds route files only. All logic, API calls and state live in `src/`.
-- Each backend resource group has one file in `src/api/`, and API types live in `src/types/`. There is no mock mode (D16).
+- Each backend resource group has one file in `src/api/`, and API types live in `src/types/`. `EXPO_PUBLIC_USE_MOCKS=true` turns on a development-only fake-data mode in `src/api/mocks/` (P-o, decision record pending). Tests (Jest) sit in `__tests__/` folders next to the code; run `npm test`.
 - Screens show every failed request with a message and Retry, and never show a failed load as an empty list.
 
 **General**

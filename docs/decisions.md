@@ -57,8 +57,7 @@ Hải finalized v1.1 on 25 Nov 2026 because the team had not answered the open q
 - `company.industry` (nullable) was added so `GET /jobs/{id}` can return `companyIndustry`. It is optional in `PUT /recruiter/company`.
 
 ## PA4 implementation decisions (26 Nov 2026)
-Taken while building UC09 and UC12 end to end. Plan: [superpowers/plans/2026-11-26-uc09-uc12-end-to-end.md](superpowers/plans/2026-11-26-uc09-uc12-end-to-end.md).
-
+Taken while building UC09 and UC12 end to end.
 | ID | Decision | Reason |
 |---|---|---|
 | D16 | `v0.1.0` uses **real data only**: the app talks to the backend on Render and Neon. No mock mode is built (`EXPO_PUBLIC_USE_MOCK` stays `"false"` and is unused). Replaces the D10 mock fallback. | The backend was ready, and one code path is less likely to fail |

@@ -245,4 +245,105 @@ INSERT INTO application_status_history (history_id, application_id, actor_accoun
     ('4d20baaf-e4d5-52d9-a31e-b5d5cb2af5c0', '92caee99-8cf0-51e7-b234-912c931312a7', '444bf9ef-21f7-5cdc-a19f-9631d7124984', NULL, 'PENDING', NULL, '2026-11-26T08:16:10.018116+00:00'::timestamptz)
 ON CONFLICT DO NOTHING;
 
+-- ---------------------------------------------------------------------------------------------
+-- Sprint 5 (v1.2) test data: docs/test/test-data.md (T-11) lists every record below by its fixed ID.
+-- Covers UC03, UC10, UC13–UC15 and UC17: an admin, a second student, a suspended recruiter, jobs in
+-- every state for recruiter@partuni.test, and applications in every status.
+--   admin@partuni.test                ADMINISTRATOR, ACTIVE    password PartUniAdmin!2026
+--   student2@partuni.test             STUDENT,       ACTIVE    password PartUniStudent!2026 (Nguyễn Minh Khoa)
+--   recruiter-suspended@partuni.test  RECRUITER,     SUSPENDED password PartUniRecruiter!2026
+-- ---------------------------------------------------------------------------------------------
+INSERT INTO account (account_id, email, password_hash, role, account_state, created_at) VALUES
+    ('00000000-0000-4000-8000-000000000101', 'admin@partuni.test', '$2a$12$E3zTI1Csua./uHk6GA16AelZEIO4QdlevcjCLzXhViWcCfH3kaEmC', 'ADMINISTRATOR', 'ACTIVE', '2026-12-06T01:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000102', 'student2@partuni.test', '$2b$12$cy82qO7haOyhzPz59OjmLOBCGzSzNG/VhEyabU5r8h6AcF9jbPo7K', 'STUDENT', 'ACTIVE', '2026-12-06T01:01:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000103', 'recruiter-suspended@partuni.test', '$2b$12$gNzctyn4VnSgKmJudbPW0OUolK7jGCNlSyM.CYACTS1Gyt8.5uHsu', 'RECRUITER', 'SUSPENDED', '2026-12-06T01:02:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO student_profile (student_account_id, full_name, contact_email, phone, education, skills,
+                             experience, availability) VALUES
+    ('00000000-0000-4000-8000-000000000102', 'Nguyễn Minh Khoa', 'student2@partuni.test', '0900000002', 'Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM | Kỹ thuật Phần mềm', 'Python, Excel, English B2', 'Gia sư Toán 1 năm.', 'Tối T2–T6, cả ngày T7')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO portfolio_link (portfolio_link_id, student_account_id, label, url, created_at) VALUES
+    ('00000000-0000-4000-8000-000000000111', '00000000-0000-4000-8000-000000000102', 'GitHub', 'https://github.com/minhkhoa-demo', '2026-12-06T01:01:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO company (company_id, recruiter_account_id, name, description, city, contact_email, website,
+                     phone, industry) VALUES
+    ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000103', 'Quán Cà Phê Mộc', 'Quán cà phê nhỏ ở Quận 3.', 'Hồ Chí Minh', 'hr@cafemoc.test', NULL, '0280000003', 'Food & Beverage')
+ON CONFLICT DO NOTHING;
+
+-- Jobs of recruiter@partuni.test (DIGI-TEXX) in every state, plus one open job of the suspended recruiter.
+INSERT INTO job_posting (job_id, company_id, title, description, requirements, city, employment_type,
+                         work_arrangement, schedule, salary_min, salary_max, deadline_at, publication_state,
+                         visibility, created_at, published_at) VALUES
+    ('00000000-0000-4000-8000-000000000301', '474f0d06-7535-5175-9234-43373111c5d6', 'Nhân viên nhập liệu bán thời gian', 'Nhập và kiểm tra dữ liệu hồ sơ khách hàng.', 'Đánh máy nhanh, cẩn thận.', 'Hồ Chí Minh', 'PART_TIME', 'HYBRID', 'Ca chiều T2–T6, 13:00–17:00', 4000000, 6000000, '2026-12-31T16:59:00Z'::timestamptz, 'PUBLISHED', 'VISIBLE', '2026-12-01T02:00:00Z'::timestamptz, '2026-12-01T02:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000302', '474f0d06-7535-5175-9234-43373111c5d6', 'QA Tester Intern', 'Kiểm thử thủ công ứng dụng web và di động.', NULL, 'Hồ Chí Minh', 'INTERNSHIP', 'ON_SITE', '4 ngày/tuần', 3000000, 5000000, '2026-12-20T16:59:00Z'::timestamptz, 'CLOSED', 'VISIBLE', '2026-11-28T02:00:00Z'::timestamptz, '2026-11-28T02:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000303', '474f0d06-7535-5175-9234-43373111c5d6', 'Marketing Intern (nháp)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'DRAFT', 'VISIBLE', '2026-12-05T02:00:00Z'::timestamptz, NULL),
+    ('00000000-0000-4000-8000-000000000304', '474f0d06-7535-5175-9234-43373111c5d6', 'Customer Support Part-time', 'Trả lời khách hàng qua chat.', NULL, 'Hồ Chí Minh', 'PART_TIME', 'REMOTE', 'Ca tối 18:00–22:00', 3500000, 3500000, '2026-12-31T16:59:00Z'::timestamptz, 'PUBLISHED', 'HIDDEN', '2026-11-30T02:00:00Z'::timestamptz, '2026-11-30T02:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000305', '00000000-0000-4000-8000-000000000201', 'Phục vụ quán cà phê', 'Phục vụ và pha chế cơ bản.', NULL, 'Hồ Chí Minh', 'PART_TIME', 'ON_SITE', 'Cuối tuần', 3000000, 4000000, '2026-12-31T16:59:00Z'::timestamptz, 'PUBLISHED', 'VISIBLE', '2026-12-02T02:00:00Z'::timestamptz, '2026-12-02T02:00:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO job_posting_skill (job_id, position, skill) VALUES
+    ('00000000-0000-4000-8000-000000000301', 0, 'Excel'),
+    ('00000000-0000-4000-8000-000000000301', 1, 'Data Entry'),
+    ('00000000-0000-4000-8000-000000000302', 0, 'Testing'),
+    ('00000000-0000-4000-8000-000000000304', 0, 'Communication'),
+    ('00000000-0000-4000-8000-000000000305', 0, 'Customer Service')
+ON CONFLICT DO NOTHING;
+
+-- Student 2's CV reuses the bytes of the first sample CV (any readable PDF will do).
+INSERT INTO cv_version (cv_version_id, student_account_id, display_name, original_filename,
+                        private_object_key, size_bytes, mime_type, uploaded_at, archived_at) VALUES
+    ('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000102', 'CV - Nguyễn Minh Khoa', 'Nguyen_Minh_Khoa_CV.pdf', 'cv_file_content/00000000-0000-4000-8000-000000000401', 25049, 'application/pdf', '2026-12-06T01:05:00Z'::timestamptz, NULL)
+ON CONFLICT DO NOTHING;
+INSERT INTO cv_file_content (cv_version_id, content)
+SELECT '00000000-0000-4000-8000-000000000401', content FROM cv_file_content
+WHERE cv_version_id = '1295dec6-7239-5d2a-be15-bef14152defc'
+ON CONFLICT DO NOTHING;
+
+-- Applications in every status. Student 1 (Trần Thị Lan) uses her first CV.
+INSERT INTO application (application_id, student_account_id, job_id, submitted_cv_version_id, status,
+                         submitted_at, version_no) VALUES
+    ('00000000-0000-4000-8000-000000000501', '444bf9ef-21f7-5cdc-a19f-9631d7124984', '00000000-0000-4000-8000-000000000301', '1295dec6-7239-5d2a-be15-bef14152defc', 'ACCEPTED', '2026-12-02T03:00:00Z'::timestamptz, 1),
+    ('00000000-0000-4000-8000-000000000502', '444bf9ef-21f7-5cdc-a19f-9631d7124984', '00000000-0000-4000-8000-000000000302', '1295dec6-7239-5d2a-be15-bef14152defc', 'REJECTED', '2026-11-29T03:00:00Z'::timestamptz, 1),
+    ('00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000102', '4d0818b5-24e0-5689-aff2-54a3da406f28', '00000000-0000-4000-8000-000000000401', 'PENDING', '2026-12-06T02:00:00Z'::timestamptz, 0),
+    ('00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000401', 'PENDING', '2026-12-06T02:10:00Z'::timestamptz, 0),
+    ('00000000-0000-4000-8000-000000000505', '444bf9ef-21f7-5cdc-a19f-9631d7124984', '00000000-0000-4000-8000-000000000304', '1295dec6-7239-5d2a-be15-bef14152defc', 'PENDING', '2026-12-01T03:00:00Z'::timestamptz, 0),
+    ('00000000-0000-4000-8000-000000000506', '444bf9ef-21f7-5cdc-a19f-9631d7124984', '00000000-0000-4000-8000-000000000305', '1295dec6-7239-5d2a-be15-bef14152defc', 'PENDING', '2026-12-03T03:00:00Z'::timestamptz, 0)
+ON CONFLICT DO NOTHING;
+
+-- Student 1's snapshots copy her sample application's snapshot (same profile at the time).
+INSERT INTO submitted_information (application_id, profile_snapshot, portfolio_snapshot, cover_note, captured_at)
+SELECT v.id::uuid, si.profile_snapshot, si.portfolio_snapshot, v.note, v.at::timestamptz
+FROM submitted_information si,
+     (VALUES ('00000000-0000-4000-8000-000000000501', 'Em có thể làm ca chiều.', '2026-12-02T03:00:00Z'),
+             ('00000000-0000-4000-8000-000000000502', NULL, '2026-11-29T03:00:00Z'),
+             ('00000000-0000-4000-8000-000000000505', NULL, '2026-12-01T03:00:00Z'),
+             ('00000000-0000-4000-8000-000000000506', 'Em ở gần quán.', '2026-12-03T03:00:00Z')) AS v(id, note, at)
+WHERE si.application_id = '92caee99-8cf0-51e7-b234-912c931312a7'
+ON CONFLICT DO NOTHING;
+INSERT INTO submitted_information (application_id, profile_snapshot, portfolio_snapshot, cover_note, captured_at) VALUES
+    ('00000000-0000-4000-8000-000000000503', '{"fullName": "Nguyễn Minh Khoa", "contactEmail": "student2@partuni.test", "phone": "0900000002", "education": "Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM | Kỹ thuật Phần mềm", "skills": "Python, Excel, English B2", "experience": "Gia sư Toán 1 năm.", "availability": "Tối T2–T6, cả ngày T7"}'::jsonb, '[{"label": "GitHub", "url": "https://github.com/minhkhoa-demo"}]'::jsonb, 'Em muốn học thêm về phát triển phần mềm.', '2026-12-06T02:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000504', '{"fullName": "Nguyễn Minh Khoa", "contactEmail": "student2@partuni.test", "phone": "0900000002", "education": "Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM | Kỹ thuật Phần mềm", "skills": "Python, Excel, English B2", "experience": "Gia sư Toán 1 năm.", "availability": "Tối T2–T6, cả ngày T7"}'::jsonb, '[{"label": "GitHub", "url": "https://github.com/minhkhoa-demo"}]'::jsonb, NULL, '2026-12-06T02:10:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO application_status_history (history_id, application_id, actor_account_id, status_from, status_to,
+                                        message, changed_at) VALUES
+    ('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000501', '444bf9ef-21f7-5cdc-a19f-9631d7124984', NULL, 'PENDING', NULL, '2026-12-02T03:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000501', 'ef8f9a19-d013-59c7-b89e-127377f4170d', 'PENDING', 'ACCEPTED', 'Chào mừng bạn! Bên mình sẽ gọi để hẹn ngày bắt đầu.', '2026-12-04T03:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000502', '444bf9ef-21f7-5cdc-a19f-9631d7124984', NULL, 'PENDING', NULL, '2026-11-29T03:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000604', '00000000-0000-4000-8000-000000000502', 'ef8f9a19-d013-59c7-b89e-127377f4170d', 'PENDING', 'REJECTED', 'Vị trí này cần làm 5 ngày/tuần.', '2026-12-01T03:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000605', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000102', NULL, 'PENDING', NULL, '2026-12-06T02:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000606', '00000000-0000-4000-8000-000000000504', '00000000-0000-4000-8000-000000000102', NULL, 'PENDING', NULL, '2026-12-06T02:10:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000607', '00000000-0000-4000-8000-000000000505', '444bf9ef-21f7-5cdc-a19f-9631d7124984', NULL, 'PENDING', NULL, '2026-12-01T03:00:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000608', '00000000-0000-4000-8000-000000000506', '444bf9ef-21f7-5cdc-a19f-9631d7124984', NULL, 'PENDING', NULL, '2026-12-03T03:00:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
+-- UC17 audit rows for the two suspended accounts.
+INSERT INTO account_state_change (change_id, account_id, admin_account_id, state_from, state_to, reason, changed_at) VALUES
+    ('00000000-0000-4000-8000-000000000701', '00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000101', 'ACTIVE', 'SUSPENDED', 'Violated app policy', '2026-12-06T01:10:00Z'::timestamptz),
+    ('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000101', 'ACTIVE', 'SUSPENDED', 'Đăng tin tuyển dụng sai sự thật', '2026-12-06T01:11:00Z'::timestamptz)
+ON CONFLICT DO NOTHING;
+
 COMMIT;

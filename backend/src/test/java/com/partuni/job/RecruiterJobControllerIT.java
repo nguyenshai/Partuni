@@ -104,6 +104,27 @@ class RecruiterJobControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.fields.salaryMin").isNotEmpty());
     }
 
+    /** B004 (api.md v1.2): min > max is rejected on every save, drafts included, and nothing is saved. */
+    @Test
+    void salaryMinOverMax400ForDraftCreateAndUpdate() throws Exception {
+        call(recruiter, post("/recruiter/jobs").contentType(MediaType.APPLICATION_JSON)
+                        .content(json("title", "X", "salaryMin", 9000000, "salaryMax", 5000000)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.salaryMax").isNotEmpty());
+
+        String created = call(recruiter, post("/recruiter/jobs").contentType(MediaType.APPLICATION_JSON)
+                        .content(json("title", "Draft", "salaryMin", 1000000)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = com.jayway.jsonpath.JsonPath.read(created, "$.id");
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(json("title", "Changed", "salaryMin", 9000000, "salaryMax", 5000000)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.salaryMax").isNotEmpty());
+        call(recruiter, get("/recruiter/jobs/" + id))
+                .andExpect(jsonPath("$.title").value("Draft"))
+                .andExpect(jsonPath("$.salaryMin").value(1000000));
+    }
+
     @Test
     void publishValid200() throws Exception {
         String id = create(recruiter, validJob(future(7)));
