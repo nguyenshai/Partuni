@@ -112,10 +112,21 @@ export default function ApplyScreen() {
   }
 
   if (step === "review") {
+    const profileIncomplete = loaded.data.profile.complete === false;
     return (
       <Screen>
         <Text className="mb-3 text-xl font-bold text-slate-900">Review application</Text>
         <InfoRow label="Applicant" value={loaded.data.profile.fullName}/><InfoRow label="Contact email" value={loaded.data.profile.contactEmail}/>
+        {profileIncomplete ? (
+          <View className="mb-3">
+            <ErrorBanner message="Complete your name and contact email before applying." />
+            <Button
+              title="Edit profile"
+              variant="secondary"
+              onPress={() => router.push("/(student)/profile" as Href)}
+            />
+          </View>
+        ) : null}
         <ErrorBanner message={message} />
         <Card>
           <InfoRow label="Job" value={job.title} />
@@ -136,7 +147,7 @@ export default function ApplyScreen() {
           <Button title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
         ) : (
           <>
-            <Button title="Confirm submission" onPress={confirm} loading={submitting} className="mb-3" />
+            <Button title="Confirm submission" onPress={confirm} loading={submitting} disabled={profileIncomplete} className="mb-3" />
             <Button title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
           </>
         )}

@@ -4,6 +4,7 @@ import { Alert, Linking, Text } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { candidate, decide } from "@/api/sprint5";
 import { ApiError, errorMessage } from "@/api/client";
+import { formatDateTime } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { Loaded } from "@/components/Loaded";
 import { Button } from "@/components/Button";
@@ -67,7 +68,7 @@ export default function CandidateScreen() {
               <InfoRow
                 key={i}
                 label={h.status}
-                value={[h.changedAt, h.message].filter(Boolean).join(" · ")}
+                value={[formatDateTime(h.changedAt), h.message].filter(Boolean).join(" · ")}
               />
             ))}
             {a.submittedProfile.contactEmail && (

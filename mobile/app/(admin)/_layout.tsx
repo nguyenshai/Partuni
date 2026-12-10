@@ -4,8 +4,8 @@ import { Loading } from "@/components/Screen";
 import { useAuth } from "@/context/AuthContext";
 import { headerOptions, homeFor } from "@/lib/routes";
 
-/** Student screens. Signed-out users go to Sign In; a recruiter goes to their own home. */
-export default function StudentLayout() {
+/** Administrator screens. Signed-out users go to Sign In; other roles go to their own home. */
+export default function AdminLayout() {
   const { session, loading } = useAuth();
   if (loading) return <Loading />;
   if (!session) return <Redirect href="/(auth)/sign-in" />;

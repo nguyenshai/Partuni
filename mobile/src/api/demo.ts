@@ -123,9 +123,15 @@ export function demoRequest(
       const next = options.body as StudentProfile;
       if (!next.fullName.trim() || !/^\S+@\S+\.\S+$/.test(next.contactEmail))
         return fail(400, "Enter a name and valid email.");
-      profile = { ...next };
+      const { complete: _complete, ...saved } = next;
+      profile = { ...saved };
     }
-    return profile;
+    return {
+      ...profile,
+      complete: Boolean(
+        profile.fullName.trim() && /^\S+@\S+\.\S+$/.test(profile.contactEmail),
+      ),
+    };
   }
   if (path === "/jobs" || path === "/recruiter/jobs") return [job];
   if (path === "/jobs/" + job.id || path === "/recruiter/jobs/" + job.id)

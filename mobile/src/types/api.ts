@@ -1,4 +1,4 @@
-// Payload types mirroring docs/api.md (contract v1.1) and the backend DTOs.
+// Payload types mirroring docs/api.md (contract v1.2) and the backend DTOs.
 
 export type Role = "STUDENT" | "RECRUITER" | "ADMINISTRATOR";
 export type EmploymentType = "PART_TIME" | "INTERNSHIP" | "FULL_TIME";
@@ -97,6 +97,8 @@ export interface ApplicationSummary {
   history?: StatusEvent[];
   cvDisplayName?: string;
   jobAvailability?: string;
+  submittedProfile?: Omit<StudentProfile, "portfolioLinks" | "complete">;
+  portfolioLinks?: StudentProfile["portfolioLinks"];
   applicationId: string;
   jobId: string;
   jobTitle: string | null;
@@ -167,6 +169,7 @@ export interface StudentProfile {
   experience: string | null;
   availability: string | null;
   portfolioLinks: {label: string; url: string}[];
+  complete?: boolean;
 }
 export interface ApplicationRow {
   applicationId: string; status: ApplicationStatus; submittedAt: string;
@@ -175,9 +178,10 @@ export interface StudentRow extends ApplicationRow {
   jobId: string; jobTitle: string; companyName: string; jobAvailability: string;
 }
 export interface Candidate extends ApplicationRow {
-  jobTitle: string; submittedProfile: Omit<StudentProfile, "portfolioLinks">;
+  jobId?: string;
+  jobTitle: string; submittedProfile: Omit<StudentProfile, "portfolioLinks" | "complete">;
   portfolioLinks: StudentProfile["portfolioLinks"]; coverNote: string | null;
-  cv: {displayName: string}; history: StatusEvent[];
+  cv: {displayName: string; originalFilename?: string; sizeBytes?: number}; history: StatusEvent[];
 }
 export interface StatusEvent {status: ApplicationStatus; changedAt: string; message: string | null}
 export interface ManagedUser {

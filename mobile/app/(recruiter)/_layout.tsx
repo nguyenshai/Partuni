@@ -14,6 +14,8 @@ export default function RecruiterLayout() {
       <Stack.Screen name="jobs/index" options={{ title: "My job postings" }} />
       <Stack.Screen name="jobs/editor" options={{ title: "Job posting" }} />
       <Stack.Screen name="company" options={{ title: "Company profile" }} />
+      <Stack.Screen name="applicants" options={{ title: "Applicants" }} />
+      <Stack.Screen name="candidate" options={{ title: "Candidate" }} />
     </Stack>
   );
 }

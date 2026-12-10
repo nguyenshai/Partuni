@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { getUser, updateUser } from "@/api/sprint5";
 import { errorMessage } from "@/api/client";
+import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import { useLoad } from "@/lib/useLoad";
 import { Loaded } from "@/components/Loaded";
@@ -44,7 +45,7 @@ export default function Account() {
               <InfoRow
                 key={i}
                 label={h.fromState + " → " + h.toState}
-                value={[h.changedAt, h.adminEmail, h.reason].join(" · ")}
+                value={[formatDateTime(h.changedAt), h.adminEmail, h.reason].join(" · ")}
               />
             ))}
             <ErrorBanner message={error} onRetry={state.reload} />

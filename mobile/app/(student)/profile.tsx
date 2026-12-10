@@ -34,7 +34,8 @@ function ProfileForm({ initial }: { initial: StudentProfile }) {
     success(false);
     setErrors({});
     try {
-      set(await saveProfile(form));
+      const { complete: _complete, ...payload } = form;
+      set(await saveProfile(payload));
       success(true);
     } catch (e) {
       fail(errorMessage(e));
