@@ -158,6 +158,12 @@ The class diagrams and the ER figure were drawn before API contract v1.0. This t
 | ~~Unassigned PA4 screens~~ | **Resolved 26 Nov:** no mobile code existed. The sign-in, register, CV library and company screens were built together with UC06–UC09 and UC12 (D18). |
 | TC-UC12-12 expected code | The test case expects 404 for another recruiter's job, but the API returns **403** (contract v1.1). The team decides whether to change the test case. |
 
+## PA5 automated system testing
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D21 | Use Playwright for HTTP tests against the Spring Boot application and browser tests against Expo Web. Run both against disposable PostgreSQL data and collect the backend execution with JaCoCo. | The application already has a web target and stable testIDs. One runner exports scenario results, traces, and the feature mapping for PA5. |
+
 ## Change history
 Newest first. Each entry says what changed in these docs and why.
 

@@ -116,14 +116,16 @@ Packages, routes and conventions are described in [docs/repository-structure.md]
 
 The original course deliverables (.docx / .pdf) are not stored in this repository. These Markdown files are the consolidated version.
 
+The [PA5 automated testing instructions](docs/TEST.md#pa5-automated-testing) cover the unit agents, Playwright suite and coverage reports.
+
 ## Team
 
 | Member | Student ID | Main roles |
 |---|---|---|
-| Nguyễn Sơn Hải (Team Leader) | 24127163 | Project coordinator, Mobile, Deployment, release |
-| Tôn Thất Nhật Minh | 24127083 | UI/UX, Database, Testing |
+| Nguyễn Sơn Hải (Team Leader) | 24127163 | Coordination, automated testing and coverage, submission documents |
+| Tôn Thất Nhật Minh | 24127083 | Test case execution and defect reporting, deployment and release |
 | Châu Vũ Trung | 24127256 | Requirements analyst, Backend, Testing, coordination support |
-| Trương Minh Quốc Thái | 24127537 | Mobile, Backend, Deployment |
+| Trương Minh Quốc Thái | 24127537 | Mobile implementation, execution and tracking |
 
 ## Project links
 
