@@ -18,6 +18,18 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python ../tests/unit/run_agents.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-unit-coverage
+          path: |
+            backend/target/site/jacoco-unit/
+            backend/target/surefire-unit/
+            backend/target/unit-agents.json
       - run: sh mvnw --batch-mode verify
       - uses: actions/upload-artifact@v4
         if: always()
@@ -37,6 +49,12 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
+      - run: npm run test:coverage -- --runInBand --json --outputFile=coverage/jest-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-unit-coverage
+          path: mobile/coverage/
       - run: npm run typecheck
       - run: npm test
       - run: npx --yes expo-doctor

@@ -159,3 +159,54 @@ Existing device evidence refers to APK v0.1.0 / commit `281d75a`, not automatica
 `Verify PartUni` runs backend verification, mobile typecheck/Expo Doctor/export, and tracking unit tests. The separate `PA4 Android APK` workflow can check out tag `v0.1.0` for `preview`; that build does not validate the latest branch. Its push trigger is limited to `trung`, so pushing `thai/pa4-tracking` does not produce a new APK.
 
 The optional [tracking tool](../tracking/README.md) helps prepare project evidence. Its tests and generated files do not constitute the Execution report or proof of SCRUM-49 acceptance.
+## PA5 automated testing
+
+Run these commands from the repository checkout. The PA5 feature inventory is in [features.json](../tests/system/features.json). The system suite exercises HTTP against the real backend and UI against the Expo Web client. APK and Android-specific behavior are outside this execution.
+
+### Unit testing
+
+From the repository root, run `python tests/unit/run_agents.py` using Python 3, Java 21 or later, and the checked-in Maven wrapper. The command runs six component groups with JUnit and Mockito. JaCoCo writes HTML and XML to `backend/target/site/jacoco-unit/`. Test outcomes are written to `backend/target/surefire-unit/` and `backend/target/unit-agents.json`.
+
+For mobile logic, run `npm ci` in `mobile/`, then run `npm run test:coverage -- --runInBand --json --outputFile=coverage/jest-results.json`. Jest writes coverage to `mobile/coverage/`. Backend `mvnw verify` still runs the existing integration suite in addition to unit tests.
+
+### System testing and coverage
+
+1. Start a disposable PostgreSQL instance from the repo root.
+
+   ```powershell
+   docker run --rm -d --name partuni-pa5-system -e POSTGRES_PASSWORD=partuni -e POSTGRES_USER=partuni -e POSTGRES_DB=partuni -p 127.0.0.1:55432:5432 postgres:16-alpine
+   ```
+
+2. In `backend/`, build and start the application with JaCoCo. These commands use PowerShell. On macOS/Linux use `sh mvnw` and export the same variables in the shell.
+
+   ```powershell
+   .\mvnw.cmd -B '-Dmaven.test.skip=true' package dependency:copy '-Dartifact=org.jacoco:org.jacoco.agent:0.8.16:jar:runtime' '-DoutputDirectory=target'
+   $env:DATABASE_URL='jdbc:postgresql://127.0.0.1:55432/partuni'
+   $env:PORT='18080'
+   java '-javaagent:target/org.jacoco.agent-0.8.16-runtime.jar=output=tcpserver,address=127.0.0.1,port=16300' -jar target/partuni-backend-0.0.1-SNAPSHOT.jar
+   ```
+
+3. After `http://127.0.0.1:18080/health` responds, seed the database from the repository root.
+
+   ```powershell
+   docker cp backend/src/main/resources/db/seed.sql partuni-pa5-system:/tmp/seed.sql
+   docker exec partuni-pa5-system psql -X -v ON_ERROR_STOP=1 -U partuni -d partuni -f /tmp/seed.sql
+   ```
+
+4. In `mobile/`, run `npm ci` once and start Expo Web in a separate terminal.
+
+   ```powershell
+   $env:EXPO_PUBLIC_API_URL='http://127.0.0.1:18080'
+   $env:EXPO_PUBLIC_USE_MOCKS='false'
+   npm run start -- --web --port 18081
+   ```
+
+5. In `tests/system/`, run `npm ci`, `npx playwright install chromium`, then `npm test`. To use an installed browser, set `PARTUNI_BROWSER_CHANNEL` to `msedge` or `chrome` before the test run. The HTML report is in `tests/system/playwright-report/`. JSON results and failure traces are in `tests/system/test-results/`.
+
+6. While the backend is still running, export system coverage from `backend/`.
+
+   ```powershell
+   .\mvnw.cmd -B jacoco:dump '-Djacoco.port=16300' '-Djacoco.destFile=target/jacoco-system.exec' '-Djacoco.append=false' jacoco:report '-Djacoco.dataFile=target/jacoco-system.exec' '-Djacoco.outputDirectory=target/site/jacoco-system'
+   ```
+
+7. Generate the combined report from the root with `python tests/report.py`. Stop the backend and Expo servers after exporting the evidence. Stop the disposable database with `docker stop partuni-pa5-system`.

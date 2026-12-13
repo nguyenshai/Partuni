@@ -1,0 +1,21 @@
+{
+  "UC01": ["Account registration", "Validate registration fields and roles", "Detect duplicate emails"],
+  "UC02": ["Sign in and route by role", "Reject invalid credentials", "Block suspended accounts"],
+  "UC03": ["Read student profile", "Edit profile and portfolio links", "Validate profile changes"],
+  "UC04": ["Upload and list CVs", "Reject invalid CVs", "Download an owned CV", "Archive a CV"],
+  "UC05": ["Capture CV photos and make a PDF"],
+  "UC06": ["Search title, company or description", "Show no-result state", "Show open postings only"],
+  "UC07": ["Filter by city", "Filter by skills", "Filter by overlapping salary", "Validate filter bounds", "Combine search filters"],
+  "UC08": ["Read job and company details", "Display unavailable job", "Handle a missing or draft job", "Link to an existing application"],
+  "UC09": ["Submit application with CV and snapshot", "Prevent duplicate applications", "Block applications to unavailable postings", "Validate CV and cover note"],
+  "UC10": ["List and filter own applications", "View status, message and availability", "Download the submitted PDF", "Restrict access to own applications"],
+  "UC11": ["Read company profile", "Create or update company profile", "Validate company contact fields"],
+  "UC12": ["Create or edit a draft", "Validate salary and publication fields", "Publish and list postings", "Close and reopen a posting", "Delete drafts", "Restrict editing to the owner"],
+  "UC13": ["List applicants for an owned job", "Filter applicants by status", "Restrict the list to the owner"],
+  "UC14": ["Review candidate and submitted snapshots", "Download candidate CV", "Restrict access to owned postings"],
+  "UC15": ["Accept or reject a candidate with optional message", "Validate decision and message", "Reject repeat decisions"],
+  "UC16": ["Compose a candidate email", "Start a call or hide the action without a phone", "Show fallback when both contacts are missing"],
+  "UC17": ["Search and filter users", "Read user status history", "Suspend users and enforce access changes", "Reactivate users", "Restrict administration and self-suspension"],
+  "UC18": ["Moderate job postings"],
+  "UC19": ["Verify a company account"]
+}

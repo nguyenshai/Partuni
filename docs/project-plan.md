@@ -129,3 +129,11 @@ Work is estimated per sprint output with relative points (1, 2, 3, 5, 8). These 
 | Shared Google Drive | <https://drive.google.com/drive/folders/1FvV2kLILqUUZQE-0bFy_SnDQ8cigt8PO?usp=sharing> |
 | Figma | <https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1> |
 | Discord | <https://discord.gg/7Gg83Zjq2> |
+## 9. Sprint 5 ownership
+
+| Owner | Responsibility |
+| --- | --- |
+| Hải | Team coordination, automated unit and system testing, coverage evidence, submission documents |
+| Minh | Test case design and execution, defects and test report, Render/Neon deployment, APK and release |
+| Thái | Mobile implementation and test IDs, Sprint 5 execution and tracking |
+| Trung | Backend and API contract, seed data, weekly reports |
