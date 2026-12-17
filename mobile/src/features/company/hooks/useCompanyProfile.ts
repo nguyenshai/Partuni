@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { errorMessage, fieldErrors } from "@/shared/api/client";
 import { getCompany, saveCompany } from "@/features/company/api";
-import type { CompanyResponse } from "@/types/api";
+import type { CompanyResponse } from "@/features/company/types";
 import { useLoad } from "@/shared/lib/useLoad";
 import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 

@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { deleteCv, listCvs, uploadCv, type PickedFile } from "@/features/cvs/api";
-import type { CVResponse } from "@/types/api";
+import type { CVResponse } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
 import { MAX_CV_BYTES } from "@/shared/lib/validation";
 

@@ -1,19 +1,10 @@
 import { ApiError, type ApiResult } from "../client";
 import { isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
-import type {
-  ApplicantSummary,
-  ApplicationListItem,
-  ApplicationStatus,
-  JobAvailability,
-  RecruiterApplicationDetail,
-  RecruiterJobSummary,
-  Role,
-  StudentApplicationDetail,
-  StudentProfile,
-  StudentProfileInput,
-  UserDetail,
-  UserSummary,
-} from "@/types/api";
+import type { ApplicantSummary, RecruiterApplicationDetail } from "@/features/applicants/types";
+import type { ApplicationListItem, StudentApplicationDetail } from "@/features/applications/types";
+import type { ApplicationStatus, JobAvailability, Role, StudentProfile, StudentProfileInput } from "@/shared/types/api";
+import type { RecruiterJobSummary } from "@/features/postings/types";
+import type { UserDetail, UserSummary } from "@/features/admin/types";
 import type { LoginResponse } from "@/features/auth/types";
 import {
   ADMIN_ID,

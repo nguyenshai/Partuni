@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { searchJobs } from "@/features/jobs/api";
-import type { JobSearchParams } from "@/types/api";
+import type { JobSearchParams } from "@/features/jobs/types";
 import { useLoad } from "@/shared/lib/useLoad";
 import { parseMoney, parseSkills } from "@/shared/lib/validation";
 

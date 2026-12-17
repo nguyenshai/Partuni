@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { listUsers } from "@/features/admin/api";
-import type { AccountState, Role } from "@/types/api";
+import type { AccountState } from "@/features/admin/types";
+import type { Role } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
 
 export type RoleFilter = "ALL" | Role;

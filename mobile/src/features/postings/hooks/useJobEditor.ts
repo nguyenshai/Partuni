@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { closeJob, createJob, deleteJob, getMyJob, publishJob, reopenJob, updateJob } from "@/features/postings/api";
-import { type Job } from "@/types/api";
+import { type Job } from "@/features/postings/types";
 import { inputToDeadline } from "@/shared/lib/format";
 import { buildInput, EMPTY, publishProblems, toForm, type Form } from "@/features/postings/jobForm";
 import { isValidDate } from "@/shared/lib/validation";

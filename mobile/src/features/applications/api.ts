@@ -1,11 +1,6 @@
 import { requestWithStatus, request } from "@/shared/api/client";
-import type {
-  ApplicationListItem,
-  ApplicationResponse,
-  ApplicationStatus,
-  ApplyRequest,
-  StudentApplicationDetail,
-} from "@/types/api";
+import type { ApplicationListItem, ApplicationResponse, ApplyRequest, StudentApplicationDetail } from "@/features/applications/types";
+import type { ApplicationStatus } from "@/shared/types/api";
 
 /**
  * POST /jobs/{jobId}/applications (UC09).

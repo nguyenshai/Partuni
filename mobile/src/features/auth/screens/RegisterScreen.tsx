@@ -6,7 +6,7 @@ import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Screen } from "@/shared/components/Screen";
 import { TextField } from "@/shared/components/TextField";
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 export default function RegisterScreen() {
   const {

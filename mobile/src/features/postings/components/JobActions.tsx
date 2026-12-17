@@ -3,7 +3,7 @@ import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Screen";
 import { TextField } from "@/shared/components/TextField";
 import type { useJobEditor } from "@/features/postings/hooks/useJobEditor";
-import type { JobState } from "@/types/api";
+import type { JobState } from "@/shared/types/api";
 
 type Editor = ReturnType<typeof useJobEditor>;
 type Props = Pick<

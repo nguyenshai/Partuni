@@ -1,5 +1,5 @@
 import { request } from "@/shared/api/client";
-import type { CVResponse } from "@/types/api";
+import type { CVResponse } from "@/shared/types/api";
 
 /** GET /cvs (UC04): the student's CVs, newest first. */
 export function listCvs(): Promise<CVResponse[]> {

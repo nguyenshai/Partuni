@@ -1,5 +1,5 @@
 import { isValidEmail, passwordProblem } from "@/shared/lib/validation";
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 /** Field errors of the Sign In form; empty when it can be sent. */
 export function signInProblems(email: string, password: string): Record<string, string> {

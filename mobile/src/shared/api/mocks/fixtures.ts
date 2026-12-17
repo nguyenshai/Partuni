@@ -1,16 +1,5 @@
-import type {
-  AccountState,
-  ApplicationStatus,
-  JobAvailability,
-  JobState,
-  PortfolioLink,
-  Role,
-  StateChange,
-  StatusHistoryEntry,
-  StudentProfileInput,
-  SubmittedProfile,
-  Visibility,
-} from "@/types/api";
+import type { AccountState, StateChange } from "@/features/admin/types";
+import type { ApplicationStatus, JobAvailability, JobState, PortfolioLink, Role, StatusHistoryEntry, StudentProfileInput, SubmittedProfile, Visibility } from "@/shared/types/api";
 
 /**
  * Fake data for EXPO_PUBLIC_USE_MOCKS=true. Every ID, name and state comes from docs/test/test-data.md

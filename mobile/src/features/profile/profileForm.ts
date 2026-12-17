@@ -1,4 +1,4 @@
-import type { PortfolioLink, StudentProfile, StudentProfileInput } from "@/types/api";
+import type { PortfolioLink, StudentProfile, StudentProfileInput } from "@/shared/types/api";
 import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 
 export const MAX_LINKS = 10;

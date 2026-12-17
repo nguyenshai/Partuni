@@ -1,7 +1,8 @@
 import { Text, View } from "react-native";
 import { Choice } from "@/shared/components/Choice";
 import { TextField } from "@/shared/components/TextField";
-import { EMPLOYMENT_TYPES, WORK_ARRANGEMENTS, type EmploymentType, type WorkArrangement } from "@/types/api";
+import { EMPLOYMENT_TYPES, WORK_ARRANGEMENTS } from "@/features/postings/types";
+import { type EmploymentType, type WorkArrangement } from "@/shared/types/api";
 import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS } from "@/shared/lib/format";
 import type { useJobEditor } from "@/features/postings/hooks/useJobEditor";
 

@@ -1,5 +1,6 @@
 import { request } from "@/shared/api/client";
-import type { Job, JobInput, JobState, RecruiterJobSummary } from "@/types/api";
+import type { Job, JobInput, RecruiterJobSummary } from "@/features/postings/types";
+import type { JobState } from "@/shared/types/api";
 
 const base = "/recruiter/jobs";
 const one = (id: string) => `${base}/${encodeURIComponent(id)}`;

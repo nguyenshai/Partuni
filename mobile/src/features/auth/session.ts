@@ -1,5 +1,5 @@
 import * as SecureStore from "expo-secure-store";
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 /** The signed-in user. Stored in secure storage (D4: logout deletes it; no refresh token). */
 export type Session = { token: string; role: Role; userId: string };

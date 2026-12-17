@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { getUser, reactivateUser, suspendUser } from "@/features/admin/api";
 import { useAuth } from "@/features/auth/context/AuthContext";
-import type { UserDetail } from "@/types/api";
+import type { UserDetail } from "@/features/admin/types";
 import { useLoad } from "@/shared/lib/useLoad";
 
 /** UC17 One account: summary, state history, suspend and reactivate. */

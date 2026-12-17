@@ -63,18 +63,16 @@ Note: the Android release build blocks plain `http://` traffic by default. `app.
 Each group layout guards its role: signed-out users go to Sign In, and a user of the other role is sent to their own home. Both groups have a `jobs` folder, so links always include the group, e.g. `/(student)/jobs`.
 
 ## Source (`src/`)
-The code is moving to one folder per feature ([rewrite design](../docs/superpowers/specs/2026-12-17-rewrite-design.md)). Sign-in and register have moved; the other features have not yet.
+One folder per feature. Each file in `app/` only re-exports a screen from `src/features/`.
 
 | Folder | Contents |
 |---|---|
 | `shared/api/client.ts` | `request`/`requestWithStatus`: base URL, bearer token, JSON or `FormData` (no manual multipart Content-Type), 30 s timeout (90 s for `FormData`), throws `ApiError {status, message, fields}`, 401 → sign-out |
 | `shared/api/mocks/` | Fake-data mode (`EXPO_PUBLIC_USE_MOCKS=true`): `fixtures.ts` (seed-based sample data) and `index.ts` (`mockRequest`) |
 | `shared/components/` | `Button`, `TextField` (shows its field error), `ErrorBanner` (message + Retry) / `SuccessBanner`, `Screen` / `Loading` / `Card` / `InfoRow`, `StateBadge`, `Choice` (pill selector), `HeaderButton`, `History` (status history list) |
-| `shared/lib/` | `format.ts` (UTC → UTC+07:00, deadline conversion, labels), `validation.ts` (email, password, phone, date, salary, skills), `useLoad.ts` (load on focus with error and retry), `routes.ts` (role homes, header style), `pdf.ts` (`openPdf`: download a PDF with `expo-file-system/legacy` and open it with `expo-sharing`) |
-| `features/auth/` | `screens/`, `hooks/`, `context/AuthContext.tsx` (session state, sign-in, sign-out, start-up restore), `session.ts` (secure store), `api.ts`, `types.ts`, `validation.ts`, `components/SignOutButton.tsx` |
-| `api/` | Not moved yet, one function per endpoint: `jobs.ts`, `cvs.ts`, `applications.ts`, `company.ts`, `recruiterJobs.ts`, `profile.ts`, `recruiterApplications.ts`, `admin.ts` |
-| `lib/` | Not moved yet: `jobForm.ts` (job editor form logic), `profileForm.ts` (profile form logic), `contact.ts` (email and phone links) |
-| `types/api.ts` | Payload types and enums mirroring [docs/api.md](../docs/api.md) and the backend DTOs (auth requests are in `features/auth/types.ts`) |
+| `shared/lib/` | `format.ts` (UTC → UTC+07:00, deadline conversion, labels), `validation.ts` (email, password, phone, date, salary, skills), `useLoad.ts` (load on focus with error and retry), `routes.ts` (role homes, header style), `pdf.ts` (`openPdf`) |
+| `shared/types/` | Payload types used by more than one feature, mirroring [docs/api.md](../docs/api.md) |
+| `features/<name>/` | `auth`, `jobs`, `applications`, `cvs`, `profile`, `company`, `postings`, `applicants`, `admin`. Each has `api.ts` (server calls), `types.ts` when it owns types, `screens/` (what is drawn), `hooks/` (what the screen does), `components/` for large screens |
 
 Tests are in `__tests__/` folders next to the code and run with `npm test`.
 

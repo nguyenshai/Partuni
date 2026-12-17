@@ -1,10 +1,6 @@
 import { request } from "@/shared/api/client";
-import type {
-  ApplicantSummary,
-  ApplicationStatus,
-  DecisionRequest,
-  RecruiterApplicationDetail,
-} from "@/types/api";
+import type { ApplicantSummary, DecisionRequest, RecruiterApplicationDetail } from "@/features/applicants/types";
+import type { ApplicationStatus } from "@/shared/types/api";
 
 const one = (id: string) => `/recruiter/applications/${encodeURIComponent(id)}`;
 

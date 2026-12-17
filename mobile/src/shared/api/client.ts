@@ -1,4 +1,4 @@
-import type { ErrorBody } from "@/types/api";
+import type { ErrorBody } from "@/shared/types/api";
 
 /** Backend base URL, e.g. https://partuni.werfish.site (trailing slashes removed). */
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");

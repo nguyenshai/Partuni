@@ -1,4 +1,4 @@
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 /** Home screen of each role. Group names are written out because both groups have a `jobs` folder. */
 export function homeFor(role: Role | undefined | null): string {

@@ -4,7 +4,7 @@ import { Button } from "@/shared/components/Button";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
 import { StateBadge } from "@/shared/components/StateBadge";
-import type { JobDetail } from "@/types/api";
+import type { JobDetail } from "@/shared/types/api";
 import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
 import { useJobDetails } from "@/features/jobs/hooks/useJobDetails";
 

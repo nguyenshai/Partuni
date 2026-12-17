@@ -1,5 +1,5 @@
 import { request } from "@/shared/api/client";
-import type { StudentProfile, StudentProfileInput } from "@/types/api";
+import type { StudentProfile, StudentProfileInput } from "@/shared/types/api";
 
 /** GET /profile (UC03): the student's profile. `complete` is false until name and contact email are set. */
 export function getProfile(): Promise<StudentProfile> {

@@ -3,7 +3,7 @@ import { Alert, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { applicantCvPath, decide, getApplicant } from "@/features/applicants/api";
-import type { Decision, RecruiterApplicationDetail } from "@/types/api";
+import type { Decision, RecruiterApplicationDetail } from "@/features/applicants/types";
 import { openPdf } from "@/shared/lib/pdf";
 import { useLoad } from "@/shared/lib/useLoad";
 

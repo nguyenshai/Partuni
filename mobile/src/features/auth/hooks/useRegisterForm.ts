@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { register } from "@/features/auth/api";
 import { registerProblems } from "@/features/auth/validation";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 /** UC01 Register account. 400 shows field errors, 409 means the email is already used. */
 export function useRegisterForm() {

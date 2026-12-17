@@ -1,5 +1,6 @@
 import { request } from "@/shared/api/client";
-import type { JobDetail, JobSearchParams, JobSummary } from "@/types/api";
+import type { JobDetail, JobSummary } from "@/shared/types/api";
+import type { JobSearchParams } from "@/features/jobs/types";
 
 /** GET /jobs (UC06, UC07): open jobs, newest first. 400 if salaryMin > salaryMax. */
 export function searchJobs(params: JobSearchParams): Promise<JobSummary[]> {

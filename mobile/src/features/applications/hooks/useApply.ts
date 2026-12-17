@@ -6,7 +6,7 @@ import { MAX_COVER_NOTE } from "@/shared/lib/validation";
 import { listCvs } from "@/features/cvs/api";
 import { getJob } from "@/features/jobs/api";
 import { getProfile } from "@/features/profile/api";
-import type { CVResponse, JobDetail, StudentProfile } from "@/types/api";
+import type { CVResponse, JobDetail, StudentProfile } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
 
 type Loaded = { job: JobDetail; cvs: CVResponse[]; profile: StudentProfile };

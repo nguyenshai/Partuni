@@ -7,7 +7,7 @@ import { HeaderButton } from "@/shared/components/HeaderButton";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
-import type { JobSummary } from "@/types/api";
+import type { JobSummary } from "@/shared/types/api";
 import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
 import { useJobsList } from "@/features/jobs/hooks/useJobsList";
 

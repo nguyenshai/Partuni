@@ -1,4 +1,4 @@
-import type { Role } from "@/types/api";
+import type { Role } from "@/shared/types/api";
 
 export interface RegisterRequest {
   fullName: string;

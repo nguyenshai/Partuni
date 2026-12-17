@@ -7,7 +7,8 @@ import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
-import type { AccountState, Role, UserSummary } from "@/types/api";
+import type { AccountState, UserSummary } from "@/features/admin/types";
+import type { Role } from "@/shared/types/api";
 import { formatDate } from "@/shared/lib/format";
 import { useUserList, RoleFilter, StateFilter } from "@/features/admin/hooks/useUserList";
 

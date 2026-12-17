@@ -1,4 +1,5 @@
-import type { EmploymentType, Job, JobInput, WorkArrangement } from "@/types/api";
+import type { EmploymentType, WorkArrangement } from "@/shared/types/api";
+import type { Job, JobInput } from "@/features/postings/types";
 import { deadlineToInput, inputToDeadline } from "@/shared/lib/format";
 import { blankToNull, isValidDate, parseMoney, parseSkills } from "@/shared/lib/validation";
 

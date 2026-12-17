@@ -4,7 +4,7 @@ import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
-import type { ApplicantSummary } from "@/types/api";
+import type { ApplicantSummary } from "@/features/applicants/types";
 import { formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
 import { useApplicantsList, Filter } from "@/features/applicants/hooks/useApplicantsList";
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { listApplications } from "@/features/applications/api";
-import type { ApplicationStatus } from "@/types/api";
+import type { ApplicationStatus } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
 
 export type Filter = "ALL" | ApplicationStatus;

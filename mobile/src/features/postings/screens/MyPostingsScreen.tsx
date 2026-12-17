@@ -6,7 +6,7 @@ import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { HeaderButton } from "@/shared/components/HeaderButton";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
-import type { RecruiterJobSummary } from "@/types/api";
+import type { RecruiterJobSummary } from "@/features/postings/types";
 import { formatDateTime, STATE_LABELS } from "@/shared/lib/format";
 import { useMyPostings } from "@/features/postings/hooks/useMyPostings";
 

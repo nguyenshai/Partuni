@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import { Card } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
-import type { StatusHistoryEntry } from "@/types/api";
+import type { StatusHistoryEntry } from "@/shared/types/api";
 
 /** Status history of an application, oldest first (the server already sends it in that order). */
 export function History({ entries, testID = "application.history" }: { entries: StatusHistoryEntry[]; testID?: string }) {

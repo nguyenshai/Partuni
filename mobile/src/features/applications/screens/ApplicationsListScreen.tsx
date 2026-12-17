@@ -5,7 +5,7 @@ import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
-import type { ApplicationListItem } from "@/types/api";
+import type { ApplicationListItem } from "@/features/applications/types";
 import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
 import { useApplicationsList, Filter } from "@/features/applications/hooks/useApplicationsList";
 
