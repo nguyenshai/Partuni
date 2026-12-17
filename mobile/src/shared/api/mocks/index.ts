@@ -5,7 +5,6 @@ import type {
   ApplicationListItem,
   ApplicationStatus,
   JobAvailability,
-  LoginResponse,
   RecruiterApplicationDetail,
   RecruiterJobSummary,
   Role,
@@ -15,6 +14,7 @@ import type {
   UserDetail,
   UserSummary,
 } from "@/types/api";
+import type { LoginResponse } from "@/features/auth/types";
 import {
   ADMIN_ID,
   makeAccounts,

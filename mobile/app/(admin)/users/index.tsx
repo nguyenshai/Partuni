@@ -4,7 +4,7 @@ import { router, Stack, type Href } from "expo-router";
 import { Button } from "@/shared/components/Button";
 import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
-import { SignOutButton } from "@/shared/components/HeaderButton";
+import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";

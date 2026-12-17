@@ -1,6 +1,6 @@
 import { Redirect, type Href } from "expo-router";
 import { Loading } from "@/shared/components/Screen";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import { homeFor } from "@/shared/lib/routes";
 
 /** Entry point: wait for the stored session, then open the home of the user's role (or Sign In). */

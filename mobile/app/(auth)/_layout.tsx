@@ -1,6 +1,6 @@
 import { Redirect, Stack, type Href } from "expo-router";
 import { Loading } from "@/shared/components/Screen";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import { headerOptions, homeFor } from "@/shared/lib/routes";
 
 export default function AuthLayout() {

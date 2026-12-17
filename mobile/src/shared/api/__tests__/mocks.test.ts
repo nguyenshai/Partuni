@@ -1,13 +1,13 @@
 import type {
   ApplicantSummary,
   ApplicationListItem,
-  LoginResponse,
   RecruiterApplicationDetail,
   StudentApplicationDetail,
   StudentProfile,
   UserDetail,
   UserSummary,
 } from "@/types/api";
+import type { LoginResponse } from "@/features/auth/types";
 
 type ClientModule = typeof import("@/shared/api/client");
 

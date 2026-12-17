@@ -1,5 +1,5 @@
 import { request } from "@/shared/api/client";
-import type { LoginRequest, LoginResponse, RegisterRequest } from "@/types/api";
+import type { LoginRequest, LoginResponse, RegisterRequest } from "@/features/auth/types";
 
 /** POST /auth/register → 201, no body. 400 invalid data, 409 email exists. */
 export async function register(body: RegisterRequest): Promise<void> {

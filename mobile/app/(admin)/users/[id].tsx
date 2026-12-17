@@ -8,7 +8,7 @@ import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { getUser, reactivateUser, suspendUser } from "@/api/admin";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/features/auth/context/AuthContext";
 import type { UserDetail } from "@/types/api";
 import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { useLoad } from "@/shared/lib/useLoad";
