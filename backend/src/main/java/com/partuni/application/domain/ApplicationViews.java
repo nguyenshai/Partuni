@@ -1,4 +1,4 @@
-package com.partuni.application;
+package com.partuni.application.domain;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 /** Reads the parts of an application shared by the student and recruiter views (snapshots, history, CV). */
 @Component
-class ApplicationViews {
+public class ApplicationViews {
 
     private final SubmittedInformationRepository submittedInfo;
     private final ApplicationStatusHistoryRepository history;
@@ -32,40 +32,40 @@ class ApplicationViews {
         this.json = json;
     }
 
-    SubmittedInformation info(Application a) {
+    public SubmittedInformation info(Application a) {
         return submittedInfo.findById(a.getId())
                 .orElseThrow(() -> new IllegalStateException("No snapshot for application " + a.getId()));
     }
 
-    Map<String, Object> profile(SubmittedInformation info) {
+    public Map<String, Object> profile(SubmittedInformation info) {
         return read(info.getProfileSnapshot(), new TypeReference<LinkedHashMap<String, Object>>() {});
     }
 
-    List<Map<String, Object>> links(SubmittedInformation info) {
+    public List<Map<String, Object>> links(SubmittedInformation info) {
         return read(info.getPortfolioSnapshot(), new TypeReference<List<Map<String, Object>>>() {});
     }
 
     /** The submitted profile's full name, or null if the snapshot has none. */
-    String applicantName(Application a) {
+    public String applicantName(Application a) {
         return submittedInfo.findById(a.getId())
                 .map(i -> profile(i).get("fullName"))
                 .map(Object::toString)
                 .orElse(null);
     }
 
-    List<HistoryEntry> history(Application a) {
+    public List<HistoryEntry> history(Application a) {
         return history.findByApplicationIdOrderByChangedAtAscIdAsc(a.getId()).stream()
                 .map(h -> new HistoryEntry(h.getStatusTo(), h.getChangedAt(), h.getMessage()))
                 .toList();
     }
 
-    CVVersion cv(Application a) {
+    public CVVersion cv(Application a) {
         return cvs.findById(a.getCvVersionId())
                 .orElseThrow(() -> new IllegalStateException("No CV " + a.getCvVersionId()));
     }
 
     /** The submitted PDF, even if the student later removed it from the library (D3). */
-    CVFile cvFile(Application a) {
+    public CVFile cvFile(Application a) {
         CVVersion cv = cv(a);
         byte[] content = storage.load(cv.getId())
                 .orElseThrow(() -> new IllegalStateException("No stored file for CV " + cv.getId()));

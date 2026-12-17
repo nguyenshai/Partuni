@@ -1,5 +1,12 @@
-package com.partuni.application;
+package com.partuni.application.recruiter;
 
+import com.partuni.application.domain.ApplicationViews;
+import com.partuni.application.domain.SubmittedInformation;
+import com.partuni.application.domain.ApplicationStatusHistoryRepository;
+import com.partuni.application.domain.ApplicationStatusHistory;
+import com.partuni.application.domain.ApplicationStatus;
+import com.partuni.application.domain.ApplicationRepository;
+import com.partuni.application.domain.Application;
 import com.partuni.common.error.BadRequestException;
 import com.partuni.common.error.ConflictException;
 import com.partuni.common.error.NotFoundException;

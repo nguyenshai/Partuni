@@ -1,5 +1,7 @@
-package com.partuni.application;
+package com.partuni.application.student;
 
+import com.partuni.application.domain.ApplicationStatus;
+import com.partuni.application.domain.Application;
 import java.time.Instant;
 import java.util.UUID;
 

@@ -1,4 +1,4 @@
-package com.partuni.application;
+package com.partuni.application.student;
 
 import com.jayway.jsonpath.JsonPath;
 import com.partuni.support.Pdfs;

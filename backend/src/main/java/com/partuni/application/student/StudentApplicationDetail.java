@@ -1,5 +1,7 @@
-package com.partuni.application;
+package com.partuni.application.student;
 
+import com.partuni.application.domain.HistoryEntry;
+import com.partuni.application.domain.ApplicationStatus;
 import com.partuni.job.domain.JobAvailability;
 
 import java.time.Instant;

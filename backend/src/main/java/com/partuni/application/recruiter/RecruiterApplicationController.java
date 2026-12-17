@@ -1,5 +1,7 @@
-package com.partuni.application;
+package com.partuni.application.recruiter;
 
+import com.partuni.application.domain.Pdf;
+import com.partuni.application.domain.ApplicationStatus;
 import com.partuni.common.security.CurrentUser;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

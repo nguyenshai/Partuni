@@ -1,5 +1,7 @@
-package com.partuni.application;
+package com.partuni.application.student;
 
+import com.partuni.application.domain.Pdf;
+import com.partuni.application.domain.ApplicationStatus;
 import com.partuni.common.security.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

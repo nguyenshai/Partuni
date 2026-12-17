@@ -1,5 +1,7 @@
-package com.partuni.application;
+package com.partuni.application.recruiter;
 
+import com.partuni.application.domain.HistoryEntry;
+import com.partuni.application.domain.ApplicationStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

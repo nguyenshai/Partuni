@@ -93,7 +93,7 @@ docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < src/ma
 On the VPS: see steps 4 and 5 of [docs/deployment-vps.md](../docs/deployment-vps.md), which also replaces the passwords above.
 
 ## Package map (`com.partuni`)
-Packages are grouped by feature. Each one holds its own Controller → Service → Repository, plus its entities and DTOs.
+Packages are grouped by feature. Each one holds its own Controller → Service → Repository, plus its entities and DTOs. `job` and `application` are split further: `domain` (entities, repositories, shared rules), `student` and `recruiter` (controller, service, DTOs). `student` and `recruiter` use `domain` and never each other.
 
 | Package | Use cases | Main classes |
 |---|---|---|
@@ -101,8 +101,8 @@ Packages are grouped by feature. Each one holds its own Controller → Service �
 | `profile` | UC03 (entity only so far) | `StudentProfile` |
 | `cv` | UC04 | `CVController`, `CVService`, `CVVersion`, `PdfValidator` |
 | `company` | UC11 | `CompanyController`, `CompanyService`, `Company` |
-| `job` | UC06–UC08, UC12 | `JobController` (`/jobs`), `RecruiterJobController` (`/recruiter/jobs`), `JobService`, `JobPosting`, `JobSpecifications` |
-| `application` | UC09 | `ApplicationController`, `ApplicationService`, `Application`, `SubmittedInformation`, `ApplicationStatusHistory` |
+| `job` | UC06–UC08, UC12 | `domain` (`JobPosting`, `JobAccess`, `JobRepository`), `student` (`JobController` `/jobs`, `StudentJobService`), `recruiter` (`RecruiterJobController` `/recruiter/jobs`, `RecruiterJobService`) |
+| `application` | UC09–UC10, UC13–UC15 | `domain` (`Application`, `SubmittedInformation`, `ApplicationStatusHistory`, `ApplicationViews`), `student` (`ApplicationController`, `ApplicationService`), `recruiter` (`RecruiterApplicationController`, `RecruiterApplicationService`) |
 | `admin` | UC17–UC19 (P2) | – |
 | `health` | – | `HealthController` (`GET /health`) |
 | `common.security` | – | `SecurityConfig` (role by path prefix), `JwtAuthFilter`, `CurrentUser` |

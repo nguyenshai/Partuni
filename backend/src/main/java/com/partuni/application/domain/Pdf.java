@@ -1,4 +1,4 @@
-package com.partuni.application;
+package com.partuni.application.domain;
 
 import com.partuni.cv.CVFile;
 import org.springframework.http.ContentDisposition;
@@ -9,12 +9,12 @@ import org.springframework.http.ResponseEntity;
 import java.nio.charset.StandardCharsets;
 
 /** A submitted CV as a PDF download, the same way as GET /cvs/{id}/download. */
-final class Pdf {
+public final class Pdf {
 
     private Pdf() {
     }
 
-    static ResponseEntity<byte[]> attachment(CVFile file) {
+    public static ResponseEntity<byte[]> attachment(CVFile file) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

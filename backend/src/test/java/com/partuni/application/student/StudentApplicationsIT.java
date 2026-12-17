@@ -1,4 +1,4 @@
-package com.partuni.application;
+package com.partuni.application.student;
 
 import com.partuni.support.FlowIT;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,4 +1,4 @@
-package com.partuni.application;
+package com.partuni.application.domain;
 
 import java.time.Instant;
 
