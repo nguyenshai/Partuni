@@ -26,7 +26,7 @@ Sai email hoặc mật khẩu: server trả 401. Tài khoản bị khóa: 403. M
 
 ## `shared/` chứa gì
 
-- `shared/api/client.ts`: mọi yêu cầu tới server đi qua đây. Chờ tối đa 30 giây, riêng tải CV lên là 90 giây.
+- `shared/api/client.ts`: mọi yêu cầu tới server đi qua đây. Chờ tối đa 30 giây; riêng tải CV lên chỉ hủy khi 90 giây liền không gửi thêm được gì.
 - `shared/api/mocks/`: dữ liệu giả để dựng màn hình khi không có server (`EXPO_PUBLIC_USE_MOCKS=true`).
 - `shared/components/`: nút, ô nhập, băng báo lỗi, khung màn hình.
 - `shared/lib/`: định dạng ngày và tiền, kiểm tra dữ liệu nhập, tải dữ liệu, mở PDF.

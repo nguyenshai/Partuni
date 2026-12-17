@@ -66,3 +66,10 @@
 | Check on a phone or emulator | **skipped** on Trung's instruction |
 
 The class and layout figures in `docs/images/` were not redrawn.
+
+### Deferred from the steps 2-6 review
+- [ ] `ApplicationService.listOwn` would answer 500 instead of 404 if an application's job were missing (cannot happen today).
+- [ ] The snapshot test does not lock the key names or the order of portfolio links.
+- [ ] `ListQueryCountIT` does not count `JdbcTemplate` queries.
+- [ ] `ArchitectureTest` is a text search: it misses `join application` and fully qualified names.
+- [ ] A late upload progress event could restart the timer after the request has ended (harmless).

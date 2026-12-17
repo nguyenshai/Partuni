@@ -12,7 +12,7 @@ Server kiểm tra theo đúng thứ tự này, gặp lỗi đầu tiên thì d�
 Mỗi sinh viên chỉ nộp **một đơn cho một tin**, database chặn việc đó. Bấm nộp hai lần thì lần hai nhận lại đơn của lần một.
 
 ## Nhà tuyển dụng duyệt
-- Chỉ xem được đơn của tin mình đăng. Đơn của người khác trả về "không tìm thấy", để không lộ là nó tồn tại.
+- Chỉ xem được đơn của tin mình đăng. Mở một đơn thuộc tin của người khác thì nhận "không tìm thấy" (404), để không lộ là đơn đó tồn tại. Xem danh sách ứng viên của tin người khác thì nhận "không có quyền" (403).
 - Chỉ quyết định được đơn đang **Pending**, một lần. Hai người bấm cùng lúc thì người sau nhận lỗi 409 và app tải lại trạng thái thật.
 - Trạng thái và dòng lịch sử được lưu cùng một transaction (hoặc cả hai, hoặc không gì cả).
 

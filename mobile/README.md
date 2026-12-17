@@ -29,7 +29,7 @@ Add packages with `npx expo install <package>` so the versions match the SDK.
 Note: the Android release build blocks plain `http://` traffic by default. `app.json` sets `usesCleartextTraffic: true` so the `v0.1.0` APK can reach the laptop backend over `http://`. The phone must be on the same Wi-Fi as the laptop, the laptop's IP must still be `192.168.1.10`, and Windows Firewall must allow inbound TCP 8080. Remove the flag once no build uses the laptop backend over `http://`.
 
 ## Behaviour notes
-- A request is given up after 30 s (90 s for a CV upload) and shows "The server took too long to respond". A 502, 503 or 504 without a message shows "The server is unavailable"; no connection shows "Cannot reach the server".
+- A request is given up after 30 s (a CV upload only after 90 s without sending anything) and shows "The server took too long to respond". A 502, 503 or 504 without a message shows "The server is unavailable"; no connection shows "Cannot reach the server".
 - Error bodies `{message, fields?}` are shown as is: `message` in a red banner, `fields[name]` under the matching input. A failed load shows the message with **Retry**, never an empty list.
 - Any 401 on a signed-in request clears the session and returns to Sign In.
 - The session (`token`, `role`, `userId`) is stored with `expo-secure-store`. Sign out deletes it.
@@ -67,7 +67,7 @@ One folder per feature. Each file in `app/` only re-exports a screen from `src/f
 
 | Folder | Contents |
 |---|---|
-| `shared/api/client.ts` | `request`/`requestWithStatus`: base URL, bearer token, JSON or `FormData` (no manual multipart Content-Type), 30 s timeout (90 s for `FormData`), throws `ApiError {status, message, fields}`, 401 → sign-out |
+| `shared/api/client.ts` | `request`/`requestWithStatus`: base URL, bearer token, JSON or `FormData` (no manual multipart Content-Type), 30 s timeout (`FormData`: 90 s of silence, restarted by upload progress), throws `ApiError {status, message, fields}`, 401 → sign-out |
 | `shared/api/mocks/` | Fake-data mode (`EXPO_PUBLIC_USE_MOCKS=true`): `fixtures.ts` (seed-based sample data) and `index.ts` (`mockRequest`) |
 | `shared/components/` | `Button`, `TextField` (shows its field error), `ErrorBanner` (message + Retry) / `SuccessBanner`, `Screen` / `Loading` / `Card` / `InfoRow`, `StateBadge`, `Choice` (pill selector), `HeaderButton`, `History` (status history list) |
 | `shared/lib/` | `format.ts` (UTC → UTC+07:00, deadline conversion, labels), `validation.ts` (email, password, phone, date, salary, skills), `useLoad.ts` (load on focus with error and retry), `routes.ts` (role homes, header style), `pdf.ts` (`openPdf`) |
