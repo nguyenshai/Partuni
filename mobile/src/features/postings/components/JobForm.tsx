@@ -1,0 +1,108 @@
+import { Text, View } from "react-native";
+import { Choice } from "@/shared/components/Choice";
+import { TextField } from "@/shared/components/TextField";
+import { EMPLOYMENT_TYPES, WORK_ARRANGEMENTS, type EmploymentType, type WorkArrangement } from "@/types/api";
+import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS } from "@/shared/lib/format";
+import type { useJobEditor } from "@/features/postings/hooks/useJobEditor";
+
+type Props = Pick<ReturnType<typeof useJobEditor>, "form" | "set" | "setForm" | "errors"> & { disabled: boolean };
+
+/** The fields of a job posting. */
+export function JobForm({ form, set, setForm, errors, disabled }: Props) {
+  return (
+    <>
+    <TextField testID="jobEditor.title" label="Title *" value={form.title} onChangeText={set("title")} error={errors.title} maxLength={200} editable={!disabled} />
+    <TextField
+      testID="jobEditor.description"
+      label="Description *"
+      value={form.description}
+      onChangeText={set("description")}
+      multiline
+      error={errors.description}
+      editable={!disabled}
+    />
+    <TextField
+      testID="jobEditor.requirements"
+      label="Requirements"
+      value={form.requirements}
+      onChangeText={set("requirements")}
+      multiline
+      error={errors.requirements}
+      editable={!disabled}
+    />
+    <TextField
+      testID="jobEditor.skills"
+      label="Required skills *"
+      value={form.skills}
+      onChangeText={set("skills")}
+      hint="Comma-separated, e.g. Excel, English, Communication"
+      error={errors.skills}
+      editable={!disabled}
+    />
+    <TextField testID="jobEditor.city" label="City or province *" value={form.city} onChangeText={set("city")} error={errors.city} maxLength={100} editable={!disabled} />
+    <Choice<EmploymentType>
+      testID="jobEditor.employmentType"
+      label="Employment type *"
+      value={form.employmentType}
+      onChange={(v) => setForm((f) => ({ ...f, employmentType: v }))}
+      options={EMPLOYMENT_TYPES.map((v) => ({ value: v, label: EMPLOYMENT_LABELS[v] }))}
+      error={errors.employmentType}
+      disabled={disabled}
+    />
+    <Choice<WorkArrangement>
+      testID="jobEditor.workArrangement"
+      label="Work arrangement *"
+      value={form.workArrangement}
+      onChange={(v) => setForm((f) => ({ ...f, workArrangement: v }))}
+      options={WORK_ARRANGEMENTS.map((v) => ({ value: v, label: ARRANGEMENT_LABELS[v] }))}
+      error={errors.workArrangement}
+      disabled={disabled}
+    />
+    <TextField
+      testID="jobEditor.schedule"
+      label="Schedule *"
+      value={form.schedule}
+      onChangeText={set("schedule")}
+      placeholder="e.g. Weekends, 8:00–12:00"
+      error={errors.schedule}
+      maxLength={500}
+      editable={!disabled}
+    />
+    <TextField
+      testID="jobEditor.deadline"
+      label="Deadline *"
+      value={form.deadline}
+      onChangeText={set("deadline")}
+      placeholder="YYYY-MM-DD"
+      hint="Applications close at 23:59 Vietnam time (UTC+7) on this day."
+      error={errors.deadline}
+      editable={!disabled}
+    />
+    <View className="flex-row">
+      <View className="mr-2 flex-1">
+        <TextField
+          testID="jobEditor.salaryMin"
+          label="Salary min (VND/month)"
+          value={form.salaryMin}
+          onChangeText={set("salaryMin")}
+          keyboardType="number-pad"
+          error={errors.salaryMin}
+          editable={!disabled}
+        />
+      </View>
+      <View className="ml-2 flex-1">
+        <TextField
+          testID="jobEditor.salaryMax"
+          label="Salary max (VND/month)"
+          value={form.salaryMax}
+          onChangeText={set("salaryMax")}
+          keyboardType="number-pad"
+          error={errors.salaryMax}
+          editable={!disabled}
+        />
+      </View>
+    </View>
+    <Text className="mb-4 text-xs text-slate-500">* Required to publish. A draft can be saved incomplete.</Text>
+    </>
+  );
+}

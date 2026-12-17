@@ -1,7 +1,7 @@
 import { request } from "@/shared/api/client";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import { listApplications, submittedCvPath } from "@/features/applications/api";
-import { applicantCvPath, decide, getApplicant, listApplicants } from "@/api/recruiterApplications";
+import { applicantCvPath, decide, getApplicant, listApplicants } from "@/features/applicants/api";
 import { getUser, listUsers, reactivateUser, suspendUser } from "@/features/admin/api";
 import type { StudentProfileInput } from "@/types/api";
 

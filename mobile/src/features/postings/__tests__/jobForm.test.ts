@@ -1,4 +1,4 @@
-import { buildInput, EMPTY, publishProblems, type Form } from "@/lib/jobForm";
+import { buildInput, EMPTY, publishProblems, type Form } from "@/features/postings/jobForm";
 
 const complete: Form = {
   title: "Event helper",

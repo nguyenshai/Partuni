@@ -1,4 +1,4 @@
-import { mailtoUrl, MAX_DECISION_MESSAGE, telUrl } from "@/lib/contact";
+import { mailtoUrl, MAX_DECISION_MESSAGE, telUrl } from "@/features/applicants/contact";
 
 describe("contact", () => {
   it("builds a mailto link with the encoded job title as subject", () => {

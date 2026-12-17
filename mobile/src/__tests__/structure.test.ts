@@ -26,7 +26,7 @@ function testIds(): string[] {
   return [...found].sort();
 }
 
-test.failing("routes_areOneLineReExports", () => {
+test("routes_areOneLineReExports", () => {
   const thick = files("app")
     .filter((file) => !file.endsWith("_layout.tsx") && file !== "app/index.tsx")
     .filter((file) => !/^export \{ default \} from "@\/features\/[^"]+";\s*$/.test(read(file)));
