@@ -18,8 +18,8 @@ partuni/
 │       │   ├── profile/          # UC03, portfolio links
 │       │   ├── cv/               # UC04–05
 │       │   ├── company/          # UC11
-│       │   ├── job/              # UC06–08, UC12
-│       │   ├── application/      # UC09–10, UC13–15
+│       │   ├── job/              # UC06–08, UC12: domain/, student/, recruiter/
+│       │   ├── application/      # UC09–10, UC13–15: domain/, student/, recruiter/
 │       │   ├── admin/            # UC17–19 (P2)
 │       │   ├── health/           # GET /health
 │       │   └── common/
@@ -53,11 +53,10 @@ partuni/
 │   │       └── users/index.tsx, [id].tsx     # UC17
 │   ├── assets/images/
 │   └── src/
-│       ├── api/                  # client.ts + one file per resource group; mocks/ = fake-data mode
-│       ├── components/           # Button, TextField, ErrorBanner, Screen, History, ...
-│       ├── context/              # AuthContext
-│       ├── lib/                  # session, format, validation, useLoad, routes, jobForm, profileForm, pdf, contact
-│       └── types/                # api.ts (payloads from api.md)
+│       ├── features/             # one folder per feature: auth, jobs, applications, cvs, profile,
+│       │                         #   company, postings, applicants, admin
+│       │   └── <feature>/        # api.ts, types.ts, screens/, hooks/, components/
+│       └── shared/               # api/ (client, mocks/), components/, lib/, types/
 └── .github/workflows/            # CI later (backend tests, APK build)
 ```
 
@@ -73,16 +72,17 @@ The details of each tier are in [backend/README.md](../backend/README.md) and [m
   - `XService`: business rules, ownership checks and transactions;
   - `XRepository`: a Spring Data JPA interface;
   - entities and DTOs sit next to them in the same package.
+- `job` and `application` are split into `domain/` (entities, repositories, shared rules), `student/` and `recruiter/`. `student/` and `recruiter/` use `domain/` and never each other.
 - To add an endpoint, find its use case in [api.md](api.md), then add it to the package that owns that use case (see the table in `backend/README.md`). Shared concerns go in `common/`.
 - Errors are thrown as exceptions and mapped in `common/error` to `{"message", "fields"}` (`fields` only on 400) with 400, 401, 403, 404 or 409.
 - Tests live in `src/test/java/com/partuni/<feature>/` and are named `XServiceTest` (unit) or `XControllerIT` (integration against a real DB).
 
 **Mobile**
-- `app/` holds route files only. All logic, API calls and state live in `src/`.
-- Each backend resource group has one file in `src/api/`, and API types live in `src/types/`. `EXPO_PUBLIC_USE_MOCKS=true` turns on a development-only fake-data mode in `src/api/mocks/` (P-o, decision record pending). Tests (Jest) sit in `__tests__/` folders next to the code; run `npm test`.
+- `app/` holds route files only; each one re-exports a screen. All logic, API calls and state live in `src/`.
+- Each feature has its own `api.ts`; a type lives in the feature that uses it, or in `src/shared/types/` if several do. `src/shared/` never imports from `src/features/` (the fake data imports types only). `EXPO_PUBLIC_USE_MOCKS=true` turns on a development-only fake-data mode in `src/shared/api/mocks/` (P-o, decision record pending). Tests (Jest) sit in `__tests__/` folders next to the code; run `npm test`.
 - Screens show every failed request with a message and Retry, and never show a failed load as an empty list.
 
 **General**
 - Secrets never go into the repo. Set them as environment variables (Render dashboard, local `.env`). `.env*` is git-ignored. The app's API URL is set in `eas.json`, not `.env` (D14).
-- When the API contract changes, update [api.md](api.md) and `mobile/src/types` in the same change.
+- When the API contract changes, update [api.md](api.md) and the mobile types (`types.ts` in the feature, or `src/shared/types/`) in the same change.
 - Empty folders contain a `.gitkeep`. Delete it once the folder has real files.
