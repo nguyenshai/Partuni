@@ -49,3 +49,8 @@
 - [ ] Opening a CV while the server is down shows "Could not open the CV (502)".
 - [ ] Step 6: old setup still described in `docs/mobile-design.md`, `repository-structure.md`, `decisions.md`, `api.md`, `Repo_and_Release_Links.txt`, `deployment-vps.md`.
 - [ ] Spec §6 lists `context` under `shared/`; `AuthContext` is in `features/auth/`.
+
+### Deferred from the folder-move review (cosmetic)
+- [ ] `shared/types/api.ts` starts with two header comments.
+- [ ] One comment in `ApplyScreen.tsx` is indented wrongly.
+- [ ] `Filter`, `RoleFilter`, `StateFilter` are imported without `type` in three list screens.
