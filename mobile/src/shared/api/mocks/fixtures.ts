@@ -4,7 +4,7 @@ import type { ApplicationStatus, JobAvailability, JobState, PortfolioLink, Role,
 /**
  * Fake data for EXPO_PUBLIC_USE_MOCKS=true. Every ID, name and state comes from docs/test/test-data.md
  * (seed data), so the fake data and the real seeded backend tell the same story. Update this file in
- * the same commit as src/types/api.ts when the contract changes (R2).
+ * the same commit as src/shared/types/api.ts when the contract changes (R2).
  */
 
 const id = (n: number) => `00000000-0000-4000-8000-000000000${n}`;

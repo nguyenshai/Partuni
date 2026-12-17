@@ -158,7 +158,7 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
   }
 
   if (!API_URL || API_URL.includes("<")) {
-    // Empty, or still the "<service-name>" placeholder from eas.json.
+    // Empty, or still an unfilled "<...>" placeholder.
     throw new ApiError(0, "The app is not configured: EXPO_PUBLIC_API_URL is missing or still a placeholder.");
   }
 

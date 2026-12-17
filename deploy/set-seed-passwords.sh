@@ -8,7 +8,7 @@ PSQL="${PSQL:-sudo -u postgres psql -d partuni}"
 
 ask() { # ask VARIABLE LABEL
   local value bytes
-  read -rsp "New $2 password: " value
+  IFS= read -rsp "New $2 password: " value
   echo >&2
   bytes=$(printf '%s' "$value" | wc -c)
   if [ "$bytes" -lt 12 ] || [ "$bytes" -gt 72 ]; then
