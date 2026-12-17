@@ -3,7 +3,6 @@
 -- backend schema: public schema, upper-case enum values, job skills in job_posting_skill.
 -- Run by hand ONCE after the first boot has created the tables (D12); Spring never runs this file.
 --   Local: docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < src/main/resources/db/seed.sql
---   Neon:  paste the whole file into the Neon SQL Editor and run it.
 -- Idempotent: fixed UUIDs and ON CONFLICT DO NOTHING, so running it again changes nothing.
 --
 -- Accounts:

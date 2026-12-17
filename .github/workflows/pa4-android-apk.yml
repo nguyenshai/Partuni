@@ -2,7 +2,7 @@ name: PA4 Android APK
 
 on:
   push:
-    branches: [trung]
+    branches: [trung, rewrite]
     paths:
       - .github/workflows/pa4-android-apk.yml
       - mobile/eas.json
@@ -11,10 +11,10 @@ on:
       profile:
         description: EAS build profile
         type: choice
-        default: preview
+        default: vps-preview
         options:
           - preview
-          - render-preview
+          - vps-preview
 
 permissions:
   contents: read
@@ -29,8 +29,8 @@ jobs:
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
-      BUILD_PROFILE: ${{ inputs.profile || 'render-preview' }}
-      APK_NAME: ${{ inputs.profile == 'preview' && 'PartUni-v0.1.0-lan-rebuild' || 'PartUni-render-preview' }}
+      BUILD_PROFILE: ${{ inputs.profile || 'vps-preview' }}
+      APK_NAME: ${{ inputs.profile == 'preview' && 'PartUni-v0.1.0-lan-rebuild' || 'PartUni-vps-preview' }}
     steps:
       - uses: actions/checkout@v4
         with:

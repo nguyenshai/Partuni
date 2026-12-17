@@ -88,7 +88,7 @@ export default function JobEditor() {
   }
 
   function fail(e: unknown, fieldPrefix?: string) {
-    // No response while creating a new job: the server may still have saved it (e.g. Render cold start).
+    // No response while creating a new job: the server may still have saved it (e.g. the request timed out).
     const maybeCreated = !jobId && e instanceof ApiError && e.status === 0;
     setMessage(
       maybeCreated

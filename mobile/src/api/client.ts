@@ -1,13 +1,14 @@
 import type { ErrorBody } from "@/types/api";
 
-/** Backend base URL, e.g. https://<service-name>.onrender.com (trailing slashes removed). */
+/** Backend base URL, e.g. https://partuni.werfish.site (trailing slashes removed). */
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 /** Fake-data switch for development builds: answers the v1.2 routes from memory (see mocks/). */
 export const USE_MOCKS = process.env.EXPO_PUBLIC_USE_MOCKS === "true";
 
-/** Render's free tier can take about a minute to wake up. */
-const TIMEOUT_MS = 90_000;
+const TIMEOUT_MS = 30_000;
+/** Longer for CV uploads: a 10 MB file on a slow connection needs more than TIMEOUT_MS. */
+const UPLOAD_TIMEOUT_MS = 90_000;
 
 /** Every failure thrown by `request` is an ApiError. `status` 0 means no HTTP response. */
 export class ApiError extends Error {
@@ -73,7 +74,7 @@ function defaultMessage(status: number): string {
     case 502:
     case 503:
     case 504:
-      return "Server is waking up, try again.";
+      return "The server is unavailable. Try again.";
     default:
       return status >= 500 ? "Server error. Please try again." : `Request failed (${status}).`;
   }
@@ -184,7 +185,7 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, TIMEOUT_MS);
+  }, payload instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
 
   let response: RawResponse;
   try {
@@ -196,7 +197,7 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
     throw new ApiError(
       0,
       timedOut
-        ? "Server is waking up, try again."
+        ? "The server took too long to respond. Try again."
         : "Cannot reach the server. Check your internet connection and try again.",
     );
   } finally {

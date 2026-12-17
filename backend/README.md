@@ -47,20 +47,12 @@ scripts/smoke.sh http://localhost:8080          # or https://partuni.werfish.sit
 ```
 It registers a recruiter and a student, publishes a job, uploads a CV, applies, and checks every status code.
 
-## Docker (optional)
-```bash
-docker build -t partuni-backend .
-docker run -p 8080:8080 -e DATABASE_URL=jdbc:postgresql://<host>/<db>?sslmode=require \
-  -e DATABASE_USERNAME=... -e DATABASE_PASSWORD=... -e JWT_SECRET=... partuni-backend
-```
-The image runs with profile `prod`. The VPS does not use Docker: see [docs/deployment-vps.md](../docs/deployment-vps.md).
-
 ## Environment variables
 Set these in `/etc/partuni/partuni.env` on the VPS, or in a local `.env` (never committed):
 
 | Variable | Purpose | Required in prod |
 |---|---|---|
-| `SPRING_PROFILES_ACTIVE` | `local` (default) or `prod` (set by the Docker image and by `deploy/partuni.env.example`) | – |
+| `SPRING_PROFILES_ACTIVE` | `local` (default) or `prod` (set by `deploy/partuni.env.example`) | – |
 | `DATABASE_URL` | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/partuni` (JDBC form, not `postgres://`) | yes |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Database credentials | yes |
 | `JWT_SECRET` | HS256 signing key for the 24 h tokens (D4), **at least 32 characters** | yes |

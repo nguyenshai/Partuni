@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** D5: the PDF bytes live in cv_file_content (bytea) in the same Neon database as the metadata. */
+/** D5: the PDF bytes live in cv_file_content (bytea) in the same PostgreSQL database as the metadata. */
 @Component
 public class DatabaseCVStorage implements CVStorage {
 
