@@ -38,6 +38,7 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       - run: npx --yes expo-doctor
       - run: npm run export:android
   tracking:
