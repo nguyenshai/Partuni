@@ -205,7 +205,7 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
       0,
       timedOut
         ? "The server took too long to respond. Try again."
-        : "Cannot reach the server. Check your internet connection and try again.",
+        : "Cannot reach the server. Check your internet connection, or try again in a few minutes.",
     );
   } finally {
     clearTimeout(timer);

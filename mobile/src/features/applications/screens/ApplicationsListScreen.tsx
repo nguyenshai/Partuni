@@ -7,7 +7,7 @@ import { Card, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import type { ApplicationListItem } from "@/features/applications/types";
 import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
-import { useApplicationsList, Filter } from "@/features/applications/hooks/useApplicationsList";
+import { useApplicationsList, type Filter } from "@/features/applications/hooks/useApplicationsList";
 
 const FILTER_OPTIONS: { value: Filter; label: string }[] = [
   { value: "ALL", label: "All" },

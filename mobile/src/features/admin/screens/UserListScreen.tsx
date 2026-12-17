@@ -10,7 +10,7 @@ import { TextField } from "@/shared/components/TextField";
 import type { AccountState, UserSummary } from "@/features/admin/types";
 import type { Role } from "@/shared/types/api";
 import { formatDate } from "@/shared/lib/format";
-import { useUserList, RoleFilter, StateFilter } from "@/features/admin/hooks/useUserList";
+import { useUserList, type RoleFilter, type StateFilter } from "@/features/admin/hooks/useUserList";
 
 const ROLE_OPTIONS: { value: RoleFilter; label: string }[] = [
   { value: "ALL", label: "All" },

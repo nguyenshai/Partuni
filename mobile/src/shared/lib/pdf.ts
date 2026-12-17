@@ -56,7 +56,7 @@ export async function openPdf(path: string, fileName: string): Promise<void> {
   } catch {
     // A dropped connection can leave a partial file behind.
     await removeQuietly(target);
-    throw new ApiError(0, "Cannot reach the server. Check your internet connection and try again.");
+    throw new ApiError(0, "Cannot reach the server. Check your internet connection, or try again in a few minutes.");
   }
 
   if (result.status !== 200) {

@@ -101,7 +101,7 @@ describe("openPdf", () => {
     const err = await openPdf("/p", "x").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(0);
-    expect(err.message).toBe("Cannot reach the server. Check your internet connection and try again.");
+    expect(err.message).toBe("Cannot reach the server. Check your internet connection, or try again in a few minutes.");
   });
 
   it("openPdf_sharingUnavailable_status0", async () => {
@@ -140,7 +140,7 @@ describe("openPdf cleanup", () => {
     download.mockRejectedValue(new Error("dropped"));
     await expect(openPdf("/p", "x.pdf")).rejects.toMatchObject({
       status: 0,
-      message: "Cannot reach the server. Check your internet connection and try again.",
+      message: "Cannot reach the server. Check your internet connection, or try again in a few minutes.",
     });
   });
 

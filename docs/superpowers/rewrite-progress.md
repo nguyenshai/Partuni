@@ -45,13 +45,13 @@
 
 ### Deferred from the steps 0-1 review
 - [x] (fixed: limit is now 90 s of silence) CV upload limit was 90 s in total, not idle time: a 10 MB file needs about 0.9 Mbit/s.
-- [ ] No test for "401 on a real signed-in request signs out".
-- [ ] No answer from the server can read "Check your internet connection" although the server is down.
+- [x] No test for "401 on a real signed-in request signs out".
+- [x] No answer from the server can read "Check your internet connection" although the server is down.
 - [x] Opening a CV while the server is down shows "Could not open the CV (502)".
 - [ ] Step 6: old setup still described in `docs/mobile-design.md`, `repository-structure.md`, `decisions.md`, `api.md`, `Repo_and_Release_Links.txt`, `deployment-vps.md`.
-- [ ] Spec §6 lists `context` under `shared/`; `AuthContext` is in `features/auth/`.
+- [x] Spec §6 lists `context` under `shared/`; `AuthContext` is in `features/auth/`.
 
 ### Deferred from the folder-move review (cosmetic)
-- [ ] `shared/types/api.ts` starts with two header comments.
-- [ ] One comment in `ApplyScreen.tsx` is indented wrongly.
-- [ ] `Filter`, `RoleFilter`, `StateFilter` are imported without `type` in three list screens.
+- [x] `shared/types/api.ts` starts with two header comments.
+- [x] One comment in `ApplyScreen.tsx` is indented wrongly.
+- [x] `Filter`, `RoleFilter`, `StateFilter` are imported without `type` in three list screens.

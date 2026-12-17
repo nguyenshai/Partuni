@@ -53,7 +53,7 @@ Quy tắc:
 ```
 mobile/app/            chỉ khai báo route, mỗi file trỏ tới một screen
 mobile/src/
-├── shared/            api/client, components, lib, context
+├── shared/            api/client, components, lib, types (AuthContext nằm ở features/auth/)
 └── features/
     └── auth/ jobs/ applications/ cvs/ profile/ company/ postings/ applicants/ admin/
         └── api.ts, types.ts, hooks, components, screens

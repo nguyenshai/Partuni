@@ -35,7 +35,7 @@ export default function ApplyScreen() {
     );
   }
   const { job, cvs, profile } = loaded.data;
-    // Already applied: open the existing application instead (UC08 A4, UC09 A2).
+  // Already applied: open the existing application instead (UC08 A4, UC09 A2).
   if (job.myApplicationId) {
     return (
       <Screen>

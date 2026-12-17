@@ -1,7 +1,5 @@
 // Payload types used by more than one feature, mirroring docs/api.md (contract v1.2).
 
-// Payload types mirroring docs/api.md (contract v1.2) and the backend DTOs.
-
 export type Role = "STUDENT" | "RECRUITER" | "ADMINISTRATOR";
 
 export type EmploymentType = "PART_TIME" | "INTERNSHIP" | "FULL_TIME";
