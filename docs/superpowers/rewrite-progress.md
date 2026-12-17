@@ -12,6 +12,7 @@
 |---|---|---|---|
 | backend `job/JobService.java` | One service serves recruiters and students | Low (structure) | Fixed by the folder move |
 | backend `application/{student,recruiter}/*Service.java` | Lists query the database once or more per row | Medium (slow with many rows) | Step 4 |
+| backend `job/domain/JobRepository.java` | Read the `application` table with its own SQL | Low (structure) | Fixed: `JobApplications` interface |
 | backend `application/student/ApplicationService.java` | Reads `portfolio_link` with its own SQL | Low (structure) | Step 4 |
 | mobile `(recruiter)/jobs/editor.tsx` | Loading, actions and layout in one file of about 400 lines | Low (structure) | Fixed by the folder move |
 

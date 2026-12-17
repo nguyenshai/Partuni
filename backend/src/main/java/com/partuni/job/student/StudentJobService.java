@@ -1,6 +1,7 @@
 package com.partuni.job.student;
 
 import com.partuni.job.domain.JobAccess;
+import com.partuni.job.domain.JobApplications;
 import com.partuni.job.domain.JobDetail;
 import com.partuni.job.domain.JobSearchCriteria;
 import com.partuni.job.domain.JobSpecifications;
@@ -20,11 +21,13 @@ public class StudentJobService {
 
     private final JobRepository jobs;
     private final JobAccess access;
+    private final JobApplications applications;
     private final Clock clock;
 
-    public StudentJobService(JobRepository jobs, JobAccess access, Clock clock) {
+    public StudentJobService(JobRepository jobs, JobAccess access, JobApplications applications, Clock clock) {
         this.jobs = jobs;
         this.access = access;
+        this.applications = applications;
         this.clock = clock;
     }
 
@@ -40,7 +43,7 @@ public class StudentJobService {
     @Transactional(readOnly = true)
     public JobDetail getForStudent(UUID studentId, UUID jobId) {
         JobPosting job = access.getJob(jobId);
-        UUID myApplication = jobs.findApplicationId(studentId, jobId).orElse(null);
+        UUID myApplication = applications.findApplicationId(studentId, jobId).orElse(null);
         return JobDetail.from(job, clock.instant(), access.isOwnerActive(job), myApplication);
     }
 }

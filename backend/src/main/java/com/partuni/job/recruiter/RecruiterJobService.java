@@ -2,6 +2,7 @@ package com.partuni.job.recruiter;
 
 import com.partuni.job.domain.JobInput;
 import com.partuni.job.domain.JobAccess;
+import com.partuni.job.domain.JobApplications;
 import com.partuni.job.domain.JobStatus;
 import com.partuni.job.domain.JobDetail;
 import com.partuni.job.domain.JobRepository;
@@ -14,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +26,15 @@ public class RecruiterJobService {
 
     private final JobRepository jobs;
     private final JobAccess access;
+    private final JobApplications applications;
     private final CompanyService companies;
     private final Clock clock;
 
-    public RecruiterJobService(JobRepository jobs, JobAccess access, CompanyService companies, Clock clock) {
+    public RecruiterJobService(JobRepository jobs, JobAccess access, JobApplications applications,
+                               CompanyService companies, Clock clock) {
         this.jobs = jobs;
         this.access = access;
+        this.applications = applications;
         this.companies = companies;
         this.clock = clock;
     }
@@ -39,12 +42,7 @@ public class RecruiterJobService {
     @Transactional(readOnly = true)
     public List<RecruiterJobSummary> listOwn(UUID recruiterId, JobStatus state) {
         List<JobPosting> own = state == null ? jobs.findOwnedBy(recruiterId) : jobs.findOwnedBy(recruiterId, state);
-        Map<UUID, Long> counts = new HashMap<>();
-        if (!own.isEmpty()) {
-            for (Object[] row : jobs.countApplications(own.stream().map(JobPosting::getId).toList())) {
-                counts.put((UUID) row[0], ((Number) row[1]).longValue());
-            }
-        }
+        Map<UUID, Long> counts = applications.countByJob(own.stream().map(JobPosting::getId).toList());
         Instant now = clock.instant();
         return own.stream().map(j -> RecruiterJobSummary.from(j, now, counts.getOrDefault(j.getId(), 0L))).toList();
     }
