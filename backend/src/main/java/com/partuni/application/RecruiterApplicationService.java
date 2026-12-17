@@ -5,8 +5,8 @@ import com.partuni.common.error.ConflictException;
 import com.partuni.common.error.NotFoundException;
 import com.partuni.cv.CVFile;
 import com.partuni.cv.CVVersion;
-import com.partuni.job.JobPosting;
-import com.partuni.job.JobService;
+import com.partuni.job.domain.JobPosting;
+import com.partuni.job.domain.JobAccess;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -29,17 +29,17 @@ public class RecruiterApplicationService {
     private final ApplicationRepository applications;
     private final ApplicationStatusHistoryRepository history;
     private final ApplicationViews views;
-    private final JobService jobService;
+    private final JobAccess jobAccess;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     public RecruiterApplicationService(ApplicationRepository applications, ApplicationStatusHistoryRepository history,
-                                       ApplicationViews views, JobService jobService,
+                                       ApplicationViews views, JobAccess jobAccess,
                                        PlatformTransactionManager txManager, Clock clock) {
         this.applications = applications;
         this.history = history;
         this.views = views;
-        this.jobService = jobService;
+        this.jobAccess = jobAccess;
         this.tx = new TransactionTemplate(txManager);
         this.clock = clock;
     }
@@ -47,7 +47,7 @@ public class RecruiterApplicationService {
     /** UC13: every job state, closed and expired included. 404 unknown job, 403 another recruiter's. */
     @Transactional(readOnly = true)
     public List<ApplicantSummary> listForJob(UUID recruiterId, UUID jobId, ApplicationStatus status) {
-        jobService.requireOwned(recruiterId, jobId);
+        jobAccess.requireOwned(recruiterId, jobId);
         return applications.findByJobIdOrderBySubmittedAtDescIdAsc(jobId).stream()
                 .filter(a -> status == null || a.getStatus() == status)
                 .map(a -> new ApplicantSummary(a.getId(), views.applicantName(a), a.getSubmittedAt(), a.getStatus()))
@@ -124,7 +124,7 @@ public class RecruiterApplicationService {
     private Application owned(UUID recruiterId, UUID applicationId) {
         Application a = applications.findById(applicationId)
                 .orElseThrow(() -> new NotFoundException("Application not found"));
-        JobPosting job = jobService.getJobAnyState(a.getJobId());
+        JobPosting job = jobAccess.getJobAnyState(a.getJobId());
         if (!job.getCompany().getRecruiterAccountId().equals(recruiterId)) {
             throw new NotFoundException("Application not found");
         }
@@ -132,7 +132,7 @@ public class RecruiterApplicationService {
     }
 
     private RecruiterApplicationDetail detail(Application a) {
-        JobPosting job = jobService.getJobAnyState(a.getJobId());
+        JobPosting job = jobAccess.getJobAnyState(a.getJobId());
         SubmittedInformation info = views.info(a);
         CVVersion cv = views.cv(a);
         return new RecruiterApplicationDetail(a.getId(), a.getJobId(), job.getTitle(), a.getStatus(),

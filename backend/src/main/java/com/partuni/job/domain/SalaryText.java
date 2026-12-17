@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.domain;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -7,7 +7,7 @@ import java.util.Locale;
  * The {@code salary} display string of the PA4 contract v1.1 (VND per month, vi-VN digit grouping),
  * or null when the job has no salary. The app may still format salaryMin/salaryMax itself.
  */
-final class SalaryText {
+public final class SalaryText {
 
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String UNIT = " VND/tháng";
@@ -15,7 +15,7 @@ final class SalaryText {
     private SalaryText() {
     }
 
-    static String format(Long min, Long max) {
+    public static String format(Long min, Long max) {
         if (min == null && max == null) {
             return null;
         }

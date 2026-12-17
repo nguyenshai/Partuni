@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.domain;
 
 import com.partuni.common.error.BadRequestException;
 

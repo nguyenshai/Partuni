@@ -7,8 +7,8 @@ import com.partuni.common.error.NotFoundException;
 import com.partuni.cv.CVFile;
 import com.partuni.cv.CVService;
 import com.partuni.cv.CVVersion;
-import com.partuni.job.JobPosting;
-import com.partuni.job.JobService;
+import com.partuni.job.domain.JobPosting;
+import com.partuni.job.domain.JobAccess;
 import com.partuni.profile.StudentProfile;
 import com.partuni.profile.StudentProfileRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,7 +37,7 @@ public class ApplicationService {
     private final SubmittedInformationRepository submittedInfo;
     private final ApplicationStatusHistoryRepository history;
     private final StudentProfileRepository profiles;
-    private final JobService jobService;
+    private final JobAccess jobAccess;
     private final CVService cvService;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
@@ -47,14 +47,14 @@ public class ApplicationService {
 
     public ApplicationService(ApplicationRepository applications, SubmittedInformationRepository submittedInfo,
                               ApplicationStatusHistoryRepository history, StudentProfileRepository profiles,
-                              JobService jobService, CVService cvService, JdbcTemplate jdbc, ObjectMapper json,
+                              JobAccess jobAccess, CVService cvService, JdbcTemplate jdbc, ObjectMapper json,
                               PlatformTransactionManager txManager, Clock clock,
                               ApplicationViews views) {
         this.applications = applications;
         this.submittedInfo = submittedInfo;
         this.history = history;
         this.profiles = profiles;
-        this.jobService = jobService;
+        this.jobAccess = jobAccess;
         this.cvService = cvService;
         this.jdbc = jdbc;
         this.json = json;
@@ -79,7 +79,7 @@ public class ApplicationService {
 
     private ApplyResult applyInTransaction(UUID studentId, UUID jobId, ApplyRequest request) {
         // 2. the job exists (drafts count as missing)
-        JobPosting job = jobService.getJob(jobId);
+        JobPosting job = jobAccess.getJob(jobId);
         // 3. already applied: return it, even if the job has closed since
         var existing = applications.findByStudentAccountIdAndJobId(studentId, jobId);
         if (existing.isPresent()) {
@@ -87,7 +87,7 @@ public class ApplicationService {
         }
         // 4. the job is open
         Instant now = clock.instant();
-        if (!jobService.isOpen(job, now)) {
+        if (!jobAccess.isOpen(job, now)) {
             throw new ConflictException("This job is no longer accepting applications");
         }
         // 5–6. the CV exists, is the caller's and is still in the library; the cover note fits
@@ -123,9 +123,9 @@ public class ApplicationService {
         return applications.findByStudentAccountIdOrderBySubmittedAtDescIdAsc(studentId).stream()
                 .filter(a -> status == null || a.getStatus() == status)
                 .map(a -> {
-                    JobPosting job = jobService.getJobAnyState(a.getJobId());
+                    JobPosting job = jobAccess.getJobAnyState(a.getJobId());
                     return new ApplicationListItem(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
-                            a.getStatus(), a.getSubmittedAt(), jobService.availability(job, now));
+                            a.getStatus(), a.getSubmittedAt(), jobAccess.availability(job, now));
                 })
                 .toList();
     }
@@ -133,11 +133,11 @@ public class ApplicationService {
     @Transactional(readOnly = true)
     public StudentApplicationDetail getOwn(UUID studentId, UUID applicationId) {
         Application a = owned(studentId, applicationId);
-        JobPosting job = jobService.getJobAnyState(a.getJobId());
+        JobPosting job = jobAccess.getJobAnyState(a.getJobId());
         SubmittedInformation info = views.info(a);
         return new StudentApplicationDetail(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
                 a.getStatus(), a.getSubmittedAt(), a.getCvVersionId(), info.getCoverNote(),
-                jobService.availability(job, clock.instant()), views.cv(a).getDisplayName(),
+                jobAccess.availability(job, clock.instant()), views.cv(a).getDisplayName(),
                 views.profile(info), views.links(info), views.history(a));
     }
 

@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.domain;
 
 import org.junit.jupiter.api.Test;
 

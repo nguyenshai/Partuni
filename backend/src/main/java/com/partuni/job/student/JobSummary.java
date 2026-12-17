@@ -1,5 +1,9 @@
-package com.partuni.job;
+package com.partuni.job.student;
 
+import com.partuni.job.domain.SalaryText;
+import com.partuni.job.domain.WorkArrangement;
+import com.partuni.job.domain.EmploymentType;
+import com.partuni.job.domain.JobPosting;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;

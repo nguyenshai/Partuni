@@ -1,5 +1,8 @@
-package com.partuni.job;
+package com.partuni.job.recruiter;
 
+import com.partuni.job.domain.Visibility;
+import com.partuni.job.domain.JobStatus;
+import com.partuni.job.domain.JobPosting;
 import java.time.Instant;
 import java.util.UUID;
 

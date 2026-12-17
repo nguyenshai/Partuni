@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.recruiter;
 
 import jakarta.validation.constraints.NotNull;
 

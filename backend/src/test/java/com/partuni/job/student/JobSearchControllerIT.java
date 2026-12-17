@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.student;
 
 import com.jayway.jsonpath.JsonPath;
 import com.partuni.support.PostgresIT;

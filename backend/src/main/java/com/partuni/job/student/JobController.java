@@ -1,5 +1,7 @@
-package com.partuni.job;
+package com.partuni.job.student;
 
+import com.partuni.job.domain.JobDetail;
+import com.partuni.job.domain.JobSearchCriteria;
 import com.partuni.common.security.CurrentUser;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -12,10 +14,10 @@ import java.util.UUID;
 @RequestMapping("/jobs")
 public class JobController {
 
-    private final JobService jobService;
+    private final StudentJobService studentJobService;
 
-    public JobController(JobService jobService) {
-        this.jobService = jobService;
+    public JobController(StudentJobService studentJobService) {
+        this.studentJobService = studentJobService;
     }
 
     @GetMapping
@@ -24,11 +26,11 @@ public class JobController {
                                    @RequestParam(required = false) Long salaryMin,
                                    @RequestParam(required = false) Long salaryMax,
                                    @RequestParam(required = false) String skills) {
-        return jobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, skills));
+        return studentJobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, skills));
     }
 
     @GetMapping("/{id}")
     public JobDetail detail(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
-        return jobService.getForStudent(user.accountId(), id);
+        return studentJobService.getForStudent(user.accountId(), id);
     }
 }

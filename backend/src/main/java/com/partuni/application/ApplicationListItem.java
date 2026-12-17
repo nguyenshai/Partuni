@@ -1,6 +1,6 @@
 package com.partuni.application;
 
-import com.partuni.job.JobAvailability;
+import com.partuni.job.domain.JobAvailability;
 
 import java.time.Instant;
 import java.util.UUID;

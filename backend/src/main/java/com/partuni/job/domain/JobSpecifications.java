@@ -1,4 +1,4 @@
-package com.partuni.job;
+package com.partuni.job.domain;
 
 import com.partuni.auth.Account;
 import com.partuni.auth.AccountState;
@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** Filter rules for GET /jobs (api.md, A14). All criteria are combined with AND. */
-final class JobSpecifications {
+public final class JobSpecifications {
 
     private JobSpecifications() {
     }
 
-    static Specification<JobPosting> openMatching(JobSearchCriteria c, Instant now) {
+    public static Specification<JobPosting> openMatching(JobSearchCriteria c, Instant now) {
         return (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
             p.add(isOpen(root, query, cb, now));
