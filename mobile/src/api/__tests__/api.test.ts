@@ -2,7 +2,7 @@ import { request } from "@/shared/api/client";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import { listApplications, submittedCvPath } from "@/features/applications/api";
 import { applicantCvPath, decide, getApplicant, listApplicants } from "@/api/recruiterApplications";
-import { getUser, listUsers, reactivateUser, suspendUser } from "@/api/admin";
+import { getUser, listUsers, reactivateUser, suspendUser } from "@/features/admin/api";
 import type { StudentProfileInput } from "@/types/api";
 
 jest.mock("@/shared/api/client");
