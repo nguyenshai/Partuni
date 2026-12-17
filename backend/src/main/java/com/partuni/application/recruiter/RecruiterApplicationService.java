@@ -55,9 +55,12 @@ public class RecruiterApplicationService {
     @Transactional(readOnly = true)
     public List<ApplicantSummary> listForJob(UUID recruiterId, UUID jobId, ApplicationStatus status) {
         jobAccess.requireOwned(recruiterId, jobId);
-        return applications.findByJobIdOrderBySubmittedAtDescIdAsc(jobId).stream()
+        List<Application> found = applications.findByJobIdOrderBySubmittedAtDescIdAsc(jobId).stream()
                 .filter(a -> status == null || a.getStatus() == status)
-                .map(a -> new ApplicantSummary(a.getId(), views.applicantName(a), a.getSubmittedAt(), a.getStatus()))
+                .toList();
+        Map<UUID, String> names = views.applicantNames(found);
+        return found.stream()
+                .map(a -> new ApplicantSummary(a.getId(), names.get(a.getId()), a.getSubmittedAt(), a.getStatus()))
                 .toList();
     }
 

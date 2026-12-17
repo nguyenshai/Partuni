@@ -9,9 +9,11 @@ import com.partuni.cv.CVVersionRepository;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** Reads the parts of an application shared by the student and recruiter views (snapshots, history, CV). */
 @Component
@@ -45,12 +47,16 @@ public class ApplicationViews {
         return read(info.getPortfolioSnapshot(), new TypeReference<List<Map<String, Object>>>() {});
     }
 
-    /** The submitted profile's full name, or null if the snapshot has none. */
-    public String applicantName(Application a) {
-        return submittedInfo.findById(a.getId())
-                .map(i -> profile(i).get("fullName"))
-                .map(Object::toString)
-                .orElse(null);
+    /** The submitted full names by application id, with one query; absent if a snapshot has none. */
+    public Map<UUID, String> applicantNames(List<Application> applications) {
+        Map<UUID, String> names = new HashMap<>();
+        for (SubmittedInformation info : submittedInfo.findAllById(applications.stream().map(Application::getId).toList())) {
+            Object name = profile(info).get("fullName");
+            if (name != null) {
+                names.put(info.getApplicationId(), name.toString());
+            }
+        }
+        return names;
     }
 
     public List<HistoryEntry> history(Application a) {

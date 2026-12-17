@@ -17,6 +17,7 @@ import com.partuni.cv.CVService;
 import com.partuni.cv.CVVersion;
 import com.partuni.job.domain.JobPosting;
 import com.partuni.job.domain.JobAccess;
+import com.partuni.job.domain.JobAvailability;
 import com.partuni.profile.ProfileService;
 import com.partuni.profile.StudentProfile;
 import com.partuni.profile.StudentProfileRepository;
@@ -128,12 +129,16 @@ public class ApplicationService {
     @Transactional(readOnly = true)
     public List<ApplicationListItem> listOwn(UUID studentId, ApplicationStatus status) {
         Instant now = clock.instant();
-        return applications.findByStudentAccountIdOrderBySubmittedAtDescIdAsc(studentId).stream()
+        List<Application> own = applications.findByStudentAccountIdOrderBySubmittedAtDescIdAsc(studentId).stream()
                 .filter(a -> status == null || a.getStatus() == status)
+                .toList();
+        Map<UUID, JobPosting> jobs = jobAccess.getAllAnyState(own.stream().map(Application::getJobId).toList());
+        Map<UUID, JobAvailability> availability = jobAccess.availabilities(jobs.values(), now);
+        return own.stream()
                 .map(a -> {
-                    JobPosting job = jobAccess.getJobAnyState(a.getJobId());
+                    JobPosting job = jobs.get(a.getJobId());
                     return new ApplicationListItem(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
-                            a.getStatus(), a.getSubmittedAt(), jobAccess.availability(job, now));
+                            a.getStatus(), a.getSubmittedAt(), availability.get(a.getJobId()));
                 })
                 .toList();
     }
