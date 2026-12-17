@@ -66,5 +66,5 @@ Recruiter view (`recruiter@partuni.test`): Software Engineer Intern has 2 applic
 ## 6. Rules for testers
 
 - **Tests that change data** (accept/reject, suspend/reactivate, profile save) change the shared database. Prefer creating your own accounts through `/auth/register` for destructive tests, or note which seed record you used so it can be reset.
-- **Reset:** re-running `seed.sql` does **not** undo changes (`ON CONFLICT DO NOTHING`). To reset, recreate the database (local Docker) or ask Minh to reset Neon.
+- **Reset:** re-running `seed.sql` does **not** undo changes (`ON CONFLICT DO NOTHING`). To reset, recreate the database (local Docker) or recreate it on the VPS ([deployment-vps.md](../deployment-vps.md), step 7).
 - **Dates:** open jobs close on 31/12/2026. After that every job shows EXPIRED and the seed needs new deadlines.

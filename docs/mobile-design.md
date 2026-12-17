@@ -7,7 +7,7 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 - Android APK, package `com.partuni.app`, minimum Android 10 (API 29, set with `expo-build-properties`). This minimum is set separately from `targetSdkVersion`. The app is online-only.
 - UI style: **Option 1 Classic (blue)** from the [UI design](ui-design.md).
 - **Fake-data switch (P-o):** `EXPO_PUBLIC_USE_MOCKS=true` answers the v1.2 endpoints and login from the sample data, for development. Every other path, and every build with the switch off (the default, and `eas.json`), calls the real backend. This replaces the earlier "No mock mode" rule (D16); a decision record is still pending.
-- Build (D14): Expo EAS Build, profile `preview`, produces the APK. The API URL (`EXPO_PUBLIC_API_URL`) is set in `eas.json`, not in `.env`. While it is still the `<service-name>` placeholder, every request fails with "The app is not configured".
+- Build (D14): Expo EAS Build produces the APK. Profile `vps-preview` targets `https://partuni.werfish.site`; profile `preview` targets a backend on the LAN. The API URL (`EXPO_PUBLIC_API_URL`) is set in `eas.json`, not in `.env`. If it is missing, every request fails with "The app is not configured".
 
 ## 1a. What the app implements (v0.1.0 plus Sprint 5)
 
@@ -33,9 +33,9 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 
 Not built: CV rename, day and time-slot filters, paging, UC05, UC18, UC19 and AI matching.
 
-Code in `mobile/src/`: `api/` (`client.ts` plus one file per resource group), `context/AuthContext.tsx`, `lib/` (`session`, `format`, `validation`, `useLoad`, `routes`, `jobForm`, `profileForm`, `pdf`, `contact`), `api/mocks/` (fake-data mode), `components/` (`Button`, `TextField`, `ErrorBanner`, `Screen`, `StateBadge`, `Choice`, `HeaderButton`, `History`) and `types/api.ts`. The class names in §3 map to these files: `ApiClient` → `api/client.ts`, `SessionStore` → `lib/session.ts`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, and each feature service → its file in `api/`.
+Code in `mobile/src/` is grouped by feature ([folder map](giai-thich/02-ban-do-thu-muc.md)): `features/<name>/` holds `api.ts` (server calls), `types.ts`, `screens/` (what is drawn), `hooks/` (loading and actions) and `components/`; `shared/` holds `api/client.ts` and the fake-data mode, `components/`, `lib/` and `types/`. A file in `app/` only re-exports a screen. The class names in §3 map to these files: `ApiClient` → `shared/api/client.ts`, `SessionStore` → `features/auth/session.ts`, `AuthContext` → `features/auth/context/AuthContext.tsx`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, each feature service → that feature's `api.ts`, and `ExternalContactModule` → `features/applicants/contact.ts`.
 
-Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response (timeout after ~90 s, for a Render cold start, or no network). A 401 clears the session and returns to Sign In.
+Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response: a request times out after 30 s, and a CV upload after 90 s without sending anything. A 401 on a signed-in request clears the session and returns to Sign In.
 
 Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline entered as a date means 23:59 Vietnam time that day (`YYYY-MM-DDT16:59:00Z`). Editing a job keeps its saved deadline unless the date is changed.
 
@@ -44,7 +44,7 @@ Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline 
 - Check input before calling the backend: required fields, valid email, PDF type and size (≤ 10 MB).
 - Call the backend over HTTPS with the user's token. Show clear messages with a retry option when a request fails.
 - Keep the login session in secure storage and open the navigation for the user's role.
-- Open the email app or dialer to contact a candidate (UC16, `src/lib/contact.ts`), and let an administrator list, suspend and reactivate accounts (UC17).
+- Open the email app or dialer to contact a candidate (UC16, `src/features/applicants/contact.ts`), and let an administrator list, suspend and reactivate accounts (UC17).
 - P2 (not built): capture CV pages with the camera and build a PDF (UC05).
 
 ![Mobile app internal structure](images/mobile-internal-structure.png)
@@ -59,13 +59,13 @@ Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline 
 | Feature services: `AuthService`, `ProfileService`, `DocumentService`, `JobService`, `ApplicationService`, `CompanyService` | One per backend resource group. They hold the API calls and map responses to app models. |
 | Screens and hooks | For example `ExploreJobsScreen`, `JobDetailsScreen`, `ApplyForJobScreen`, `CVPortfolioScreen`, `JobPostingsScreen`, `JobEditorScreen`, `JobApplicantsScreen`, `ApplicantDetailScreen` |
 | `CameraCaptureModule` (P2) | Captures pages, lets the user reorder or remove them, and builds the PDF that goes through the normal CV upload |
-| `ExternalContactModule` (`lib/contact.ts`, UC16) | Opens the email app or dialer with the candidate's submitted contact details |
+| `ExternalContactModule` (`features/applicants/contact.ts`, UC16) | Opens the email app or dialer with the candidate's submitted contact details |
 
 ## 4. Class diagrams
 
 The four figures cover the key P1 screens, data types and client services for UC01–UC04 and UC06–UC15. A dashed arrow points from the user of a component to the component it depends on.
 
-> **Note:** the figures predate API contract v1.0 and use some older field names (`location`, `requiredSkills`, `skillTags`, `SalaryRangeVnd`, `renameCv`). The current names are in the [diagram name mapping](decisions.md#diagram-name-mapping). In code, the types in `src/types` follow PA4 contract v1.1 (25 Nov) and [api.md](api.md).
+> **Note:** the figures predate API contract v1.0 and use some older field names (`location`, `requiredSkills`, `skillTags`, `SalaryRangeVnd`, `renameCv`). The current names are in the [diagram name mapping](decisions.md#diagram-name-mapping). In code, the types follow [api.md](api.md). The figures also show the layout before the 17 Dec 2026 restructure; the current one is in the [folder map](giai-thich/02-ban-do-thu-muc.md).
 
 ### 4.1 Navigation, authentication and shared API client
 `RootNavigator` picks the route group from the role in `AuthContext`. `AuthContext` handles sign-in and restoring the session. `SessionStore` keeps the token, role and user ID in secure storage. `ApiClient` adds the bearer token to protected calls. `AuthService` calls `POST /auth/register` (201) and `POST /auth/login` (200 with `{token, role, userId}`). The Admin route group `(admin)/` (UC17) is guarded to the ADMINISTRATOR role.

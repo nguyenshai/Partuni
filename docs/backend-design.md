@@ -26,6 +26,8 @@ The request path is: Android client → HTTPS REST → **Controller** → **Serv
 
 ## 3. Modules
 
+Packages are grouped by feature. `job` and `application` are split into `domain` (shared rules and data), `student` and `recruiter`; the last two use `domain` and never each other. A feature asks another feature through its classes and does not read its tables: `job` declares `JobApplications` and `application` implements it. The one exception is the administrator user list, which joins the profile and company tables to search by name. `ArchitectureTest` guards these rules.
+
 | Module | Use cases | Main responsibility |
 |---|---|---|
 | Authentication & Access | UC01–UC02 | Register Student or Recruiter accounts, authenticate, and provide identity, role and account-state checks |
@@ -40,20 +42,20 @@ The request path is: Android client → HTTPS REST → **Controller** → **Serv
 
 | Kind | Classes |
 |---|---|
-| Controllers | `AuthController`, `ProfileController`, `CVController`, `CompanyController`, `JobController` (`/jobs`), `RecruiterJobController` (`/recruiter/jobs`), `ApplicationController`, `HealthController` (+ `AdminController` in P2) |
-| Services | `AuthService`, `JwtService`, `ProfileService`, `CVService`, `CompanyService`, `JobService`, `ApplicationService` |
-| Domain | `Account`, `CurrentProfile`, `PortfolioLink`, `Company`, `CVVersion`, `JobPosting`, `Application`, `SubmittedInformation`, `ApplicationStatusHistory` |
+| Controllers | `AuthController`, `ProfileController`, `CVController`, `CompanyController`, `JobController` (`/jobs`), `RecruiterJobController` (`/recruiter/jobs`), `ApplicationController`, `RecruiterApplicationController`, `AdminUserController`, `HealthController` |
+| Services | `AuthService`, `JwtService`, `ProfileService`, `CVService`, `CompanyService`, `StudentJobService`, `RecruiterJobService`, `ApplicationService`, `RecruiterApplicationService`, `AdminUserService` |
+| Domain | `Account`, `StudentProfile`, `Company`, `CVVersion`, `JobPosting`, `Application`, `SubmittedInformation`, `ApplicationStatusHistory`, `AccountStateChange` |
 | Enumerations | `Role` (STUDENT, RECRUITER, ADMINISTRATOR*), `ApplicationStatus` (PENDING, ACCEPTED, REJECTED), `JobStatus` (DRAFT, PUBLISHED, CLOSED), `Visibility` (VISIBLE, HIDDEN) |
-| Repositories | `AccountRepository`, `CurrentProfileRepository`, `PortfolioLinkRepository`, `CompanyRepository`, `CVVersionRepository`, `JobRepository`, `ApplicationRepository`, `ApplicationStatusHistoryRepository` |
+| Repositories | `AccountRepository`, `StudentProfileRepository`, `CompanyRepository`, `CVVersionRepository`, `JobRepository`, `ApplicationRepository`, `SubmittedInformationRepository`, `ApplicationStatusHistoryRepository`, `AccountStateChangeRepository` |
 | Storage | `CVStorage` (interface), implemented by `DatabaseCVStorage` (stores the bytes in table `cv_file_content`) |
 
 \* The domain class diagram shows only Student and Recruiter. ADMINISTRATOR is added for P2 and is never granted by public registration.
 
 ## 4. Domain model
 
-`CurrentProfile` corresponds to the `StudentProfile` table in the [ER model](database.md).
+`CurrentProfile` in the diagrams is the `StudentProfile` class and table in the [ER model](database.md).
 
-> **Note:** the three class diagrams predate API contract v1.0. For example, they use `location`, `salaryInfo`, `visible: boolean`, `active: boolean`, `availableInLibrary`, `academicBackground` and `projects`. The current names are in the [diagram name mapping](decisions.md#diagram-name-mapping), and the entity columns are in [database.md](database.md).
+> **Note:** the three class diagrams predate API contract v1.0. For example, they use `location`, `salaryInfo`, `visible: boolean`, `active: boolean`, `availableInLibrary`, `academicBackground` and `projects`. The current names are in the [diagram name mapping](decisions.md#diagram-name-mapping), and the entity columns are in [database.md](database.md). The diagrams also predate the 17 Dec 2026 package split.
 
 ![Backend class diagram – domain model](images/backend-class-1-domain-model.png)
 
@@ -135,7 +137,7 @@ The Backend Design Draft refers to five rule diagrams (D1–D5): Application Sta
 | Recruiter application view or decision | The recruiter owns the application's job. A decision also requires the current status to be Pending. |
 | Submitted PDF | The application-level permission is rechecked on every download. A client-supplied file key never grants access. |
 
-**Resolved (D5):** the app uploads the PDF to the backend as multipart. The backend stores the bytes in PostgreSQL (table `cv_file_content`, behind `CVStorage`). For downloads, the backend checks permission and then returns the PDF file itself. There is no public or signed link. Cloudinary was dropped: Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB, and moving to another store later only needs a new `CVStorage` implementation.
+**Resolved (D5):** the app uploads the PDF to the backend as multipart. The backend stores the bytes in PostgreSQL (table `cv_file_content`, behind `CVStorage`). For downloads, the backend checks permission and then returns the PDF file itself. There is no public or signed link. Moving to another store later only needs a new `CVStorage` implementation.
 
 ## 7. Persistence and CV storage
 
@@ -195,8 +197,8 @@ When tests run, record the environment, sample data, actual results and unresolv
 | Decision correction | **Resolved:** Accepted and Rejected are final (BR10) |
 | Snapshot and CV library representation | **Resolved:** JSONB snapshot table plus `CVVersion.archived_at` for library removal (ER model) |
 | Search semantics | **Resolved:** title, company and description, with city, salary and skills filters (D7). Schedule filters and paging are still to come. |
-| Providers and deployment | **Resolved:** Render Free (Docker, Singapore, `/health`), Neon for data and CV files (D5, D13) |
+| Providers and deployment | **Resolved:** a VPS with Caddy, systemd and PostgreSQL, which also holds the CV files (D5, D21, [deployment-vps.md](deployment-vps.md)) |
 | File and record consistency | **Resolved:** the CV row and its bytes are in the same database and written in one transaction, so there are no unreferenced files to clean up (D5) |
-| Concurrency | **Resolved for UC09:** `UNIQUE (student_account_id, job_id)`, and a retry returns the existing application. **Open for UC15:** `Application.version_no` is ready for optimistic locking. |
-| Audit/decision history display | **Open:** how much of the actor, time and message history the UI shows |
-| UC13–UC15 endpoints | **Open:** not in API contract v1.0 |
+| Concurrency | **Resolved:** `UNIQUE (student_account_id, job_id)` for applying, and a retry returns the existing application; optimistic locking (`Application.version_no`) for decisions, so a second one gets 409 |
+| Audit/decision history display | **Resolved:** status, time and message are shown (api.md v1.2) |
+| UC13–UC15 endpoints | **Resolved:** in API contract v1.2 |

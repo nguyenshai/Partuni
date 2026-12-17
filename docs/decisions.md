@@ -81,6 +81,8 @@ Taken while building UC09 and UC12 end to end.
 |---|---|---|
 | D21 | The backend and PostgreSQL run on a **VPS** at `https://partuni.werfish.site` (Caddy, systemd, no Docker). This replaces Render (D13) and Neon (the database named in D5 and D16). CV files stay in PostgreSQL. See [deployment-vps.md](deployment-vps.md). | The Render and Neon free tiers were too limited for the demo |
 
+**Retired preview (record moved from `Repo_and_Release_Links.txt`):** `https://partuni-backend.onrender.com`, preview APK from [this run](https://github.com/nguyenshai/Partuni/actions/runs/46252409904), built from `trung` at commit bb4fb9f. Health, registration and login answered correctly from outside. The submitted Galaxy A15 results used the LAN APK, not this preview.
+
 ## API v1.1 amendments (approved)
 These amendments were approved on 24 Nov 2026 after a documentation review. They override v1.0 where the two differ. Inform Hải of them as the owner of the contract.
 

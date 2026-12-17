@@ -22,7 +22,7 @@ For environments without Docker, JDK 21 can run the same tests against an isolat
 ```bash
 ./mvnw -Dpartuni.test.database=embedded verify
 ```
-This mode downloads platform-specific test binaries, requires a non-root OS user, and uses no Neon credentials. The default command still uses Docker/Testcontainers. Mockito is started as a Java agent so tests also work where dynamic attach is disabled.
+This mode downloads platform-specific test binaries, requires a non-root OS user, and uses no shared database. The default command still uses Docker/Testcontainers. Mockito is started as a Java agent so tests also work where dynamic attach is disabled.
 
 - Docker must be running for the default mode. Integration tests (`*IT`) run against a real PostgreSQL started by Testcontainers; unit tests are `*Test`.
 - Verified locally on 28 Nov 2026 on Windows with Temurin JDK 21.0.13.1: **169 tests, 0 failures, 0 errors, 0 skipped**, using `sh mvnw -Dpartuni.test.database=embedded verify`; JAR packaging passed. In PowerShell, quote the `-Dpartuni.test.database=embedded` argument. Docker/Testcontainers mode and `scripts/smoke.sh` were not run in this verification.
@@ -38,7 +38,9 @@ This mode downloads platform-specific test binaries, requires a non-root OS user
 | `RecruiterJobControllerIT`, `JobPostingTest`, `SalaryTextTest` | Draft, publish, close, reopen, edit, delete; another recruiter's job (UC12) |
 | `JobSearchControllerIT`, `JobSearchCriteriaTest` | Search and filters, job details (UC06–UC08) |
 | `CVControllerIT`, `CVServiceTest`, `CVUploadAtomicityIT`, `OversizeUploadIT`, `PdfValidatorTest` | CV list, upload, remove, download, PDF checks, 10 MB limit (UC04) |
-| `ApplicationControllerIT` | Apply, duplicate apply, closed or expired jobs (UC09) |
+| `ApplicationControllerIT`, `StudentApplicationsIT`, `RecruiterApplicationControllerIT` | Apply, duplicate and closed jobs (UC09); my applications (UC10); view and decide (UC13–UC15) |
+| `ProfileControllerIT`, `AdminUserControllerIT` | Profile and portfolio links (UC03); suspend and reactivate (UC17) |
+| `ArchitectureTest`, `ListQueryCountIT` | Feature boundaries; application lists use a fixed number of queries |
 | `GlobalExceptionHandlerIT` | Error body format `{message, fields?}` |
 | `CorsIT` | Browser pre-request check (CORS) from the Expo web origins |
 
@@ -50,7 +52,7 @@ scripts/smoke.sh http://localhost:8080      # or https://partuni.werfish.site
 It registers a new recruiter and student, publishes a job, uploads a CV and applies, and stops at the first wrong status code. Run it in Git Bash on Windows.
 
 ### Mobile
-There are no automated UI tests. These checks must pass before a release (from `mobile/`):
+There are no automated UI tests; `structure.test.ts` checks that route files only re-export a screen and that no `testID` changed. These checks must pass before a release (from `mobile/`):
 ```bash
 npm run typecheck                    # npx tsc --noEmit, expect 0 errors
 npm test -- --runInBand              # Sprint 5 mobile unit tests

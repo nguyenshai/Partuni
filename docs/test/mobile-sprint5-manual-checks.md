@@ -1,6 +1,6 @@
 # Mobile Sprint 5: manual checks
 
-These checks need a person with a phone or emulator. Run them with `EXPO_PUBLIC_USE_MOCKS=false`, first against a local backend (`main` with the seed data), then against Render. Accounts and IDs are in [test-data.md](test-data.md).
+These checks need a person with a phone or emulator. Run them with `EXPO_PUBLIC_USE_MOCKS=false`, first against a local backend with the seed data, then against the VPS. Accounts and IDs are in [test-data.md](test-data.md).
 
 ## Task 5: student profile and apply review (student@partuni.test)
 - [ ] Edit the phone number, save, reopen the profile: the value is kept.

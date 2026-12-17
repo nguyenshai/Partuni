@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import java.io.IOException;
 
-/** Opt-in real PostgreSQL for development environments without Docker. Never uses Neon. */
+/** Opt-in real PostgreSQL for development environments without Docker. Never uses a shared database. */
 @TestConfiguration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "partuni.test.database", havingValue = "embedded")
 public class EmbeddedPostgresConfiguration {

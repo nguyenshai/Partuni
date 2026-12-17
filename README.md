@@ -15,7 +15,7 @@ PartUni is an Android recruitment app. It helps university students find part-ti
 | Item | State |
 |---|---|
 | Phase | Construction (Sprint 4: 16–29 Nov 2026, PA4) |
-| First release | `v0.1.0`: GitHub tag + APK, planned for 25 Nov 2026. If the backend is not live on Render by 17:00 on 25/11, v0.1.0 ships in **mock-data mode** and real backend integration moves to `v0.2.0`. |
+| First release | `v0.1.0`: GitHub tag + APK, released. It was tested against a backend on the team laptop over Wi-Fi. The hosted backend is now a VPS ([deployment-vps.md](docs/deployment-vps.md)). |
 | PA4 focus | Two main use cases, **UC12 Manage job postings** and **UC09 Apply for job**, plus the supporting UC01, UC02, UC04 and UC06–UC08 |
 | PA4 schedule | Integration done before 25/11 → release 25/11 → tests 26–27/11 → packaging 28/11 → submission 29/11 |
 

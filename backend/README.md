@@ -67,7 +67,7 @@ CV files live in `cv_file_content (cv_version_id, content bytea)`, one row per u
 Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist (see below).
 
 ## Seed data
-`src/main/resources/db/seed.sql` fills a database with demo accounts, jobs, CVs and one application. The data comes from Minh's Neon initialization script (real job listings collected on 26 Nov 2026), converted to this schema (decision D20). Spring never runs it: load it by hand **once, after the first boot** has created the tables. It is idempotent (fixed UUIDs, `ON CONFLICT DO NOTHING`), so running it again changes nothing.
+`src/main/resources/db/seed.sql` fills a database with demo accounts, jobs, CVs and one application. The data comes from Minh's initialization script (real job listings collected on 26 Nov 2026), converted to this schema (decision D20). Spring never runs it: load it by hand **once, after the first boot** has created the tables. It is idempotent (fixed UUIDs, `ON CONFLICT DO NOTHING`), so running it again changes nothing.
 
 | Email | Password | Role | State | Notes |
 |---|---|---|---|---|

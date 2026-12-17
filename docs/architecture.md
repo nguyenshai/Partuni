@@ -2,7 +2,7 @@
 
 Source: *PartUni Software Architecture Document (SAD) v0.4, 15 Nov 2026*. Provider, authentication and API details are updated from the PA4 decisions ([decisions.md](decisions.md)).
 
-PA4 baseline: [v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0), commit `281d75a` on `trung`. The APK tested on 29 November uses the real Spring Boot API and seeded PostgreSQL on the test laptop over Wi-Fi. The hosted deployment is a VPS (D21, 17 December), which replaces the earlier Render and Neon plan.
+PA4 baseline: [v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0), commit `281d75a` on `trung`. The APK tested on 29 November uses the real Spring Boot API and seeded PostgreSQL on the test laptop over Wi-Fi. The hosted deployment is a VPS (D21, 17 December), which replaces the earlier cloud plan (see [decisions.md](decisions.md)).
 
 Related: [backend-design.md](backend-design.md) · [mobile-design.md](mobile-design.md) · [database.md](database.md) · [api.md](api.md)
 
@@ -37,7 +37,7 @@ The architecture covers the Android app, REST API, PostgreSQL and private CV sto
 
 ## 3. Use-case model
 
-The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-and-use-cases.md#3-use-case-diagrams). The table maps the requirements baseline to implemented and planned modules. UC03, UC05, the standalone UC10 list and UC13–UC19 are deferred in v0.1.0.
+The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-and-use-cases.md#3-use-case-diagrams). The table maps the requirements baseline to implemented and planned modules. v0.1.0 did not include UC03, UC10 as a list, or UC13–UC17; they were added in Sprint 5. UC05, UC18 and UC19 are not built.
 
 | UC | Use case | Pri. | Actor | Mobile module | Backend module |
 |---|---|---|---|---|---|
@@ -46,20 +46,20 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 | UC03 | Manage student profile | P1 | Student | student profile | ProfileController, ProfileService |
 | UC04 | Manage CV and portfolio | P1 | Student | CV and portfolio | CVController, CVService, CVStorage |
 | UC05 | Scan CV (photo capture) | P2 | Student | CV and portfolio, camera capture | CVController (same upload as UC04) |
-| UC06 | Search jobs | P1 | Student | explore jobs | JobController, JobService |
-| UC07 | Filter jobs | P1 | Student | explore jobs | JobController, JobService |
-| UC08 | View job details | P1 | Student | job details | JobController, JobService |
+| UC06 | Search jobs | P1 | Student | explore jobs | JobController, StudentJobService |
+| UC07 | Filter jobs | P1 | Student | explore jobs | JobController, StudentJobService |
+| UC08 | View job details | P1 | Student | job details | JobController, StudentJobService |
 | UC09 | Apply for job | P1 | Student | apply for job | ApplicationController, ApplicationService, CVService |
 | UC10 | View application status | P1 | Student | my applications | ApplicationController, ApplicationService |
 | UC11 | Manage company profile | P1 | Recruiter | company profile | CompanyController, CompanyService |
-| UC12 | Manage job postings | P1 | Recruiter | job postings | JobController, JobService |
-| UC13 | View applications of a job | P1 | Recruiter | applicants | ApplicationController, ApplicationService |
-| UC14 | Review candidate profile and CV | P1 | Recruiter | applicants | ApplicationController, ApplicationService, CVService |
-| UC15 | Update application status | P1 | Recruiter | applicants | ApplicationController, ApplicationService |
+| UC12 | Manage job postings | P1 | Recruiter | job postings | RecruiterJobController, RecruiterJobService |
+| UC13 | View applications of a job | P1 | Recruiter | applicants | RecruiterApplicationController, RecruiterApplicationService |
+| UC14 | Review candidate profile and CV | P1 | Recruiter | applicants | RecruiterApplicationController, RecruiterApplicationService |
+| UC15 | Update application status | P1 | Recruiter | applicants | RecruiterApplicationController, RecruiterApplicationService |
 | UC16 | Contact candidate | P2 | Recruiter | external contact (email/phone intents) | none (uses the contact data from UC14) |
-| UC17 | Manage users | P2 | Administrator | admin | AdminController, AdminService |
-| UC18 | Moderate job postings | P2 | Administrator | admin | AdminController, AdminService |
-| UC19 | Verify company account | P2 | Administrator | admin | AdminController, AdminService |
+| UC17 | Manage users | P2 | Administrator | admin | AdminUserController, AdminUserService |
+| UC18 | Moderate job postings | P2 | Administrator | not built | not built |
+| UC19 | Verify company account | P2 | Administrator | not built | not built |
 
 ## 4. Logical view
 
@@ -74,7 +74,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - The app and the backend can be built in parallel around a stable REST contract.
 - Each tier can change on its own. For example, CV storage sits behind the `CVStorage` interface, so a different store only needs a new implementation.
 
-**Rejected alternative:** microservices. Their deployment and communication overhead is not worth it for a four-person team with one release on free tiers. Instead, there is a single backend with clear internal modules.
+**Rejected alternative:** microservices. Their deployment and communication overhead is not worth it for a four-person team with one release on a small server. Instead, there is a single backend with clear internal modules.
 
 ![Architecture overview](images/architecture-overview.png)
 
@@ -105,7 +105,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - Passwords are stored only as salted hashes.
 - Login returns a **JWT** that is valid for **24 hours**, with no refresh token. Logout deletes the token on the device. An invalid or expired token returns **401**, and the app goes back to Sign In. A locked account gets **403** at login.
 - There are three roles: Student, Recruiter and Administrator. Administrator accounts cannot be created through public registration.
-- The security filter validates the token and role. Services check ownership, including recruiters' own job postings and students' own applications. Recruiter access to applicants is deferred in v0.1.0.
+- The security filter validates the token and role. Services check ownership, including recruiters' own job postings, the applications to them and students' own applications.
 - Suspended accounts cannot log in. The tagged APK permits HTTP to the test laptop on the LAN. The VPS endpoint uses HTTPS.
 - CV downloads: the backend checks permission and then returns the PDF file itself (`application/pdf`). The app never gets a link to the file.
 
@@ -152,8 +152,9 @@ Setup, checks and rollback: [deployment-vps.md](deployment-vps.md).
 ## 6. Implementation and folder structure
 
 ```text
-mobile/app/                     Expo Router auth, student and recruiter screens
-mobile/src/                     API, components, session, utilities and types
+mobile/app/                     Expo Router routes; each file re-exports a screen
+mobile/src/features/            One folder per feature (screens, hooks, API calls, types)
+mobile/src/shared/              Components, API client, helpers and shared types
 mobile/assets/                  Android images and icons
 mobile/app.json, mobile/eas.json Android and preview APK configuration
 backend/src/main/java/           Feature packages and shared services
@@ -163,7 +164,7 @@ backend/scripts/                 Local API smoke test
 docs/                            Requirements, API contract and developer guides
 ```
 
-See [repository-structure.md](repository-structure.md) for the full tree. CI and tracking tooling are on `thai/pa4-tracking`.
+See [repository-structure.md](repository-structure.md) for the full tree and the [folder map](giai-thich/02-ban-do-thu-muc.md) for where each feature lives. The figures in this document show the design before the 17 Dec 2026 restructure.
 
 ## 7. Future extension: AI job matching
 

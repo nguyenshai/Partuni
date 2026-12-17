@@ -3,7 +3,7 @@
 Sources: *PartUni ER Model (Sprint 3)* and *SAD v0.4 §4.3–4.4*. The `JobPosting` columns are updated to match the [API contract](api.md) (see the note below).
 
 ## 1. Responsibilities
-- PostgreSQL (hosted on **Neon**) stores accounts, profiles, jobs, applications, status history, CV metadata and the CV PDF bytes.
+- PostgreSQL (on the VPS, see [deployment-vps.md](deployment-vps.md)) stores accounts, profiles, jobs, applications, status history, CV metadata and the CV PDF bytes.
 - The schema comes from `backend/src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS`), which runs on every backend start; Hibernate `ddl-auto=update` then adds anything missing (D12). There is no migration tool.
 - Records stay consistent through primary keys, foreign keys and unique constraints.
 - Only the backend accesses the database, through JDBC/JPA over TLS.
@@ -92,19 +92,19 @@ P2 records are not modelled yet: company verification requests and posting moder
 - **Restricted values:** role, account state, application status, publication state and visibility are enumerations.
 
 ## 6. Private file storage (`cv_file_content`)
-- Stores student CV PDFs, including PDFs built by the P2 photo capture, in the table `cv_file_content (cv_version_id, content bytea)` in the same Neon database (D5).
+- Stores student CV PDFs, including PDFs built by the P2 photo capture, in the table `cv_file_content (cv_version_id, content bytea)` in the same database (D5).
 - The `cv_version` row and its content row are written in one transaction, so a failed upload leaves no CV row. `private_object_key` is `cv_file_content/<id>`.
 - Content rows are never changed or deleted. Removing a CV from the library only sets `archived_at`, so the file of every submitted application stays available to the authorized recruiter.
 - Only the backend reads and writes the storage. Downloads go through a backend permission check, then the backend returns the PDF itself. The app never gets a link to the file.
 - The backend checks the file type and the 10 MB size limit before storing a file.
-- Why the database: Render Free has no persistent disk, and Cloudinary's free plan blocks PDF delivery by default. Tens of PDFs fit in Neon's 0.5 GB.
+- Why the database: the files are small (tens of PDFs), and one store keeps the file and its row in one transaction and one backup.
 - Storage sits behind the backend `CVStorage` interface (`DatabaseCVStorage`), so moving to another store later only needs a new implementation.
 
 ## 7. Seed data (PA4 test environment)
 
-The seed file is **`backend/src/main/resources/db/seed.sql`** (written and tested on local Postgres on 26 Nov). Run it by hand once, after the backend's first boot has created the tables (D12): paste it into the Neon SQL Editor, or locally `docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < backend/src/main/resources/db/seed.sql`. Spring never runs it. It uses fixed UUIDs and `ON CONFLICT DO NOTHING`, so running it again changes nothing.
+The seed file is **`backend/src/main/resources/db/seed.sql`** (written and tested on local Postgres on 26 Nov). Run it by hand once, after the backend's first boot has created the tables (D12): on the VPS follow [deployment-vps.md](deployment-vps.md), step 5, or locally `docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < backend/src/main/resources/db/seed.sql`. Spring never runs it. It uses fixed UUIDs and `ON CONFLICT DO NOTHING`, so running it again changes nothing.
 
-The data comes from Minh's Neon initialization script (real job listings collected on 26 Nov 2026). It was converted to this schema by reading his `partuni` schema on Neon (D20): enum values in upper case, `skills` arrays into `job_posting_skill`, the CV PDFs unchanged (same SHA-256), and the application status `Submitted` as `PENDING`.
+The data comes from Minh's initialization script (real job listings collected on 26 Nov 2026). It was converted to this schema by reading his `partuni` schema (D20): enum values in upper case, `skills` arrays into `job_posting_skill`, the CV PDFs unchanged (same SHA-256), and the application status `Submitted` as `PENDING`.
 
 Accounts:
 
@@ -124,6 +124,3 @@ Other rows: 2 CV versions with their PDF bytes, and 1 PENDING application from t
 
 Tested on 26 Nov 2026 on an empty local Postgres 16: the backend booted, the seed loaded twice without error, and API checks passed (logins and the 403 for the suspended account, 25 listed jobs, Vietnamese city filter, CV downloads byte-identical, apply, and draft → publish → close → reopen → edit).
 
-**Neon state (26 Nov):** Minh's script is loaded in the separate schema `partuni`, which the backend does not use. The backend uses `public`, which is still empty.
-
-Still to do on Neon: after the first Render boot creates the tables in `public`, load this seed; decide with Minh whether to drop the `partuni` schema; and test storing and reading a 10 MB PDF in `cv_file_content`.

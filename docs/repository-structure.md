@@ -8,9 +8,10 @@ partuni/
 ├── .gitignore
 ├── docs/                         # project documentation (this folder)
 │   └── images/                   # figures used by the docs
-├── backend/                      # Java 21 · Spring Boot 3.5 · Maven → Docker → Render
+├── deploy/                       # systemd, Caddy and PostgreSQL files for the VPS
+├── backend/                      # Java 21 · Spring Boot 3.5 · Maven → jar on the VPS
 │   ├── README.md
-│   ├── pom.xml, mvnw, Dockerfile
+│   ├── pom.xml, mvnw
 │   ├── scripts/smoke.sh          # API smoke test: scripts/smoke.sh <base-url>
 │   └── src/
 │       ├── main/java/com/partuni/
@@ -57,12 +58,10 @@ partuni/
 │       │                         #   company, postings, applicants, admin
 │       │   └── <feature>/        # api.ts, types.ts, screens/, hooks/, components/
 │       └── shared/               # api/ (client, mocks/), components/, lib/, types/
-└── .github/workflows/            # CI later (backend tests, APK build)
+└── .github/workflows/            # CI (backend and mobile tests), APK build
 ```
 
 The details of each tier are in [backend/README.md](../backend/README.md) and [mobile/README.md](../mobile/README.md).
-
-> **Current state (26 Nov):** all work is on branch `trung` of the local repository (D17). There is no GitHub remote yet. The backend is committed; the mobile app is ready to commit.
 
 ## Conventions
 
@@ -83,6 +82,6 @@ The details of each tier are in [backend/README.md](../backend/README.md) and [m
 - Screens show every failed request with a message and Retry, and never show a failed load as an empty list.
 
 **General**
-- Secrets never go into the repo. Set them as environment variables (Render dashboard, local `.env`). `.env*` is git-ignored. The app's API URL is set in `eas.json`, not `.env` (D14).
+- Secrets never go into the repo. Set them as environment variables (`/etc/partuni/partuni.env` on the VPS, local `.env`). `.env*` is git-ignored. The app's API URL is set in `eas.json`, not `.env` (D14).
 - When the API contract changes, update [api.md](api.md) and the mobile types (`types.ts` in the feature, or `src/shared/types/`) in the same change.
 - Empty folders contain a `.gitkeep`. Delete it once the folder has real files.

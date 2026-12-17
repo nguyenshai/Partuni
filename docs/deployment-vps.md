@@ -27,7 +27,7 @@ Continue only if:
 - `available` memory is at least 600 MB, or will be after lowering Minecraft's `-Xmx` by 512 MB;
 - the system is Ubuntu 22.04 or newer.
 
-If memory is too small, stop: keep the database on Neon instead (approach B in the design).
+If memory is too small, stop: this server cannot take PartUni as it is.
 
 ## 2. Add swap as a safety net
 

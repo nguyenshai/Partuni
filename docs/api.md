@@ -17,7 +17,7 @@ Backend, mobile and test work in parallel against this document. Report any furt
 **Additive extensions.** Some fields and codes are returned by the backend but are not in Hải's contract. They are marked *(extension)* below. The mobile app may ignore them safely; nothing in Hải's contract depends on them.
 
 ## 1. Conventions
-- **Base URL:** `https://<service-name>.onrender.com`. All traffic uses HTTPS.
+- **Base URL:** `https://partuni.werfish.site` on the VPS. All traffic there uses HTTPS. For local development see [TEST.md](TEST.md).
 - **Format:** request and response bodies are JSON, except the CV upload (`multipart/form-data`) and the CV download (`application/pdf`).
 - **IDs:** UUID strings.
 - **Time:** ISO 8601 UTC strings, for example `2026-11-30T16:59:59Z`. The app displays them in Vietnam time (UTC+07:00). Deadlines are stored with minute precision. A job stops accepting applications at its deadline instant.

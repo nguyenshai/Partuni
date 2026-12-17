@@ -48,10 +48,21 @@
 - [x] No test for "401 on a real signed-in request signs out".
 - [x] No answer from the server can read "Check your internet connection" although the server is down.
 - [x] Opening a CV while the server is down shows "Could not open the CV (502)".
-- [ ] Step 6: old setup still described in `docs/mobile-design.md`, `repository-structure.md`, `decisions.md`, `api.md`, `Repo_and_Release_Links.txt`, `deployment-vps.md`.
+- [x] Step 6: old setup removed from the docs; Render and Neon remain only in `decisions.md`.
 - [x] Spec §6 lists `context` under `shared/`; `AuthContext` is in `features/auth/`.
 
 ### Deferred from the folder-move review (cosmetic)
 - [x] `shared/types/api.ts` starts with two header comments.
 - [x] One comment in `ApplyScreen.tsx` is indented wrongly.
 - [x] `Filter`, `RoleFilter`, `StateFilter` are imported without `type` in three list screens.
+
+## Steps 2-6 result (2026-12-17)
+| Suite | Result |
+|---|---|
+| Mobile typecheck | no errors |
+| Mobile `npm test` | 104 passed, 13 suites |
+| Backend `./mvnw -B verify` | 208 passed |
+| Android bundle | builds; no fake-data password in it |
+| Check on a phone or emulator | **skipped** on Trung's instruction |
+
+The class and layout figures in `docs/images/` were not redrawn.
