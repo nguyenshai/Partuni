@@ -17,10 +17,10 @@ import com.partuni.cv.CVService;
 import com.partuni.cv.CVVersion;
 import com.partuni.job.domain.JobPosting;
 import com.partuni.job.domain.JobAccess;
+import com.partuni.profile.ProfileService;
 import com.partuni.profile.StudentProfile;
 import com.partuni.profile.StudentProfileRepository;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +47,7 @@ public class ApplicationService {
     private final StudentProfileRepository profiles;
     private final JobAccess jobAccess;
     private final CVService cvService;
-    private final JdbcTemplate jdbc;
+    private final ProfileService profileService;
     private final ObjectMapper json;
     private final TransactionTemplate tx;
     private final Clock clock;
@@ -55,7 +55,7 @@ public class ApplicationService {
 
     public ApplicationService(ApplicationRepository applications, SubmittedInformationRepository submittedInfo,
                               ApplicationStatusHistoryRepository history, StudentProfileRepository profiles,
-                              JobAccess jobAccess, CVService cvService, JdbcTemplate jdbc, ObjectMapper json,
+                              JobAccess jobAccess, CVService cvService, ProfileService profileService, ObjectMapper json,
                               PlatformTransactionManager txManager, Clock clock,
                               ApplicationViews views) {
         this.applications = applications;
@@ -64,7 +64,7 @@ public class ApplicationService {
         this.profiles = profiles;
         this.jobAccess = jobAccess;
         this.cvService = cvService;
-        this.jdbc = jdbc;
+        this.profileService = profileService;
         this.json = json;
         this.tx = new TransactionTemplate(txManager);
         this.clock = clock;
@@ -118,7 +118,7 @@ public class ApplicationService {
         Application application = Application.submit(studentId, jobId, cv.getId(), now);
         applications.saveAndFlush(application);
         submittedInfo.save(new SubmittedInformation(application.getId(), profileSnapshot(profile),
-                portfolioSnapshot(studentId), coverNote, now));
+                toJson(profileService.portfolioLinks(studentId)), coverNote, now));
         history.save(new ApplicationStatusHistory(application.getId(), studentId, null,
                 ApplicationStatus.PENDING, null, now));
         return new ApplyResult(ApplicationResponse.from(application), true);
@@ -170,13 +170,6 @@ public class ApplicationService {
         m.put("experience", p.getExperience());
         m.put("availability", p.getAvailability());
         return toJson(m);
-    }
-
-    private String portfolioSnapshot(UUID studentId) {
-        List<Map<String, Object>> links = jdbc.queryForList(
-                "select label, url from portfolio_link where student_account_id = ? order by created_at, portfolio_link_id",
-                studentId);
-        return toJson(links);
     }
 
     private String toJson(Object value) {

@@ -13,7 +13,7 @@
 | backend `job/JobService.java` | One service serves recruiters and students | Low (structure) | Fixed by the folder move |
 | backend `application/{student,recruiter}/*Service.java` | Lists query the database once or more per row | Medium (slow with many rows) | Step 4 |
 | backend `job/domain/JobRepository.java` | Read the `application` table with its own SQL | Low (structure) | Fixed: `JobApplications` interface |
-| backend `application/student/ApplicationService.java` | Reads `portfolio_link` with its own SQL | Low (structure) | Step 4 |
+| backend `application/student/ApplicationService.java` | Reads `portfolio_link` with its own SQL | Low (structure) | Fixed: `ProfileService.portfolioLinks` |
 | mobile `(recruiter)/jobs/editor.tsx` | Loading, actions and layout in one file of about 400 lines | Low (structure) | Fixed by the folder move |
 
 ## Steps 0-1 result (2026-12-17)
@@ -44,10 +44,10 @@
 - [ ] Sign out
 
 ### Deferred from the steps 0-1 review
-- [ ] CV upload limit is 90 s in total, not idle time: a 10 MB file needs about 0.9 Mbit/s.
+- [x] (fixed: limit is now 90 s of silence) CV upload limit was 90 s in total, not idle time: a 10 MB file needs about 0.9 Mbit/s.
 - [ ] No test for "401 on a real signed-in request signs out".
 - [ ] No answer from the server can read "Check your internet connection" although the server is down.
-- [ ] Opening a CV while the server is down shows "Could not open the CV (502)".
+- [x] Opening a CV while the server is down shows "Could not open the CV (502)".
 - [ ] Step 6: old setup still described in `docs/mobile-design.md`, `repository-structure.md`, `decisions.md`, `api.md`, `Repo_and_Release_Links.txt`, `deployment-vps.md`.
 - [ ] Spec §6 lists `context` under `shared/`; `AuthContext` is in `features/auth/`.
 

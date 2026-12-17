@@ -25,6 +25,10 @@ function statusMessage(status: number): string {
       return "You are not allowed to open this CV.";
     case 404:
       return "The CV could not be found.";
+    case 502:
+    case 503:
+    case 504:
+      return "The server is unavailable. Try again.";
     default:
       return `Could not open the CV (${status}).`;
   }

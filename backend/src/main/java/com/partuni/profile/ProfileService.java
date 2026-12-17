@@ -113,6 +113,12 @@ public class ProfileService {
         return toResponse(profile, cleaned);
     }
 
+    /** The student's links in the order they were saved; applications copy them into their snapshot. */
+    @Transactional(readOnly = true)
+    public List<PortfolioLinkDto> portfolioLinks(UUID studentId) {
+        return links(studentId);
+    }
+
     /** Every student has a profile (D8); one is created if an older account lacks it. */
     private StudentProfile profileOf(UUID studentId) {
         return profiles.findById(studentId).orElseGet(() -> profiles.save(new StudentProfile(studentId, null, null)));

@@ -47,4 +47,9 @@ class ArchitectureTest {
     void jobDoesNotReadTheApplicationFeature() throws IOException {
         assertThat(matching("job", "(?i)\\bfrom application\\b|import com\\.partuni\\.application\\.")).isEmpty();
     }
+
+    @Test
+    void onlyTheProfileFeatureReadsPortfolioLinks() throws IOException {
+        assertThat(matching("", "\\bportfolio_link\\b")).allMatch(f -> f.startsWith("profile/"));
+    }
 }

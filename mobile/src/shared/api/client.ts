@@ -7,7 +7,7 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "
 export const USE_MOCKS = process.env.EXPO_PUBLIC_USE_MOCKS === "true";
 
 const TIMEOUT_MS = 30_000;
-/** Longer for CV uploads: a 10 MB file on a slow connection needs more than TIMEOUT_MS. */
+/** For uploads this is the longest silence allowed, not the total time: every progress event restarts it. */
 const UPLOAD_TIMEOUT_MS = 90_000;
 
 /** Every failure thrown by `request` is an ApiError. `status` 0 means no HTTP response. */
@@ -106,6 +106,7 @@ function sendWithXhr(
   headers: Record<string, string>,
   body: FormData,
   signal: AbortSignal,
+  onProgress: () => void,
 ): Promise<RawResponse> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -115,6 +116,7 @@ function sendWithXhr(
       resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, text: xhr.responseText ?? "" });
     xhr.onerror = () => reject(new Error("Network request failed"));
     xhr.onabort = () => reject(new Error("Request aborted"));
+    if (xhr.upload) xhr.upload.onprogress = onProgress;
     if (signal.aborted) {
       reject(new Error("Request aborted"));
       return;
@@ -182,16 +184,21 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
 
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, payload instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const startTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, payload instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
+  };
+  startTimer();
 
   let response: RawResponse;
   try {
     response =
       payload instanceof FormData
-        ? await sendWithXhr(url, method, headers, payload, controller.signal)
+        ? await sendWithXhr(url, method, headers, payload, controller.signal, startTimer)
         : await sendWithFetch(url, method, headers, payload, controller.signal);
   } catch {
     throw new ApiError(

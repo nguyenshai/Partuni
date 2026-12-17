@@ -2,12 +2,17 @@ type ClientModule = typeof import("@/shared/api/client");
 
 let client: ClientModule;
 let xhrAborted: boolean;
+let lastXhr: SilentXhr;
 
 /** A server that never answers: the request only ends when the client aborts it. */
 class SilentXhr {
   onabort: (() => void) | null = null;
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
+  upload: { onprogress: (() => void) | null } = { onprogress: null };
+  constructor() {
+    lastXhr = this;
+  }
   open() {}
   setRequestHeader() {}
   send() {}
@@ -70,6 +75,17 @@ test("upload_stillRunningAt60s_notAborted", async () => {
 test("upload_noAnswer_abortsAfter90s", async () => {
   const state = track(client.request("/cvs", { method: "POST", body: new FormData() }));
   await jest.advanceTimersByTimeAsync(90_000);
+  expect(xhrAborted).toBe(true);
+  expect(state.error).toMatchObject({ status: 0 });
+});
+
+test("upload_stillSendingAfter90s_notAborted_thenAbortsAfter90sSilence", async () => {
+  const state = track(client.request("/cvs", { method: "POST", body: new FormData() }));
+  await jest.advanceTimersByTimeAsync(60_000);
+  lastXhr.upload.onprogress?.();
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(xhrAborted).toBe(false);
+  await jest.advanceTimersByTimeAsync(30_000);
   expect(xhrAborted).toBe(true);
   expect(state.error).toMatchObject({ status: 0 });
 });

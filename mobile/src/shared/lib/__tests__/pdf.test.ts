@@ -88,6 +88,14 @@ describe("openPdf", () => {
     });
   });
 
+  it.each([502, 503, 504])("openPdf_%i_saysServerUnavailable", async (status) => {
+    download.mockResolvedValue({ status, uri: "u" });
+    await expect(openPdf("/p", "x")).rejects.toMatchObject({
+      status,
+      message: "The server is unavailable. Try again.",
+    });
+  });
+
   it("openPdf_networkError_status0", async () => {
     download.mockRejectedValue(new Error("offline"));
     const err = await openPdf("/p", "x").catch((e) => e);
