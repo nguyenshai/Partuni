@@ -1,4 +1,4 @@
-import { buildProfileInput, MAX_LINKS, toProfileForm, type ProfileForm } from "../profileForm";
+import { buildProfileInput, MAX_LINKS, toProfileForm, type ProfileForm } from "@/features/profile/profileForm";
 import { PHONE_MESSAGE } from "@/shared/lib/validation";
 
 const base: ProfileForm = {
