@@ -22,14 +22,14 @@ Add packages with `npx expo install <package>` so the versions match the SDK.
 | Variable | Where | Purpose |
 |---|---|---|
 | `EXPO_PUBLIC_API_URL` | `.env` for development, `eas.json` (`preview`) for the APK | Backend base URL. Android emulator + local backend: `http://10.0.2.2:8080`. Hosted backend: `https://partuni.werfish.site` (EAS profile `vps-preview`). `v0.1.0` used the test laptop at `http://192.168.1.10:8080`. |
-| `EXPO_PUBLIC_USE_MOCKS` | `.env` for development, `eas.json` | `true` turns on the fake-data mode for development: the v1.2 endpoints and login are answered from the sample data in `src/api/mocks/` (kept in memory, reset on restart), and every other path still goes to the real backend. `false` (default, and the value in `eas.json`) always uses the real backend. |
+| `EXPO_PUBLIC_USE_MOCKS` | `.env` for development, `eas.json` | `true` turns on the fake-data mode for development: the v1.2 endpoints and login are answered from the sample data in `src/shared/api/mocks/` (kept in memory, reset on restart), and every other path still goes to the real backend. `false` (default, and the value in `eas.json`) always uses the real backend. |
 
 `EXPO_PUBLIC_*` values are inlined when the bundle is built, so restart `npx expo start` (or rebuild) after changing them.
 
-Note: the Android release build blocks plain `http://` traffic by default. `app.json` sets `usesCleartextTraffic: true` so the `v0.1.0` APK can reach the laptop backend over `http://`. The phone must be on the same Wi-Fi as the laptop, the laptop's IP must still be `192.168.1.10`, and Windows Firewall must allow inbound TCP 8080. Remove the flag when the APK switches to the HTTPS Render URL.
+Note: the Android release build blocks plain `http://` traffic by default. `app.json` sets `usesCleartextTraffic: true` so the `v0.1.0` APK can reach the laptop backend over `http://`. The phone must be on the same Wi-Fi as the laptop, the laptop's IP must still be `192.168.1.10`, and Windows Firewall must allow inbound TCP 8080. Remove the flag once no build uses the laptop backend over `http://`.
 
 ## Behaviour notes
-- Every request has a 90 s timeout (left from the earlier Render hosting). A timeout shows "Server is waking up, try again"; no connection shows "Cannot reach the server".
+- A request is given up after 30 s (90 s for a CV upload) and shows "The server took too long to respond". A 502, 503 or 504 without a message shows "The server is unavailable"; no connection shows "Cannot reach the server".
 - Error bodies `{message, fields?}` are shown as is: `message` in a red banner, `fields[name]` under the matching input. A failed load shows the message with **Retry**, never an empty list.
 - Any 401 on a signed-in request clears the session and returns to Sign In.
 - The session (`token`, `role`, `userId`) is stored with `expo-secure-store`. Sign out deletes it.
@@ -63,17 +63,20 @@ Note: the Android release build blocks plain `http://` traffic by default. `app.
 Each group layout guards its role: signed-out users go to Sign In, and a user of the other role is sent to their own home. Both groups have a `jobs` folder, so links always include the group, e.g. `/(student)/jobs`.
 
 ## Source (`src/`)
+The code is moving to one folder per feature ([rewrite design](../docs/superpowers/specs/2026-12-17-rewrite-design.md)). Sign-in and register have moved; the other features have not yet.
+
 | Folder | Contents |
 |---|---|
-| `api/client.ts` | `request`/`requestWithStatus`: base URL, bearer token, JSON or `FormData` (no manual multipart Content-Type), 90 s timeout, throws `ApiError {status, message, fields}`, 401 → sign-out |
-| `api/` | One function per endpoint: `auth.ts`, `jobs.ts`, `cvs.ts`, `applications.ts`, `company.ts`, `recruiterJobs.ts`, `profile.ts`, `recruiterApplications.ts`, `admin.ts` |
-| `api/mocks/` | Fake-data mode (`EXPO_PUBLIC_USE_MOCKS=true`): `fixtures.ts` (seed-based sample data) and `index.ts` (`mockRequest`) |
-| `context/AuthContext.tsx` | Session state, sign-in, sign-out, start-up restore |
-| `lib/` | `session.ts` (secure store), `format.ts` (UTC → UTC+07:00, deadline conversion, labels), `validation.ts` (email, password, phone, date, salary, skills), `useLoad.ts` (load on focus with error and retry), `routes.ts` (role homes, header style), `jobForm.ts` (job editor form logic), `profileForm.ts` (profile form logic), `pdf.ts` (`openPdf`: download a PDF with `expo-file-system/legacy` and open it with `expo-sharing`), `contact.ts` (email and phone links) |
-| `components/` | `Button`, `TextField` (shows its field error), `ErrorBanner` (message + Retry) / `SuccessBanner`, `Screen` / `Loading` / `Card` / `InfoRow`, `StateBadge`, `Choice` (pill selector), `HeaderButton` / `SignOutButton`, `History` (status history list) |
-| `types/api.ts` | Payload types and enums mirroring [docs/api.md](../docs/api.md) and the backend DTOs |
+| `shared/api/client.ts` | `request`/`requestWithStatus`: base URL, bearer token, JSON or `FormData` (no manual multipart Content-Type), 30 s timeout (90 s for `FormData`), throws `ApiError {status, message, fields}`, 401 → sign-out |
+| `shared/api/mocks/` | Fake-data mode (`EXPO_PUBLIC_USE_MOCKS=true`): `fixtures.ts` (seed-based sample data) and `index.ts` (`mockRequest`) |
+| `shared/components/` | `Button`, `TextField` (shows its field error), `ErrorBanner` (message + Retry) / `SuccessBanner`, `Screen` / `Loading` / `Card` / `InfoRow`, `StateBadge`, `Choice` (pill selector), `HeaderButton`, `History` (status history list) |
+| `shared/lib/` | `format.ts` (UTC → UTC+07:00, deadline conversion, labels), `validation.ts` (email, password, phone, date, salary, skills), `useLoad.ts` (load on focus with error and retry), `routes.ts` (role homes, header style), `pdf.ts` (`openPdf`: download a PDF with `expo-file-system/legacy` and open it with `expo-sharing`) |
+| `features/auth/` | `screens/`, `hooks/`, `context/AuthContext.tsx` (session state, sign-in, sign-out, start-up restore), `session.ts` (secure store), `api.ts`, `types.ts`, `validation.ts`, `components/SignOutButton.tsx` |
+| `api/` | Not moved yet, one function per endpoint: `jobs.ts`, `cvs.ts`, `applications.ts`, `company.ts`, `recruiterJobs.ts`, `profile.ts`, `recruiterApplications.ts`, `admin.ts` |
+| `lib/` | Not moved yet: `jobForm.ts` (job editor form logic), `profileForm.ts` (profile form logic), `contact.ts` (email and phone links) |
+| `types/api.ts` | Payload types and enums mirroring [docs/api.md](../docs/api.md) and the backend DTOs (auth requests are in `features/auth/types.ts`) |
 
-Tests are in `__tests__/` folders next to the code (`src/api`, `src/lib`) and run with `npm test`.
+Tests are in `__tests__/` folders next to the code and run with `npm test`.
 
 Config files: `app.json` (package `com.partuni.app`, `expo-build-properties` with `minSdkVersion` 29), `eas.json`, `babel.config.js`, `metro.config.js`, `tailwind.config.js`, `global.css`, `nativewind-env.d.ts`.
 
