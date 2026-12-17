@@ -21,7 +21,7 @@ Add packages with `npx expo install <package>` so the versions match the SDK.
 ## Environment variables
 | Variable | Where | Purpose |
 |---|---|---|
-| `EXPO_PUBLIC_API_URL` | `.env` for development, `eas.json` (`preview`) for the APK | Backend base URL. Android emulator + local backend: `http://10.0.2.2:8080`. Release: `v0.1.0` uses the test laptop's backend on the local Wi-Fi, `http://192.168.1.10:8080`, because Render is not deployed yet. Switch to `https://<service-name>.onrender.com` once it is. |
+| `EXPO_PUBLIC_API_URL` | `.env` for development, `eas.json` (`preview`) for the APK | Backend base URL. Android emulator + local backend: `http://10.0.2.2:8080`. Hosted backend: `https://partuni.werfish.site` (EAS profile `vps-preview`). `v0.1.0` used the test laptop at `http://192.168.1.10:8080`. |
 | `EXPO_PUBLIC_USE_MOCKS` | `.env` for development, `eas.json` | `true` turns on the fake-data mode for development: the v1.2 endpoints and login are answered from the sample data in `src/api/mocks/` (kept in memory, reset on restart), and every other path still goes to the real backend. `false` (default, and the value in `eas.json`) always uses the real backend. |
 
 `EXPO_PUBLIC_*` values are inlined when the bundle is built, so restart `npx expo start` (or rebuild) after changing them.
@@ -29,7 +29,7 @@ Add packages with `npx expo install <package>` so the versions match the SDK.
 Note: the Android release build blocks plain `http://` traffic by default. `app.json` sets `usesCleartextTraffic: true` so the `v0.1.0` APK can reach the laptop backend over `http://`. The phone must be on the same Wi-Fi as the laptop, the laptop's IP must still be `192.168.1.10`, and Windows Firewall must allow inbound TCP 8080. Remove the flag when the APK switches to the HTTPS Render URL.
 
 ## Behaviour notes
-- Every request has a 90 s timeout (Render free tier cold start). A timeout shows "Server is waking up, try again"; no connection shows "Cannot reach the server".
+- Every request has a 90 s timeout (left from the earlier Render hosting). A timeout shows "Server is waking up, try again"; no connection shows "Cannot reach the server".
 - Error bodies `{message, fields?}` are shown as is: `message` in a red banner, `fields[name]` under the matching input. A failed load shows the message with **Retry**, never an empty list.
 - Any 401 on a signed-in request clears the session and returns to Sign In.
 - The session (`token`, `role`, `userId`) is stored with `expo-secure-store`. Sign out deletes it.

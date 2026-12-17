@@ -2,7 +2,7 @@
 
 Source: *PartUni Software Architecture Document (SAD) v0.4, 15 Nov 2026*. Provider, authentication and API details are updated from the PA4 decisions ([decisions.md](decisions.md)).
 
-PA4 baseline: [v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0), commit `281d75a` on `trung`. The APK tested on 29 November uses the real Spring Boot API and seeded PostgreSQL on the test laptop over Wi-Fi. Render and Neon are the planned cloud deployment.
+PA4 baseline: [v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0), commit `281d75a` on `trung`. The APK tested on 29 November uses the real Spring Boot API and seeded PostgreSQL on the test laptop over Wi-Fi. The hosted deployment is a VPS (D21, 17 December), which replaces the earlier Render and Neon plan.
 
 Related: [backend-design.md](backend-design.md) · [mobile-design.md](mobile-design.md) · [database.md](database.md) · [api.md](api.md)
 
@@ -15,7 +15,7 @@ The architecture covers the Android app, REST API, PostgreSQL and private CV sto
 | P1 / P2 | P1 is the core MVP, built first. P2 is built after P1 if time allows. |
 | JWT | JSON Web Token, the signed token that identifies a logged-in user |
 | JPA | Java Persistence API, which maps Java objects to tables |
-| PaaS | Platform as a Service (Render hosts the backend) |
+| PaaS | Platform as a Service (a hosting service that runs applications) |
 | NFR | Non-functional requirement (NFR01–NFR10 in the Vision document) |
 
 ## 2. Goals and constraints
@@ -30,7 +30,7 @@ The architecture covers the Android app, REST API, PostgreSQL and private CV sto
 ### Constraints
 - **Platform:** an Android APK with a minimum of Android 10 (API 29). Online use only, with no iOS.
 - **Technology:** React Native with Expo, Expo Router, NativeWind and TypeScript for the app. Java 21 with Spring Boot 3.5 (Maven) for the backend. PostgreSQL for data and for the CV PDF files.
-- **Resources:** free tiers only: Render Free (Docker) for the backend and Neon for PostgreSQL, which also holds the CV files. No availability or capacity guarantee is assumed.
+- **Resources:** one VPS with about 4 GB RAM, shared with another service, running the backend and PostgreSQL (which also holds the CV files). No availability or capacity guarantee is assumed.
 - **Scope:** P1 first. P2 (CV photo capture, external contact, administration) only if time allows.
 - **Team and schedule:** four students using RUP + Scrum. Construction ends 13 Dec 2026, so the design must stay simple.
 - **Course requirement:** the architecture follows one well-known style and states how components connect and which language each uses.
@@ -84,15 +84,15 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 |---|---|---|---|
 | Mobile App | Presentation | Student and recruiter screens (admin in P2), input checks, backend calls, login session, P2 camera capture and external contact | TypeScript; React Native, Expo, Expo Router, NativeWind |
 | Backend REST API | Application | REST endpoints, authentication and role authorization, business rules, validation, transactions, coordinating the DB and file storage | Java; Spring Boot, Spring Security, Spring Data JPA |
-| PostgreSQL Database | Data | Accounts, profiles, jobs, applications, status history, document metadata | PostgreSQL on Neon |
-| Private File Storage | Data | CV PDFs stored privately with no public links, reachable only through the backend | Table `cv_file_content` (`bytea`) in the same Neon database, behind `CVStorage` (`DatabaseCVStorage`) |
+| PostgreSQL Database | Data | Accounts, profiles, jobs, applications, status history, document metadata | PostgreSQL on the VPS |
+| Private File Storage | Data | CV PDFs stored privately with no public links, reachable only through the backend | Table `cv_file_content` (`bytea`) in the same database, behind `CVStorage` (`DatabaseCVStorage`) |
 
 ### Connections
 
 | From → To | Protocol | Notes |
 |---|---|---|
 | Mobile App → Backend | HTTP on the Sprint 4 LAN. HTTPS in the planned cloud environment. REST + JSON, `multipart/form-data` for CV upload, `Authorization: Bearer <JWT>` | The app accesses data through the API. |
-| Backend → PostgreSQL | JDBC via JPA. TLS for the planned Neon connection. | Entity persistence and transactions |
+| Backend → PostgreSQL | JDBC via JPA. Both run on the same machine; the database listens on localhost only. | Entity persistence and transactions |
 | Backend → File storage | JDBC (same PostgreSQL connection) | The PDF bytes are written in the same transaction as the `cv_version` row and read back for downloads. The backend checks permission before every access. |
 | Mobile App → device services (P2) | Android camera API, email and dialer intents | A scanned CV becomes a PDF on the device and goes through the normal upload. External contact opens the email app or the dialer. |
 
@@ -106,7 +106,7 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 - Login returns a **JWT** that is valid for **24 hours**, with no refresh token. Logout deletes the token on the device. An invalid or expired token returns **401**, and the app goes back to Sign In. A locked account gets **403** at login.
 - There are three roles: Student, Recruiter and Administrator. Administrator accounts cannot be created through public registration.
 - The security filter validates the token and role. Services check ownership, including recruiters' own job postings and students' own applications. Recruiter access to applicants is deferred in v0.1.0.
-- Suspended accounts cannot log in. The tagged APK permits HTTP to the test laptop on the LAN. The planned Render endpoint uses HTTPS.
+- Suspended accounts cannot log in. The tagged APK permits HTTP to the test laptop on the LAN. The VPS endpoint uses HTTPS.
 - CV downloads: the backend checks permission and then returns the PDF file itself (`application/pdf`). The app never gets a link to the file.
 
 ### 4.5 UC09 Apply for job across components
@@ -137,20 +137,17 @@ flowchart LR
 
 The APK targets `http://192.168.1.10:8080`. Earlier emulator sessions used the host alias `10.0.2.2`. The API exposes `GET /health`.
 
-### Planned cloud topology
+### VPS topology (D21)
 
 | Element | Choice |
 |---|---|
-| Backend | Spring Boot app in a Docker image on **Render Free**, Singapore region (`https://<service-name>.onrender.com`). Health check: `GET /health`. The JVM memory limit is set in the Dockerfile (`-XX:MaxRAMPercentage=75`). |
-| Database | **Neon** PostgreSQL. The connection settings (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`) are set as environment variables. Tables come from `schema.sql` on every start, then Hibernate `ddl-auto=update` (D12). |
+| HTTPS | **Caddy** at `https://partuni.werfish.site`, passing requests to the backend. |
+| Backend | The Spring Boot jar as a systemd service, heap limited to 192 MB, listening on `127.0.0.1:8080`. Health check: `GET /health`. |
+| Database | PostgreSQL on the same VPS, localhost only. Tables come from `schema.sql` on every start, then Hibernate `ddl-auto=update` (D12). |
 | CV storage | Table `cv_file_content` in PostgreSQL (D5), reached through the backend. |
-| Mobile | A later APK built with Expo EAS Build (profile `preview`) using the validated Render HTTPS endpoint. |
+| Mobile | APK built with Expo EAS Build (profile `vps-preview`). |
 
-**Deployment and demo checks** (Plan v0.3):
-- Set a JVM memory budget and measure startup time on Render Free.
-- Verify that the APK can connect.
-- Send a warm-up request about 5 minutes before a demo, because free instances sleep. Optionally, UptimeRobot pings `/health` every 5 minutes during testing and the demo (D13).
-- Test storing and reading a 10 MB PDF, and check that only the owner can download it.
+Setup, checks and rollback: [deployment-vps.md](deployment-vps.md).
 
 ## 6. Implementation and folder structure
 

@@ -1,8 +1,8 @@
 # PartUni Backend
 
-Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It is built as a Docker image and deployed to Render, and uses Neon for PostgreSQL. CV PDFs are stored in the same database (table `cv_file_content`, D5). The contract this code implements is *PA4 – Quyết định kỹ thuật và hợp đồng API v1.1*, summarized in [docs/api.md](../docs/api.md) and [docs/decisions.md](../docs/decisions.md). See also [docs/backend-design.md](../docs/backend-design.md).
+Spring Boot 3.5 REST API (Java 21, Maven), per decision D11. It runs on the project VPS next to its PostgreSQL database (D21). CV PDFs are stored in the same database (table `cv_file_content`, D5). The contract this code implements is *PA4 – Quyết định kỹ thuật và hợp đồng API v1.1*, summarized in [docs/api.md](../docs/api.md) and [docs/decisions.md](../docs/decisions.md). See also [docs/backend-design.md](../docs/backend-design.md).
 
-**Deployed API:** `https://<service-name>.onrender.com` (fill in after the first Render deploy).
+**API address:** `https://partuni.werfish.site` (live once the [VPS guide](../docs/deployment-vps.md) has been followed).
 
 ## Status (v0.1.0, SCRUM-44)
 
@@ -43,44 +43,33 @@ Docker must be running. Integration tests are named `*IT`, unit tests `*Test`.
 
 ## Smoke test (any running instance)
 ```bash
-scripts/smoke.sh http://localhost:8080          # or the Render URL
+scripts/smoke.sh http://localhost:8080          # or https://partuni.werfish.site
 ```
 It registers a recruiter and a student, publishes a job, uploads a CV, applies, and checks every status code.
 
-## Docker / Render
+## Docker (optional)
 ```bash
 docker build -t partuni-backend .
 docker run -p 8080:8080 -e DATABASE_URL=jdbc:postgresql://<host>/<db>?sslmode=require \
   -e DATABASE_USERNAME=... -e DATABASE_PASSWORD=... -e JWT_SECRET=... partuni-backend
 ```
-On Render: create a **Web Service** from the repo, root directory `backend`, runtime **Docker**, health check path `/health`, and set the variables below. The image runs with profile `prod`.
+The image runs with profile `prod`. The VPS does not use Docker: see [docs/deployment-vps.md](../docs/deployment-vps.md).
 
 ## Environment variables
-Set these on Render and in a local `.env` (never committed):
+Set these in `/etc/partuni/partuni.env` on the VPS, or in a local `.env` (never committed):
 
 | Variable | Purpose | Required in prod |
 |---|---|---|
-| `SPRING_PROFILES_ACTIVE` | `local` (default) or `prod` (set by the Docker image) | – |
-| `DATABASE_URL` | Neon JDBC URL, e.g. `jdbc:postgresql://ep-xxx.neon.tech/partuni?sslmode=require` (JDBC form, not `postgres://`) | yes |
-| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Neon credentials | yes |
+| `SPRING_PROFILES_ACTIVE` | `local` (default) or `prod` (set by the Docker image and by `deploy/partuni.env.example`) | – |
+| `DATABASE_URL` | JDBC URL, e.g. `jdbc:postgresql://localhost:5432/partuni` (JDBC form, not `postgres://`) | yes |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Database credentials | yes |
 | `JWT_SECRET` | HS256 signing key for the 24 h tokens (D4), **at least 32 characters** | yes |
-| `PORT` | Port assigned by Render (default 8080) | set by Render |
+| `PORT` | HTTP port (default 8080) | no |
+| `SERVER_ADDRESS` | Address to listen on; `127.0.0.1` on the VPS so only Caddy can reach it | no |
 | `CORS_ALLOWED_ORIGINS` | Browser origins allowed to call the API (Expo web), comma-separated, patterns allowed. Default `http://localhost:*,http://127.0.0.1:*,http://192.168.*.*:*`. The Android app does not need it. | no |
 
-### Converting the Neon connection string
-Neon shows a URL like `postgresql://user:pass@host/db?sslmode=require`. The JDBC driver needs the user and password as separate variables:
-
-```text
-Neon:  postgresql://partuni_owner:AbC123xyz@ep-cool-name-123456.ap-southeast-1.aws.neon.tech/partuni?sslmode=require
-
-DATABASE_URL=jdbc:postgresql://ep-cool-name-123456.ap-southeast-1.aws.neon.tech/partuni?sslmode=require
-DATABASE_USERNAME=partuni_owner
-DATABASE_PASSWORD=AbC123xyz
-```
-Use the **direct** host (turn off "Connection pooling" in the Neon dialog), not the `-pooler` host: the app keeps its own small Hikari pool (`application-prod.yml`: at most 5 connections, each retired after 4 minutes so a Neon auto-suspend never leaves a dead connection in the pool).
-
 ## Database
-`src/main/resources/db/schema.sql` is the schema ([ER model](../docs/database.md)). It uses `CREATE TABLE IF NOT EXISTS` and runs on every start, so a new Neon database gets its tables, constraints and indexes on the first deploy; Minh can also run it once in the Neon SQL Editor. After it, Hibernate adds anything still missing (`ddl-auto=update`, D12). No migration tool is used.
+`src/main/resources/db/schema.sql` is the schema ([ER model](../docs/database.md)). It uses `CREATE TABLE IF NOT EXISTS` and runs on every start, so a new database gets its tables, constraints and indexes on the first start. After it, Hibernate adds anything still missing (`ddl-auto=update`, D12). No migration tool is used.
 
 CV files live in `cv_file_content (cv_version_id, content bytea)`, one row per uploaded version (at most 10 MB each). Rows are never deleted: removing a CV from the library only sets `cv_version.archived_at`.
 Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist (see below).
@@ -109,7 +98,7 @@ Load it:
 # Local (from backend/, after ./mvnw spring-boot:run has started once)
 docker exec -i partuni-db psql -U partuni -d partuni -v ON_ERROR_STOP=1 < src/main/resources/db/seed.sql
 ```
-On Neon: open the project's **SQL Editor**, paste the whole file and run it (after the first Render deploy has started the app once).
+On the VPS: see steps 4 and 5 of [docs/deployment-vps.md](../docs/deployment-vps.md), which also replaces the passwords above.
 
 ## Package map (`com.partuni`)
 Packages are grouped by feature. Each one holds its own Controller → Service → Repository, plus its entities and DTOs.

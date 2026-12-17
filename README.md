@@ -62,9 +62,9 @@ Priority **P1** is the core MVP and is built first. **P2** is built after P1 if 
 |---|---|
 | Mobile app | TypeScript, React Native, Expo, Expo Router, NativeWind. Target is an Android APK with a minimum of Android 10 (API 29). |
 | Backend | Java 21, Spring Boot 3.5 (REST), Spring Security (JWT), Spring Data JPA |
-| Database | PostgreSQL (hosted on **Neon**) |
-| CV file storage | PostgreSQL on **Neon** (table `cv_file_content`), served only through the backend (D5) |
-| Backend hosting | **Render** (Free plan, Docker) |
+| Database | PostgreSQL (on the project VPS) |
+| CV file storage | PostgreSQL (table `cv_file_content`), served only through the backend (D5) |
+| Backend hosting | A **VPS** (Caddy + systemd), see [docs/deployment-vps.md](docs/deployment-vps.md) |
 | Testing | JUnit 5, Mockito, API checks against the deployed backend |
 
 ## Architecture
@@ -76,11 +76,11 @@ flowchart TB
   subgraph P[Presentation tier - Android 10+]
     M[Mobile App<br/>React Native + Expo + NativeWind]
   end
-  subgraph A[Application tier - Render]
+  subgraph A[Application tier - VPS]
     B[Backend REST API<br/>Java + Spring Boot]
   end
   subgraph D[Data tier]
-    DB[(PostgreSQL - Neon<br/>data + CV PDF bytes)]
+    DB[(PostgreSQL - VPS<br/>data + CV PDF bytes)]
   end
   M -- HTTPS REST/JSON, Bearer JWT --> B
   B -- JDBC/JPA over TLS --> DB
@@ -92,7 +92,7 @@ The app never accesses the database or file storage directly. Details are in [do
 
 ```
 partuni/
-├── backend/   # Spring Boot REST API (Maven, Docker → Render)
+├── backend/   # Spring Boot REST API (Maven)
 ├── mobile/    # Expo Router app (TypeScript, NativeWind → APK)
 └── docs/      # documentation
 ```
@@ -130,4 +130,4 @@ The original course deliverables (.docx / .pdf) are not stored in this repositor
 - Figma design and prototype: <https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1>
 - Jira board (SCRUM): <https://vutrung2903.atlassian.net/jira/software/projects/SCRUM/boards/1>
 - Shared Google Drive: <https://drive.google.com/drive/folders/1FvV2kLILqUUZQE-0bFy_SnDQ8cigt8PO?usp=sharing>
-- Backend base URL: `https://<service-name>.onrender.com` *(to be filled in by the backend team once it is deployed)*
+- Backend base URL: `https://partuni.werfish.site`

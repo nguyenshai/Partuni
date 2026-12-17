@@ -45,7 +45,7 @@ This mode downloads platform-specific test binaries, requires a non-root OS user
 ### Smoke test (any running backend)
 ```bash
 cd backend
-scripts/smoke.sh http://localhost:8080      # or the Render URL
+scripts/smoke.sh http://localhost:8080      # or https://partuni.werfish.site
 ```
 It registers a new recruiter and student, publishes a job, uploads a CV and applies, and stops at the first wrong status code. Run it in Git Bash on Windows.
 
@@ -93,7 +93,7 @@ npx expo export --platform android   # the Android bundle builds
 | Expo Go on a phone | `http://<LAN-IP>:8080`, for example `http://192.168.1.10:8080` |
 | Expo web in a browser | `http://localhost:8080` or `http://<LAN-IP>:8080` |
 | APK v0.1.0 (PA4) | `http://192.168.1.10:8080`, baked into the tagged build for the test laptop. Both devices need the same reachable Wi-Fi network. |
-| Cloud APK (`render-preview`) | `https://partuni-backend.onrender.com` in `eas.json`; verify `GET /health` and device connectivity before testing. A configured URL alone is not deployment evidence. |
+| Hosted APK (`vps-preview`) | `https://partuni.werfish.site` in `eas.json`; verify `GET /health` and device connectivity before testing. A configured URL alone is not deployment evidence. |
 
 - Find the LAN IP with `ipconfig`: the **IPv4 Address** under the Wi-Fi adapter (not the WSL or VPN adapters). It can change when you reconnect to Wi-Fi.
 - The LAN IP works for all three dev targets, so it is the simplest choice.

@@ -75,6 +75,12 @@ Taken while building UC09 and UC12 end to end.
 - Job search loads companies and skills in batches (`hibernate.default_batch_fetch_size: 50`) instead of one query per job.
 - Prod database pool: `hikari.max-lifetime: 240000` so connections are renewed before Neon auto-suspends.
 
+## Hosting decision (17 Dec 2026)
+
+| ID | Decision | Reason |
+|---|---|---|
+| D21 | The backend and PostgreSQL run on a **VPS** at `https://partuni.werfish.site` (Caddy, systemd, no Docker). This replaces Render (D13) and Neon (the database named in D5 and D16). CV files stay in PostgreSQL. See [deployment-vps.md](deployment-vps.md). | The Render and Neon free tiers were too limited for the demo |
+
 ## API v1.1 amendments (approved)
 These amendments were approved on 24 Nov 2026 after a documentation review. They override v1.0 where the two differ. Inform Hải of them as the owner of the contract.
 
@@ -163,6 +169,7 @@ Newest first. Each entry says what changed in these docs and why.
 
 | Date | Change | By |
 |---|---|---|
+| 17 Dec 2026 | Added D21: hosting moves from Render and Neon to a VPS. README, backend README, architecture, mobile README and TEST.md updated; added deployment-vps.md. | Trung |
 | 26 Nov 2026 | Added D20: the seed is Minh's Neon data converted to the backend schema, with his passwords. Database §7 and the backend README seed section rewritten. | Trung |
 | 26 Nov 2026 | Added PA4 implementation decisions D16–D19 (real data only, branch `trung`, mobile stack, device testing postponed) and implementation notes. D10 mock fallback and the D14 mock switch struck out. Resolved "Unassigned PA4 screens". Docs updated to match: project plan, mobile design, repository structure, database seed, API phone rule. Discord link added. | Trung |
 | 26 Nov 2026 | Added test-case decisions T1 (phone format), T2 (default suspension reason) and T3 (reactivation follows the job deadline). | Trung |

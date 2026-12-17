@@ -1,0 +1,19 @@
+[Unit]
+Description=PartUni backend
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=partuni
+EnvironmentFile=/etc/partuni/partuni.env
+# A link to Java 21 (made during setup), so another service's default Java does not matter.
+ExecStart=/opt/partuni/java/bin/java -Xmx192m -XX:+UseSerialGC -jar /opt/partuni/app.jar
+# 143 is Java's exit code after a normal "systemctl stop".
+SuccessExitStatus=143
+# If the VPS runs out of memory, Linux stops this service before Minecraft; systemd restarts it.
+OOMScoreAdjust=500
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
