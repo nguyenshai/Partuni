@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
-import { Card } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { formatDateTime, STATUS_LABELS } from "@/lib/format";
+import { Card } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
 import type { StatusHistoryEntry } from "@/types/api";
 
 /** Status history of an application, oldest first (the server already sends it in that order). */

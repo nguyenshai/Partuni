@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { Choice } from "@/components/Choice";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Card, Loading, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { Choice } from "@/shared/components/Choice";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Card, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import {
   closeJob,
   createJob,
@@ -30,9 +30,9 @@ import {
   formatDateTime,
   inputToDeadline,
   STATE_LABELS,
-} from "@/lib/format";
+} from "@/shared/lib/format";
 import { buildInput, EMPTY, publishProblems, toForm, type Form } from "@/lib/jobForm";
-import { isValidDate } from "@/lib/validation";
+import { isValidDate } from "@/shared/lib/validation";
 
 type Busy = null | "save" | "publish" | "close" | "reopen" | "delete";
 

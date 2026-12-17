@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { CompanyRequest, CompanyResponse } from "@/types/api";
 
 /** GET /recruiter/company (UC11). All fields null and complete=false before the first save. */

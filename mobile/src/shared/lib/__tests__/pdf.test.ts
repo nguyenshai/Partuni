@@ -1,7 +1,7 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { ApiError, notifyUnauthorized } from "@/api/client";
-import { openPdf } from "@/lib/pdf";
+import { ApiError, notifyUnauthorized } from "@/shared/api/client";
+import { openPdf } from "@/shared/lib/pdf";
 
 jest.mock("expo-file-system/legacy", () => ({
   cacheDirectory: "file:///cache/",
@@ -12,7 +12,7 @@ jest.mock("expo-sharing", () => ({
   isAvailableAsync: jest.fn(),
   shareAsync: jest.fn(),
 }));
-jest.mock("@/api/client", () => {
+jest.mock("@/shared/api/client", () => {
   class ApiError extends Error {
     status: number;
     fields: Record<string, string>;
@@ -157,7 +157,7 @@ describe("openPdf cleanup", () => {
 describe("openPdf mock mode", () => {
   it("openPdf_mockMode_status0", async () => {
     jest.resetModules();
-    jest.doMock("@/api/client", () => ({
+    jest.doMock("@/shared/api/client", () => ({
       API_URL: "https://api.test",
       USE_MOCKS: true,
       ApiError: class extends Error {
@@ -171,7 +171,7 @@ describe("openPdf mock mode", () => {
       notifyUnauthorized: jest.fn(),
     }));
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { openPdf: open } = require("@/lib/pdf");
+    const { openPdf: open } = require("@/shared/lib/pdf");
     await expect(open("/p", "x")).rejects.toMatchObject({
       status: 0,
       message: "Opening PDFs is not available in fake-data mode.",

@@ -1,4 +1,4 @@
-import { requestWithStatus, request } from "./client";
+import { requestWithStatus, request } from "@/shared/api/client";
 import type {
   ApplicationListItem,
   ApplicationResponse,

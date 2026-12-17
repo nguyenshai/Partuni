@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { loadSession } from "@/lib/session";
-import { homeFor } from "@/lib/routes";
+import { homeFor } from "@/shared/lib/routes";
 
 jest.mock("expo-secure-store");
 const getItem = SecureStore.getItemAsync as jest.MockedFunction<typeof SecureStore.getItemAsync>;

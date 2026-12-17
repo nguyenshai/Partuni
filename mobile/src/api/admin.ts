@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { UserDetail, UserQuery, UserSummary } from "@/types/api";
 
 const one = (id: string) => `/admin/users/${encodeURIComponent(id)}`;

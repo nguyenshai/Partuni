@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Loading, Screen } from "@/components/Screen";
-import { StateBadge } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
-import { errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
+import { errorMessage, fieldErrors } from "@/shared/api/client";
 import { getCompany, saveCompany } from "@/api/company";
 import type { CompanyResponse } from "@/types/api";
-import { useLoad } from "@/lib/useLoad";
-import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/lib/validation";
+import { useLoad } from "@/shared/lib/useLoad";
+import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 
 /** UC11 (minimal): GET/PUT /recruiter/company. Publishing a job needs a complete company. */
 export default function CompanyScreen() {

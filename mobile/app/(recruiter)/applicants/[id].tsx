@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { History } from "@/components/History";
-import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { History } from "@/shared/components/History";
+import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { applicantCvPath, decide, getApplicant } from "@/api/recruiterApplications";
 import type { Decision, RecruiterApplicationDetail } from "@/types/api";
 import { MAX_DECISION_MESSAGE, mailtoUrl, telUrl } from "@/lib/contact";
-import { formatDateTime, formatSize, STATUS_LABELS } from "@/lib/format";
-import { openPdf } from "@/lib/pdf";
-import { useLoad } from "@/lib/useLoad";
+import { formatDateTime, formatSize, STATUS_LABELS } from "@/shared/lib/format";
+import { openPdf } from "@/shared/lib/pdf";
+import { useLoad } from "@/shared/lib/useLoad";
 
 const NO_APP = "No app on this phone can open this link.";
 

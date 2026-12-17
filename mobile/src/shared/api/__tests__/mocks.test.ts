@@ -9,7 +9,7 @@ import type {
   UserSummary,
 } from "@/types/api";
 
-type ClientModule = typeof import("@/api/client");
+type ClientModule = typeof import("@/shared/api/client");
 
 const ADMIN_ID = "00000000-0000-4000-8000-000000000101";
 const ACCEPTED_APP = "00000000-0000-4000-8000-000000000501";
@@ -26,7 +26,7 @@ function loadClient(env: { mocks: boolean } = { mocks: true }): ClientModule {
   process.env.EXPO_PUBLIC_API_URL = "";
   let loaded!: ClientModule;
   jest.isolateModules(() => {
-    loaded = require("@/api/client");
+    loaded = require("@/shared/api/client");
     // The client loads ./mocks lazily on its first request. Do that now, inside the isolated
     // registry, so both modules share one ApiError class.
     loaded.request("/__warm-up", { auth: false }).catch(() => undefined);
@@ -260,11 +260,11 @@ test("wrongRole_403", async () => {
 });
 
 test("resetMocks_restoresSeedState", async () => {
-  const mocks: typeof import("@/api/mocks") = (() => {
-    let m!: typeof import("@/api/mocks");
+  const mocks: typeof import("@/shared/api/mocks") = (() => {
+    let m!: typeof import("@/shared/api/mocks");
     jest.isolateModules(() => {
       process.env.EXPO_PUBLIC_USE_MOCKS = "true";
-      m = require("@/api/mocks");
+      m = require("@/shared/api/mocks");
     });
     return m;
   })();

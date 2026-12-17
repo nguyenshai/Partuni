@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { Choice } from "@/components/Choice";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { Card, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
+import { Button } from "@/shared/components/Button";
+import { Choice } from "@/shared/components/Choice";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { Card, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { listApplications } from "@/api/applications";
 import type { ApplicationListItem, ApplicationStatus } from "@/types/api";
-import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
+import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
 
 type Filter = "ALL" | ApplicationStatus;
 

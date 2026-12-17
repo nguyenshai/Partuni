@@ -1,17 +1,17 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { Choice } from "@/components/Choice";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { SignOutButton } from "@/components/HeaderButton";
-import { Card, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
+import { Button } from "@/shared/components/Button";
+import { Choice } from "@/shared/components/Choice";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { SignOutButton } from "@/shared/components/HeaderButton";
+import { Card, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
 import { listUsers } from "@/api/admin";
 import type { AccountState, Role, UserSummary } from "@/types/api";
-import { formatDate } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
+import { formatDate } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
 
 type RoleFilter = "ALL" | Role;
 type StateFilter = "ALL" | AccountState;

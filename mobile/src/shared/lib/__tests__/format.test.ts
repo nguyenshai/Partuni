@@ -1,5 +1,5 @@
-import { AVAILABILITY_LABELS } from "@/lib/format";
-import { stateTone } from "@/components/StateBadge";
+import { AVAILABILITY_LABELS } from "@/shared/lib/format";
+import { stateTone } from "@/shared/components/StateBadge";
 
 test("AVAILABILITY_LABELS_unavailable_label", () => expect(AVAILABILITY_LABELS.UNAVAILABLE).toBe("Unavailable"));
 test("stateTone_open_green", () => expect(stateTone("OPEN")).toBe("green"));

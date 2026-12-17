@@ -1,6 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { API_URL, ApiError, USE_MOCKS, getToken, notifyUnauthorized } from "@/api/client";
+import { API_URL, ApiError, USE_MOCKS, getToken, notifyUnauthorized } from "@/shared/api/client";
 
 /** Characters outside [\w.\- ] become "_"; ".pdf" is added when missing. */
 function safeFileName(fileName: string): string {

@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { Job, JobInput, JobState, RecruiterJobSummary } from "@/types/api";
 
 const base = "/recruiter/jobs";

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useNavigation } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Card, Loading, Screen } from "@/components/Screen";
-import { StateBadge } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
-import { errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Card, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
+import { errorMessage, fieldErrors } from "@/shared/api/client";
 import { getProfile, saveProfile } from "@/api/profile";
-import { useLoad } from "@/lib/useLoad";
+import { useLoad } from "@/shared/lib/useLoad";
 import { buildProfileInput, isBlankLink, MAX_LINKS, toProfileForm, type ProfileForm } from "@/lib/profileForm";
 
 const EMPTY: ProfileForm = {

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { getUser, reactivateUser, suspendUser } from "@/api/admin";
 import { useAuth } from "@/context/AuthContext";
 import type { UserDetail } from "@/types/api";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
-import { MAX_REASON } from "@/lib/validation";
+import { formatDate, formatDateTime } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
+import { MAX_REASON } from "@/shared/lib/validation";
 
 const ROLE_LABELS = { STUDENT: "Student", RECRUITER: "Recruiter", ADMINISTRATOR: "Admin" } as const;
 

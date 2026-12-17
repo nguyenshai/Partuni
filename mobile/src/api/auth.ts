@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { LoginRequest, LoginResponse, RegisterRequest } from "@/types/api";
 
 /** POST /auth/register → 201, no body. 400 invalid data, 409 email exists. */

@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams, type Href } from "expo-router";
-import { Choice } from "@/components/Choice";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { Card, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
-import { ApiError } from "@/api/client";
+import { Choice } from "@/shared/components/Choice";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { Card, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
+import { ApiError } from "@/shared/api/client";
 import { listApplicants } from "@/api/recruiterApplications";
 import type { ApplicantSummary, ApplicationStatus } from "@/types/api";
-import { formatDateTime, STATUS_LABELS } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
+import { formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
 
 type Filter = "ALL" | ApplicationStatus;
 

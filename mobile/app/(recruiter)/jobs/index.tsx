@@ -1,14 +1,14 @@
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { HeaderButton, SignOutButton } from "@/components/HeaderButton";
-import { Card, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { HeaderButton, SignOutButton } from "@/shared/components/HeaderButton";
+import { Card, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { listMyJobs } from "@/api/recruiterJobs";
 import type { RecruiterJobSummary } from "@/types/api";
-import { formatDateTime, STATE_LABELS } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
+import { formatDateTime, STATE_LABELS } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
 
 /** UC12 My job postings: own jobs in every state, with expired flag and application count. */
 export default function PostingsList() {

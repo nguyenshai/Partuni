@@ -1,5 +1,5 @@
 import type { PortfolioLink, StudentProfile, StudentProfileInput } from "@/types/api";
-import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "./validation";
+import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 
 export const MAX_LINKS = 10;
 

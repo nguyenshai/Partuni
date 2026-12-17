@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { setToken, setUnauthorizedHandler } from "@/api/client";
+import { setToken, setUnauthorizedHandler } from "@/shared/api/client";
 import { login as loginRequest } from "@/api/auth";
 import { clearSession, loadSession, saveSession, type Session } from "@/lib/session";
 

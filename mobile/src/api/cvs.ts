@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { CVResponse } from "@/types/api";
 
 /** GET /cvs (UC04): the student's CVs, newest first. */

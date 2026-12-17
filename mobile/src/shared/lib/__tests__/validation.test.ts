@@ -1,4 +1,4 @@
-import { isValidPhone, MAX_REASON, normalizePhone, parseMoney, parseSkills } from "@/lib/validation";
+import { isValidPhone, MAX_REASON, normalizePhone, parseMoney, parseSkills } from "@/shared/lib/validation";
 test("isValidPhone_vnFormats_true", () => {
   expect(isValidPhone("090 123 4567")).toBe(true);
   expect(isValidPhone("+84901234567")).toBe(true);

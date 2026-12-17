@@ -1,16 +1,16 @@
 import { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { History } from "@/components/History";
-import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
-import { StateBadge, stateTone } from "@/components/StateBadge";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { History } from "@/shared/components/History";
+import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { getApplication, submittedCvPath } from "@/api/applications";
-import { errorMessage } from "@/api/client";
-import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/lib/format";
-import { openPdf } from "@/lib/pdf";
-import { useLoad } from "@/lib/useLoad";
+import { errorMessage } from "@/shared/api/client";
+import { AVAILABILITY_LABELS, formatDateTime, STATUS_LABELS } from "@/shared/lib/format";
+import { openPdf } from "@/shared/lib/pdf";
+import { useLoad } from "@/shared/lib/useLoad";
 
 /** UC09 step 7 confirmation and UC10 detail: snapshot of what was sent, the CV and the status history. */
 export default function ApplicationScreen() {

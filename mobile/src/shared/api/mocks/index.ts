@@ -1,5 +1,5 @@
 import { ApiError, type ApiResult } from "../client";
-import { isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/lib/validation";
+import { isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 import type {
   ApplicantSummary,
   ApplicationListItem,

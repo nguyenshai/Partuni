@@ -1,13 +1,13 @@
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
-import { StateBadge } from "@/components/StateBadge";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
+import { StateBadge } from "@/shared/components/StateBadge";
 import { getJob } from "@/api/jobs";
 import type { JobDetail } from "@/types/api";
-import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
+import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
 
 /** Why Apply is not available, shown instead of the button (UC08 A2, A3). */
 function unavailableReason(job: JobDetail): string {

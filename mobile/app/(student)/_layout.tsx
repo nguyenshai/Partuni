@@ -1,7 +1,7 @@
 import { Redirect, Stack, type Href } from "expo-router";
-import { Loading } from "@/components/Screen";
+import { Loading } from "@/shared/components/Screen";
 import { useAuth } from "@/context/AuthContext";
-import { headerOptions, homeFor } from "@/lib/routes";
+import { headerOptions, homeFor } from "@/shared/lib/routes";
 
 /** Student screens. Signed-out users go to Sign In; a recruiter goes to their own home. */
 export default function StudentLayout() {

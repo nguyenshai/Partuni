@@ -54,6 +54,8 @@
       "**/src/**/__tests__/**/*.test.ts?(x)"
     ],
     "collectCoverageFrom": [
+      "src/shared/**/*.{ts,tsx}",
+      "src/features/**/*.ts",
       "src/api/**/*.ts",
       "src/lib/**/*.ts",
       "!src/**/__tests__/**"

@@ -1,17 +1,17 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { HeaderButton, SignOutButton } from "@/components/HeaderButton";
-import { Card, Screen } from "@/components/Screen";
-import { StateBadge } from "@/components/StateBadge";
-import { TextField } from "@/components/TextField";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { HeaderButton, SignOutButton } from "@/shared/components/HeaderButton";
+import { Card, Screen } from "@/shared/components/Screen";
+import { StateBadge } from "@/shared/components/StateBadge";
+import { TextField } from "@/shared/components/TextField";
 import { searchJobs } from "@/api/jobs";
 import type { JobSearchParams, JobSummary } from "@/types/api";
-import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
-import { parseMoney, parseSkills } from "@/lib/validation";
+import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
+import { parseMoney, parseSkills } from "@/shared/lib/validation";
 
 /** UC06 Search jobs + UC07 Filter jobs (city, salary VND/month, skills). */
 export default function JobsList() {

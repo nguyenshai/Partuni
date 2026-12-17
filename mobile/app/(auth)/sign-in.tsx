@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Screen } from "@/components/Screen";
-import { TextField } from "@/components/TextField";
-import { errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Screen } from "@/shared/components/Screen";
+import { TextField } from "@/shared/components/TextField";
+import { errorMessage, fieldErrors } from "@/shared/api/client";
 import { useAuth } from "@/context/AuthContext";
-import { isValidEmail } from "@/lib/validation";
+import { isValidEmail } from "@/shared/lib/validation";
 
 /** UC02 Log in. Server messages: 400 invalid input, 401 wrong credentials, 403 suspended account. */
 export default function SignIn() {

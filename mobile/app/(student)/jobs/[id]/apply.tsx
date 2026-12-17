@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { Card, InfoRow, Loading, Screen } from "@/components/Screen";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { apply } from "@/api/applications";
 import { listCvs } from "@/api/cvs";
 import { getJob } from "@/api/jobs";
 import { getProfile } from "@/api/profile";
 import type { CVResponse, JobDetail, StudentProfile } from "@/types/api";
-import { formatDateTime, formatSize } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
-import { MAX_COVER_NOTE } from "@/lib/validation";
+import { formatDateTime, formatSize } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
+import { MAX_COVER_NOTE } from "@/shared/lib/validation";
 
 type Loaded = { job: JobDetail; cvs: CVResponse[]; profile: StudentProfile };
 

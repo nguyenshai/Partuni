@@ -1,4 +1,4 @@
-type ClientModule = typeof import("@/api/client");
+type ClientModule = typeof import("@/shared/api/client");
 
 let client: ClientModule;
 let xhrAborted: boolean;
@@ -33,7 +33,7 @@ beforeEach(() => {
   globalThis.XMLHttpRequest = SilentXhr as unknown as typeof XMLHttpRequest;
   globalThis.fetch = silentFetch as unknown as typeof fetch;
   jest.isolateModules(() => {
-    client = require("@/api/client");
+    client = require("@/shared/api/client");
   });
 });
 

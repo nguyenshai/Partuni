@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
-import { Button } from "@/components/Button";
-import { ErrorBanner, SuccessBanner } from "@/components/ErrorBanner";
-import { Card, Screen } from "@/components/Screen";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
+import { Card, Screen } from "@/shared/components/Screen";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { deleteCv, listCvs, uploadCv, type PickedFile } from "@/api/cvs";
 import type { CVResponse } from "@/types/api";
-import { formatDateTime, formatSize } from "@/lib/format";
-import { useLoad } from "@/lib/useLoad";
-import { MAX_CV_BYTES } from "@/lib/validation";
+import { formatDateTime, formatSize } from "@/shared/lib/format";
+import { useLoad } from "@/shared/lib/useLoad";
+import { MAX_CV_BYTES } from "@/shared/lib/validation";
 
 /** UC04 (v0.1.0 part): list CVs, upload a PDF ≤ 10 MB, remove a CV. */
 export default function CvsScreen() {

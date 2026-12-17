@@ -1,6 +1,6 @@
 import type { EmploymentType, Job, JobInput, WorkArrangement } from "@/types/api";
-import { deadlineToInput, inputToDeadline } from "@/lib/format";
-import { blankToNull, isValidDate, parseMoney, parseSkills } from "@/lib/validation";
+import { deadlineToInput, inputToDeadline } from "@/shared/lib/format";
+import { blankToNull, isValidDate, parseMoney, parseSkills } from "@/shared/lib/validation";
 
 export type Form = {
   title: string;

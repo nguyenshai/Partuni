@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Link, router, type Href } from "expo-router";
-import { Button } from "@/components/Button";
-import { Choice } from "@/components/Choice";
-import { ErrorBanner } from "@/components/ErrorBanner";
-import { Screen } from "@/components/Screen";
-import { TextField } from "@/components/TextField";
-import { ApiError, errorMessage, fieldErrors } from "@/api/client";
+import { Button } from "@/shared/components/Button";
+import { Choice } from "@/shared/components/Choice";
+import { ErrorBanner } from "@/shared/components/ErrorBanner";
+import { Screen } from "@/shared/components/Screen";
+import { TextField } from "@/shared/components/TextField";
+import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { register } from "@/api/auth";
 import type { Role } from "@/types/api";
-import { isValidEmail, passwordProblem } from "@/lib/validation";
+import { isValidEmail, passwordProblem } from "@/shared/lib/validation";
 
 /** UC01 Register account. 400 shows field errors, 409 means the email is already used. */
 export default function Register() {

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/shared/api/client";
 
 type LoadState<T> = {
   data: T | null;

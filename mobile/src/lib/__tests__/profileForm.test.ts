@@ -1,5 +1,5 @@
 import { buildProfileInput, MAX_LINKS, toProfileForm, type ProfileForm } from "../profileForm";
-import { PHONE_MESSAGE } from "../validation";
+import { PHONE_MESSAGE } from "@/shared/lib/validation";
 
 const base: ProfileForm = {
   fullName: "Student One",

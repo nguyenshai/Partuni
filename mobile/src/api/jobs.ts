@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request } from "@/shared/api/client";
 import type { JobDetail, JobSearchParams, JobSummary } from "@/types/api";
 
 /** GET /jobs (UC06, UC07): open jobs, newest first. 400 if salaryMin > salaryMax. */

@@ -1,11 +1,11 @@
-import { request } from "@/api/client";
+import { request } from "@/shared/api/client";
 import { getProfile, saveProfile } from "@/api/profile";
 import { listApplications, submittedCvPath } from "@/api/applications";
 import { applicantCvPath, decide, getApplicant, listApplicants } from "@/api/recruiterApplications";
 import { getUser, listUsers, reactivateUser, suspendUser } from "@/api/admin";
 import type { StudentProfileInput } from "@/types/api";
 
-jest.mock("@/api/client");
+jest.mock("@/shared/api/client");
 const mockRequest = request as jest.MockedFunction<typeof request>;
 
 beforeEach(() => {
