@@ -35,7 +35,7 @@ Not built: CV rename, day and time-slot filters, paging, UC05, UC18, UC19 and AI
 
 Code in `mobile/src/` is grouped by feature ([folder map](giai-thich/02-ban-do-thu-muc.md)): `features/<name>/` holds `api.ts` (server calls), `types.ts`, `screens/` (what is drawn), `hooks/` (loading and actions) and `components/`; `shared/` holds `api/client.ts` and the fake-data mode, `components/`, `lib/` and `types/`. A file in `app/` only re-exports a screen. The class names in §3 map to these files: `ApiClient` → `shared/api/client.ts`, `SessionStore` → `features/auth/session.ts`, `AuthContext` → `features/auth/context/AuthContext.tsx`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, each feature service → that feature's `api.ts`, and `ExternalContactModule` → `features/applicants/contact.ts`.
 
-Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response: a request times out after 30 s, and a CV upload after 90 s without sending anything. A 401 on a signed-in request clears the session and returns to Sign In.
+Error handling: every failure becomes an `ApiError {status, message, fields}`. Status 0 means no response: a request times out after 60 s (long enough for a sleeping server to start), and a CV upload after 90 s without sending anything. A request still waiting after 5 s shows the blue "Connecting to the server" strip (`ServerWakingBanner`). A 401 on a signed-in request clears the session and returns to Sign In.
 
 Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline entered as a date means 23:59 Vietnam time that day (`YYYY-MM-DDT16:59:00Z`). Editing a job keeps its saved deadline unless the date is changed.
 
