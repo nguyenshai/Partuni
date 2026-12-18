@@ -1,7 +1,5 @@
 package com.partuni.job.domain;
 
-import com.partuni.job.domain.WorkArrangement;
-import com.partuni.job.domain.EmploymentType;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 

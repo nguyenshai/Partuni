@@ -1,6 +1,5 @@
 package com.partuni.job.domain;
 
-import com.partuni.job.domain.JobInput;
 import com.partuni.common.error.BadRequestException;
 import com.partuni.common.error.ConflictException;
 import com.partuni.company.Company;
