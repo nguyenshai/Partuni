@@ -6,7 +6,10 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "
 /** Fake-data switch for development builds: answers the v1.2 routes from memory (see mocks/). */
 export const USE_MOCKS = process.env.EXPO_PUBLIC_USE_MOCKS === "true";
 
-const TIMEOUT_MS = 30_000;
+/** Long enough for a sleeping server to start up (about a minute at worst) before the first answer. */
+const TIMEOUT_MS = 60_000;
+/** A normal request with no answer after this long is probably waiting for the server to wake up. */
+const SLOW_NOTICE_MS = 5_000;
 /** For uploads this is the longest silence allowed, not the total time: every progress event restarts it. */
 const UPLOAD_TIMEOUT_MS = 90_000;
 
@@ -35,6 +38,21 @@ export function setToken(value: string | null) {
 /** The current bearer token, or null when signed out. */
 export function getToken(): string | null {
   return token;
+}
+
+let slowCount = 0;
+let slowListener: ((slow: boolean) => void) | null = null;
+
+/** Tells the listener `true` when a request has waited past SLOW_NOTICE_MS, `false` when none is waiting. */
+export function subscribeToSlowRequests(listener: ((slow: boolean) => void) | null) {
+  slowListener = listener;
+}
+
+function changeSlowCount(delta: 1 | -1) {
+  const wasSlow = slowCount > 0;
+  slowCount += delta;
+  const isSlow = slowCount > 0;
+  if (wasSlow !== isSlow && slowListener) slowListener(isSlow);
 }
 
 /** Set by AuthContext: a 401 on an authenticated call clears the session. */
@@ -194,6 +212,16 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
   };
   startTimer();
 
+  // Uploads are slow by nature, so only normal requests can trigger the "waiting for the server" notice.
+  let slowTimer: ReturnType<typeof setTimeout> | undefined;
+  let counted = false;
+  if (!(payload instanceof FormData)) {
+    slowTimer = setTimeout(() => {
+      counted = true;
+      changeSlowCount(1);
+    }, SLOW_NOTICE_MS);
+  }
+
   let response: RawResponse;
   try {
     response =
@@ -209,6 +237,8 @@ export async function requestWithStatus<T>(path: string, options: Options = {}):
     );
   } finally {
     clearTimeout(timer);
+    clearTimeout(slowTimer);
+    if (counted) changeSlowCount(-1);
   }
 
   const text = response.text;

@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
+import { ServerWakingBanner } from "@/shared/components/ServerWakingBanner";
 
 /** RootNavigator: AuthProvider around the four route groups. Each group guards its own role. */
 export default function RootLayout() {
@@ -17,6 +18,7 @@ export default function RootLayout() {
           <Stack.Screen name="(recruiter)" />
           <Stack.Screen name="(admin)" />
         </Stack>
+        <ServerWakingBanner />
       </AuthProvider>
     </SafeAreaProvider>
   );

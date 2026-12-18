@@ -126,6 +126,7 @@ register.role
 register.signInInsteadLink
 register.signInLink
 register.submitButton
+server-waking-banner
 signIn.email
 signIn.password
 signIn.registerLink
