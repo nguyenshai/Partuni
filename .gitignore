@@ -35,3 +35,6 @@ Thumbs.db
 # Python tracking tool
 __pycache__/
 *.py[cod]
+
+# Real server settings with secrets (the .example file is the template)
+deploy/partuni.env
