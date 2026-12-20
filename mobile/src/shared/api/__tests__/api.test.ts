@@ -1,5 +1,5 @@
 import { request } from "@/shared/api/client";
-import { cvDownloadPath } from "@/features/cvs/api";
+import { cvDownloadPath, renameCv } from "@/features/cvs/api";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import { listApplications, submittedCvPath } from "@/features/applications/api";
 import { applicantCvPath, decide, getApplicant, listApplicants } from "@/features/applicants/api";
@@ -91,4 +91,9 @@ test("cvPaths_areBuiltFromIds", () => {
 
 test("cvDownloadPath_encodesTheId", () => {
   expect(cvDownloadPath("a/b")).toBe("/cvs/a%2Fb/download");
+});
+
+test("renameCv_patchesTheName", async () => {
+  await renameCv("c 1", "New");
+  expect(mockRequest).toHaveBeenCalledWith("/cvs/c%201", { method: "PATCH", body: { displayName: "New" } });
 });

@@ -70,6 +70,12 @@ public class ApplicationViews {
                 .orElseThrow(() -> new IllegalStateException("No CV " + a.getCvVersionId()));
     }
 
+    /** The CV name as submitted (BR06). */
+    public String cvDisplayName(Application a) {
+        String sent = info(a).getCvDisplayName();
+        return sent != null ? sent : cv(a).getDisplayName();
+    }
+
     /** The submitted PDF, even if the student later removed it from the library (D3). */
     public CVFile cvFile(Application a) {
         CVVersion cv = cv(a);

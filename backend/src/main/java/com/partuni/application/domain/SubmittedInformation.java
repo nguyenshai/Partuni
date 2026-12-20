@@ -29,16 +29,21 @@ public class SubmittedInformation {
     @Column(name = "captured_at", nullable = false)
     private Instant capturedAt;
 
+    /** The CV's library name when it was sent; null only in rows written before this column existed. */
+    @Column(name = "cv_display_name")
+    private String cvDisplayName;
+
     protected SubmittedInformation() {
     }
 
     public SubmittedInformation(UUID applicationId, String profileSnapshotJson, String portfolioSnapshotJson,
-                                String coverNote, Instant capturedAt) {
+                                String coverNote, Instant capturedAt, String cvDisplayName) {
         this.applicationId = applicationId;
         this.profileSnapshot = profileSnapshotJson;
         this.portfolioSnapshot = portfolioSnapshotJson;
         this.coverNote = coverNote;
         this.capturedAt = capturedAt;
+        this.cvDisplayName = cvDisplayName;
     }
 
     public UUID getApplicationId() {
@@ -55,6 +60,10 @@ public class SubmittedInformation {
 
     public String getCoverNote() {
         return coverNote;
+    }
+
+    public String getCvDisplayName() {
+        return cvDisplayName;
     }
 
     public Instant getCapturedAt() {

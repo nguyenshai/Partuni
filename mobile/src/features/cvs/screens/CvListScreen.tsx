@@ -1,3 +1,4 @@
+import { BottomSheet } from "@/shared/components/BottomSheet";
 import { Text, View } from "react-native";
 import { Button } from "@/shared/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
@@ -7,7 +8,7 @@ import { formatDateTime, formatSize } from "@/shared/lib/format";
 import { useCvList } from "@/features/cvs/hooks/useCvList";
 
 export default function CvListScreen() {
-  const { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete } = useCvList();
+  const { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete, renaming, setRenaming, newName, setNewName, renameError, savingName, startRename, saveName } = useCvList();
 
   return (
     <Screen>
@@ -50,14 +51,12 @@ export default function CvListScreen() {
         ) : (
           cvs.data.map((cv) => (
             <Card key={cv.id} testID={`cvs.item.${cv.id}`}>
-              <View className="flex-row items-center">
-                <View className="mr-3 flex-1">
-                  <Text className="text-base font-medium text-ink">{cv.displayName}</Text>
-                  <Text className="text-xs text-muted">
-                    {cv.originalFilename} · {formatSize(cv.sizeBytes)}
-                  </Text>
-                  <Text className="text-xs text-muted">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
-                </View>
+              <Text className="text-base font-medium text-ink">{cv.displayName}</Text>
+              <Text className="text-xs text-muted">
+                {cv.originalFilename} · {formatSize(cv.sizeBytes)}
+              </Text>
+              <Text className="text-xs text-muted">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
+              <View className="mt-3 flex-row gap-2">
                 <Button
                   testID={`cvs.openButton.${cv.id}`}
                   title="Open"
@@ -65,7 +64,13 @@ export default function CvListScreen() {
                   onPress={() => openCv(cv)}
                   loading={openingId === cv.id}
                   disabled={openingId !== null}
-                  className="mr-2"
+                />
+                <Button
+                  testID={`cvs.renameButton.${cv.id}`}
+                  title="Rename"
+                  variant="secondary"
+                  onPress={() => startRename(cv)}
+                  disabled={deletingId !== null}
                 />
                 <Button
                   testID={`cvs.removeButton.${cv.id}`}
@@ -80,6 +85,19 @@ export default function CvListScreen() {
           ))
         )
       ) : null}
+      <BottomSheet visible={renaming !== null} title="Rename CV" onClose={() => setRenaming(null)}>
+        <TextField
+          testID="cvs.renameInput"
+          label="Document name"
+          value={newName}
+          onChangeText={setNewName}
+          maxLength={255}
+          error={renameError ?? undefined}
+          editable={!savingName}
+        />
+        <Button testID="cvs.renameSaveButton" title="Save name" onPress={saveName} loading={savingName} className="mb-2" />
+        <Button testID="cvs.renameCancelButton" title="Cancel" variant="secondary" onPress={() => setRenaming(null)} disabled={savingName} />
+      </BottomSheet>
     </Screen>
   );
 }

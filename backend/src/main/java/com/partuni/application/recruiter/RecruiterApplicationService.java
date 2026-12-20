@@ -147,7 +147,7 @@ public class RecruiterApplicationService {
         CVVersion cv = views.cv(a);
         return new RecruiterApplicationDetail(a.getId(), a.getJobId(), job.getTitle(), a.getStatus(),
                 a.getSubmittedAt(), info.getCoverNote(), views.profile(info), views.links(info),
-                new RecruiterApplicationDetail.CvInfo(cv.getDisplayName(), cv.getOriginalFilename(), cv.getSizeBytes()),
+                new RecruiterApplicationDetail.CvInfo(views.cvDisplayName(a), cv.getOriginalFilename(), cv.getSizeBytes()),
                 views.history(a));
     }
 }

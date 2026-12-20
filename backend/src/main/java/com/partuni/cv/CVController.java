@@ -38,6 +38,12 @@ public class CVController {
         return cvService.upload(user.accountId(), file.getBytes(), file.getOriginalFilename(), displayName);
     }
 
+    @PatchMapping("/{id}")
+    public CVResponse rename(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id,
+                             @RequestBody RenameRequest request) {
+        return cvService.rename(user.accountId(), id, request.displayName());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {

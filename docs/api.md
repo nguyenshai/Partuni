@@ -138,6 +138,7 @@ CV files are stored in the database (table `cv_file_content`, see [database.md](
 | `GET /cvs` (UC04) | Student | — | `200`: a list of `{id, displayName, originalFilename, sizeBytes, uploadedAt}`, newest first. Removed (archived) CVs are excluded. |
 | `POST /cvs` (UC04) | Student | `multipart/form-data`: `file` (PDF), `displayName` (optional) | `201 {id, displayName, originalFilename, sizeBytes, uploadedAt}`. **400** if the file is not a PDF, is unreadable, is password-protected or is over 10 MB. The message states the reason (`fields.file`). If the upload fails, no CV is created. |
 | `DELETE /cvs/{id}` (UC04) | Student | — | `204`. Removes the CV from the library only (sets `archivedAt`); the file is kept for submitted applications. **404** if it is not the caller's CV or is already removed. |
+| `PATCH /cvs/{id}` (UC04 A2) | Student (owner) | `{displayName}` | `200` with the CV. Trimmed, 1–255 characters, else **400** with `fields.displayName`. Submitted applications keep the old name (BR06). **404** if unknown, removed or not the caller's. |
 | `GET /cvs/{id}/download` | Student (owner) | — | `200` with the PDF file itself: `Content-Type: application/pdf`, `Content-Disposition: attachment` with the original file name (UTF-8). No JSON body and no URL. **404** if the CV is unknown, removed, or not the caller's. |
 
 ### Applications (student)

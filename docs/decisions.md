@@ -33,7 +33,7 @@ Where PA4 narrowed a use case, the full specification is kept and the narrowing 
 | D3 | Final UI is **Option 1 (Classic, blue)**. "Submitted" is renamed to "Pending". | The mobile code already follows this style |
 | D4 | **JWT** in `Authorization: Bearer`, 24 h expiry, no refresh token. Logout deletes the token on the device. An invalid or expired token gets 401 and returns to Sign In. A locked account gets 403 at login. | Simplest option and enough for BR03 |
 | D5 | ~~CV upload is multipart to the backend, which stores it in **Cloudinary** as *authenticated*. For downloads, the backend checks permission and returns a signed URL valid for about 5 min.~~ **Superseded 25 Nov by [D5 (v1.1)](#pa4-decisions-update-contract-v11-25-nov-2026).** | The app never accesses Cloudinary directly (SAD §4.4) |
-| D6 | UC04 in this release covers list, upload and remove from the library. **No rename.** Rename test cases are marked Not run. | Narrowed according to the Test Plan's fallback |
+| D6 | UC04 in this release covers list, upload and remove from the library. ~~**No rename.** Rename test cases are marked Not run.~~ Rename was added on 20 Dec 2026. | Narrowed according to the Test Plan's fallback |
 | D7 | UC07 filters are city, salary range in VND/month (min and max), skill tags and the keyword. **No day or time-slot filter.** Those test cases are marked Not run. | Not enough time to build everything |
 | D8 | Registration auto-creates the student profile with the full name and a contact email equal to the registration email | UC09 needs a valid profile (BR05), and the UC03 screen is not built yet |
 | D9 | The recruiter's company is **seeded** with complete data, with a minimal `GET`/`PUT /recruiter/company` | UC12 needs a complete company to publish |
@@ -137,7 +137,7 @@ The class diagrams and the ER figure were drawn before API contract v1.0. This t
 | `academicBackground`, `projects` (CurrentProfile) | `education` (there is no projects field) |
 | `JobPatch` (mobile) | full `JobInput` on PUT |
 | `ApplicationDetail` (mobile) | `ApplicationSummary` in v0.1.0; full detail comes later |
-| `renameCv()` (mobile) | not in v0.1.0 (D6) |
+| `renameCv()` (mobile) | added on 20 Dec 2026 (`PATCH /cvs/{id}`) |
 
 ## Known gaps in the source material
 - The **Vision Document v0.2** (FR01–FR19, NFR01–NFR10) is referenced but not in `docs/`.

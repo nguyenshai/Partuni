@@ -119,7 +119,8 @@ public class ApplicationService {
         Application application = Application.submit(studentId, jobId, cv.getId(), now);
         applications.saveAndFlush(application);
         submittedInfo.save(new SubmittedInformation(application.getId(), profileSnapshot(profile),
-                toJson(profileService.portfolioLinks(studentId)), coverNote, now));
+                toJson(profileService.portfolioLinks(studentId)), coverNote, now,
+                cv.getDisplayName()));
         history.save(new ApplicationStatusHistory(application.getId(), studentId, null,
                 ApplicationStatus.PENDING, null, now));
         return new ApplyResult(ApplicationResponse.from(application), true);
@@ -150,7 +151,7 @@ public class ApplicationService {
         SubmittedInformation info = views.info(a);
         return new StudentApplicationDetail(a.getId(), a.getJobId(), job.getTitle(), job.getCompany().getName(),
                 a.getStatus(), a.getSubmittedAt(), a.getCvVersionId(), info.getCoverNote(),
-                jobAccess.availability(job, clock.instant()), views.cv(a).getDisplayName(),
+                jobAccess.availability(job, clock.instant()), views.cvDisplayName(a),
                 views.profile(info), views.links(info), views.history(a));
     }
 

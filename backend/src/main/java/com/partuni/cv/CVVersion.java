@@ -57,6 +57,10 @@ public class CVVersion {
         this.uploadedAt = uploadedAt;
     }
 
+    public void rename(String newName) {
+        displayName = newName;
+    }
+
     public void archive(Instant now) {
         archivedAt = now;
     }

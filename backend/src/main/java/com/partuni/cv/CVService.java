@@ -42,15 +42,26 @@ public class CVService {
         validator.validate(bytes);
         String filename = baseName(originalFilename);
         String name = displayName == null || displayName.isBlank() ? stripPdf(filename) : displayName.trim();
-        if (name.length() > MAX_NAME) {
-            throw new BadRequestException("Display name is too long", Map.of("displayName", "At most 255 characters"));
-        }
+        requireShortName(name);
         CVVersion cv = cvs.saveAndFlush(new CVVersion(studentId, name, filename, bytes.length, clock.instant()));
         storage.store(cv.getId(), bytes);
         return CVResponse.from(cv);
     }
 
     /** Removes the CV from the library only; the file stays for submitted applications. */
+    /** Changes the library name only; applications keep the name they were sent with (BR06). */
+    @Transactional
+    public CVResponse rename(UUID studentId, UUID cvId, String displayName) {
+        String name = displayName == null ? "" : displayName.trim();
+        if (name.isEmpty()) {
+            throw new BadRequestException("Display name is required", Map.of("displayName", "Enter a name"));
+        }
+        requireShortName(name);
+        CVVersion cv = ownedInLibrary(studentId, cvId);
+        cv.rename(name);
+        return CVResponse.from(cv);
+    }
+
     @Transactional
     public void archive(UUID studentId, UUID cvId) {
         CVVersion cv = ownedInLibrary(studentId, cvId);
@@ -82,6 +93,12 @@ public class CVService {
         return cvs.findByIdAndStudentAccountId(cvId, studentId)
                 .filter(cv -> !cv.isArchived())
                 .orElseThrow(() -> new NotFoundException("CV not found"));
+    }
+
+    private static void requireShortName(String name) {
+        if (name.length() > MAX_NAME) {
+            throw new BadRequestException("Display name is too long", Map.of("displayName", "At most 255 characters"));
+        }
     }
 
     static String baseName(String filename) {

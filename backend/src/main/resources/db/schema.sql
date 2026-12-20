@@ -135,3 +135,9 @@ CREATE TABLE IF NOT EXISTS account_state_change (
     changed_at       TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_account_state_change_account ON account_state_change (account_id);
+
+-- UC04 rename (BR06): the CV name as submitted. Older rows are filled from the library once.
+ALTER TABLE submitted_information ADD COLUMN IF NOT EXISTS cv_display_name VARCHAR(255);
+UPDATE submitted_information s SET cv_display_name = c.display_name
+  FROM application a JOIN cv_version c ON c.cv_version_id = a.submitted_cv_version_id
+ WHERE a.application_id = s.application_id AND s.cv_display_name IS NULL;

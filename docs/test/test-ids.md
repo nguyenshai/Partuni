@@ -118,6 +118,10 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | cvs | `cvs.item.<cvId>` | One CV card |
 | cvs | `cvs.openButton.<cvId>` | "Open" button inside that CV card |
 | cvs | `cvs.removeButton.<cvId>` | "Remove" button inside that CV card |
+| cvs | `cvs.renameButton.<cvId>` | "Rename" button inside that CV card |
+| cvs | `cvs.renameInput` | Name input of the rename sheet |
+| cvs | `cvs.renameSaveButton` | "Save name" button of the rename sheet |
+| cvs | `cvs.renameCancelButton` | "Cancel" button of the rename sheet |
 
 ## Recruiter postings list (`app/(recruiter)/jobs/index.tsx`)
 

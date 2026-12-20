@@ -22,6 +22,11 @@ export function uploadCv(file: PickedFile, displayName?: string): Promise<CVResp
   return request<CVResponse>("/cvs", { method: "POST", body: form });
 }
 
+/** PATCH /cvs/{id} (UC04 A2). 400 with fields.displayName for a blank or too long name. */
+export function renameCv(id: string, displayName: string): Promise<CVResponse> {
+  return request<CVResponse>(`/cvs/${encodeURIComponent(id)}`, { method: "PATCH", body: { displayName } });
+}
+
 /** DELETE /cvs/{id} → 204. Archives the CV; earlier applications keep it. */
 export async function deleteCv(id: string): Promise<void> {
   await request<void>(`/cvs/${encodeURIComponent(id)}`, { method: "DELETE" });

@@ -145,7 +145,7 @@ function sendWithXhr(
 }
 
 type Options = {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   query?: Record<string, string | number | undefined>;
   /** false for /auth/*: no bearer token, and a 401 there means a wrong password, not an expired session. */

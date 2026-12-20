@@ -345,4 +345,9 @@ INSERT INTO account_state_change (change_id, account_id, admin_account_id, state
     ('00000000-0000-4000-8000-000000000702', '00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000101', 'ACTIVE', 'SUSPENDED', 'Đăng tin tuyển dụng sai sự thật', '2026-12-06T01:11:00Z'::timestamptz)
 ON CONFLICT DO NOTHING;
 
+-- The CV name as submitted (BR06), for the applications seeded above.
+UPDATE submitted_information s SET cv_display_name = c.display_name
+  FROM application a JOIN cv_version c ON c.cv_version_id = a.submitted_cv_version_id
+ WHERE a.application_id = s.application_id AND s.cv_display_name IS NULL;
+
 COMMIT;

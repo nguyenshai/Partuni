@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
-import { cvDownloadPath, deleteCv, listCvs, uploadCv, type PickedFile } from "@/features/cvs/api";
+import { cvDownloadPath, deleteCv, listCvs, renameCv, uploadCv, type PickedFile } from "@/features/cvs/api";
 import { openPdf } from "@/shared/lib/pdf";
 import type { CVResponse } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
@@ -21,6 +21,11 @@ export function useCvList() {
   const [openingId, setOpeningId] = useState<string | null>(null);
   // Set synchronously, so a fast double tap cannot open the CV twice before the state updates.
   const openInFlight = useRef(false);
+
+  const [renaming, setRenaming] = useState<CVResponse | null>(null);
+  const [newName, setNewName] = useState("");
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
 
   async function openCv(cv: CVResponse) {
     if (openInFlight.current) return;
@@ -86,6 +91,36 @@ export function useCvList() {
       setUploading(false);
     }
   }
+  function startRename(cv: CVResponse) {
+    setRenaming(cv);
+    setNewName(cv.displayName);
+    setRenameError(null);
+    setMessage(null);
+    setSuccess(null);
+  }
+
+  async function saveName() {
+    if (!renaming || savingName) return;
+    if (!newName.trim()) {
+      setRenameError("Enter a name");
+      return;
+    }
+    setSavingName(true);
+    setRenameError(null);
+    try {
+      const cv = await renameCv(renaming.id, newName.trim());
+      setRenaming(null);
+      setSuccess(`Renamed to "${cv.displayName}".`);
+      cvs.reload();
+    } catch (e) {
+      setRenameError(fieldErrors(e).displayName ?? errorMessage(e));
+      // Removed elsewhere: refresh the list behind the sheet.
+      if (e instanceof ApiError && e.status === 404) cvs.reload();
+    } finally {
+      setSavingName(false);
+    }
+  }
+
   function confirmDelete(cv: CVResponse) {
     Alert.alert(
       "Remove CV",
@@ -113,5 +148,5 @@ export function useCvList() {
     }
   }
 
-  return { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete };
+  return { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete, renaming, setRenaming, newName, setNewName, renameError, savingName, startRename, saveName };
 }

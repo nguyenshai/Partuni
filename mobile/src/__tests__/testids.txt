@@ -70,6 +70,10 @@ cvs.displayName
 cvs.item.${cv.id}
 cvs.openButton.${cv.id}
 cvs.removeButton.${cv.id}
+cvs.renameButton.${cv.id}
+cvs.renameCancelButton
+cvs.renameInput
+cvs.renameSaveButton
 cvs.retryButton
 cvs.uploadButton
 jobDetail.applyButton
