@@ -43,7 +43,7 @@ An Account has a role and an account state.
 | **Company** | `company_id` (PK), `recruiter_account_id` (FK, unique), `name`, `description`, `city`, `contact_email`, `website?`, `phone?`, `industry?` (VARCHAR 100, added for `companyIndustry` in contract v1.1) |
 | **JobPosting** | `job_id` (PK), `company_id` (FK), `title`, `description`, `requirements`, `skills` (list of tags), `city`, `employment_type` (PART_TIME/INTERNSHIP/FULL_TIME), `work_arrangement` (ON_SITE/REMOTE/HYBRID), `schedule`, `salary_min?`, `salary_max?` (VND per month), `deadline_at`, `publication_state` (DRAFT/PUBLISHED/CLOSED), `visibility` (VISIBLE/HIDDEN), `created_at`, `published_at?` |
 | **Application** | `application_id` (PK), `student_account_id` (FK), `job_id` (FK), `submitted_cv_version_id` (FK), `status` (PENDING/ACCEPTED/REJECTED), `submitted_at`, `version_no` (optimistic locking) |
-| **SubmittedInformation** | `application_id` (PK, FK), `profile_snapshot` (JSONB), `portfolio_snapshot` (JSONB), `cover_note?`, `captured_at` |
+| **SubmittedInformation** | `application_id` (PK, FK), `profile_snapshot` (JSONB), `portfolio_snapshot` (JSONB), `cover_note?`, `captured_at`, `cv_display_name?` (the CV name as sent, BR06) |
 | **ApplicationStatusHistory** | `history_id` (PK), `application_id` (FK), `actor_account_id` (FK), `status_from?`, `status_to`, `message?`, `changed_at` |
 | **cv_file_content** (storage table) | `cv_version_id` (PK, FK → CVVersion), `content` (`bytea`, NOT NULL) |
 
