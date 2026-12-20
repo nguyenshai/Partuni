@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { searchJobs } from "@/features/jobs/api";
 import { EMPTY_FILTERS, toSearchParams, type FilterForm } from "@/features/jobs/filterForm";
 import type { JobSearchParams } from "@/features/jobs/types";
-import { useLoad } from "@/shared/lib/useLoad";
+import { usePagedLoad } from "@/shared/lib/usePagedLoad";
 
 /** UC06 Search jobs + UC07 Filter jobs (city, salary VND/month, skills). */
 export function useJobsList() {
@@ -15,7 +15,10 @@ export function useJobsList() {
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   // The criteria of the last search; read by the loader below.
   const applied = useRef<JobSearchParams>({});
-  const jobs = useLoad(() => searchJobs(applied.current));
+  const jobs = usePagedLoad(
+    (page) => searchJobs(applied.current, page),
+    (job) => job.id,
+  );
 
   function run(form: FilterForm) {
     const { params, chips, errors } = toSearchParams(keyword, form);
@@ -25,7 +28,7 @@ export function useJobsList() {
     setShowFilters(false);
     applied.current = params;
     setActiveFilters(chips);
-    jobs.reload();
+    jobs.reset();
   }
 
   function openFilters() {

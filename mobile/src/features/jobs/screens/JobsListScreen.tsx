@@ -122,6 +122,12 @@ export default function JobsListScreen() {
             jobs.data.map((job) => <JobCard key={job.id} job={job} />)
           )
         ) : null}
+        {!jobs.error && !jobs.loading && jobs.hasMore ? (
+          <>
+            <ErrorBanner message={jobs.moreError} />
+            <Button testID="jobs.loadMoreButton" title="Load more" variant="secondary" onPress={jobs.loadMore} loading={jobs.loadingMore} />
+          </>
+        ) : null}
       </Screen>
     </>
   );

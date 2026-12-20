@@ -1,5 +1,9 @@
 package com.partuni.job.student;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import java.util.Optional;
 import com.partuni.job.domain.JobAccess;
 import com.partuni.job.domain.JobApplications;
 import com.partuni.job.domain.JobDetail;
@@ -33,10 +37,13 @@ public class StudentJobService {
 
     /** Open jobs matching the criteria, newest postedAt first (A14). */
     @Transactional(readOnly = true)
-    public List<JobSummary> search(JobSearchCriteria criteria) {
+    public List<JobSummary> search(JobSearchCriteria criteria, Optional<Pageable> page) {
         Sort newestFirst = Sort.by(Sort.Order.desc("publishedAt"), Sort.Order.asc("id"));
-        return jobs.findAll(JobSpecifications.openMatching(criteria, clock.instant()), newestFirst)
-                .stream().map(JobSummary::from).toList();
+        Specification<JobPosting> open = JobSpecifications.openMatching(criteria, clock.instant());
+        List<JobPosting> found = page
+                .map(p -> jobs.findAll(open, PageRequest.of(p.getPageNumber(), p.getPageSize(), newestFirst)).getContent())
+                .orElseGet(() -> jobs.findAll(open, newestFirst));
+        return found.stream().map(JobSummary::from).toList();
     }
 
     /** Closed, expired and hidden jobs are returned too so the app can disable Apply. Drafts are 404. */

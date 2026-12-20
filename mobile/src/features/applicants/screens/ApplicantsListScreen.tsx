@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, type Href } from "expo-router";
+import { Button } from "@/shared/components/Button";
 import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Card, PageTitle, Screen } from "@/shared/components/Screen";
@@ -55,6 +56,12 @@ export default function ApplicantsListScreen() {
           ) : (
             list.data.map((a) => <ApplicantRow key={a.applicationId} item={a} />)
           )
+        ) : null}
+        {!list.error && !list.loading && list.hasMore ? (
+          <>
+            <ErrorBanner message={list.moreError} />
+            <Button testID="applicants.loadMoreButton" title="Load more" variant="secondary" onPress={list.loadMore} loading={list.loadingMore} />
+          </>
         ) : null}
       </Screen>
     </>

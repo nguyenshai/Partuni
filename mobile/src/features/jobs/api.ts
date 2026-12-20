@@ -1,9 +1,10 @@
+import { PAGE_SIZE } from "@/shared/lib/pages";
 import { request } from "@/shared/api/client";
 import type { JobDetail, JobSummary } from "@/shared/types/api";
 import type { JobSearchParams } from "@/features/jobs/types";
 
 /** GET /jobs (UC06, UC07): open jobs, newest first. 400 if salaryMin > salaryMax. */
-export function searchJobs(params: JobSearchParams): Promise<JobSummary[]> {
+export function searchJobs(params: JobSearchParams, page?: number): Promise<JobSummary[]> {
   return request<JobSummary[]>("/jobs", {
     query: {
       keyword: params.keyword,
@@ -11,6 +12,8 @@ export function searchJobs(params: JobSearchParams): Promise<JobSummary[]> {
       salaryMin: params.salaryMin,
       salaryMax: params.salaryMax,
       skills: params.skills,
+      page,
+      size: page === undefined ? undefined : PAGE_SIZE,
     },
   });
 }

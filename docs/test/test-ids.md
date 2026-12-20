@@ -57,6 +57,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | jobs | `jobs.clearFiltersButton` | "Clear all filters" button in the sheet |
 | jobs | `jobs.searchButton` | "Search" button |
 | jobs | `jobs.retryButton` | Retry button of the error banner |
+| jobs | `jobs.loadMoreButton` | "Load more" button under the job list |
 | jobs | `jobs.item.<jobId>` | One job card |
 
 ## Job detail (`app/(student)/jobs/[id]/index.tsx`)
@@ -182,6 +183,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | applicants | `applicants.item.<applicationId>` | One applicant row |
 | applicants | `applicants.empty` | Empty-state text |
 | applicants | `applicants.retryButton` | Retry button of the error banner (not shown on a 403) |
+| applicants | `applicants.loadMoreButton` | "Load more" button under the applicant list |
 
 ## Applicant review (`app/(recruiter)/applicants/[id].tsx`)
 

@@ -1,5 +1,7 @@
 package com.partuni.application.recruiter;
 
+import org.springframework.data.domain.Pageable;
+import java.util.Optional;
 import com.partuni.application.domain.ApplicationViews;
 import com.partuni.application.domain.SubmittedInformation;
 import com.partuni.application.domain.ApplicationStatusHistoryRepository;
@@ -53,10 +55,14 @@ public class RecruiterApplicationService {
 
     /** UC13: every job state, closed and expired included. 404 unknown job, 403 another recruiter's. */
     @Transactional(readOnly = true)
-    public List<ApplicantSummary> listForJob(UUID recruiterId, UUID jobId, ApplicationStatus status) {
+    public List<ApplicantSummary> listForJob(UUID recruiterId, UUID jobId, ApplicationStatus status,
+                                             Optional<Pageable> page) {
         jobAccess.requireOwned(recruiterId, jobId);
         List<Application> found = applications.findByJobIdOrderBySubmittedAtDescIdAsc(jobId).stream()
                 .filter(a -> status == null || a.getStatus() == status)
+                // One job has few applications, so the page is cut after loading them.
+                .skip(page.map(Pageable::getOffset).orElse(0L))
+                .limit(page.map(Pageable::getPageSize).orElse(Integer.MAX_VALUE))
                 .toList();
         Map<UUID, String> names = views.applicantNames(found);
         return found.stream()

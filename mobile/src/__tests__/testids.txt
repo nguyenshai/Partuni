@@ -30,6 +30,7 @@ applicant.retryButton
 applicant.updateStatusButton
 applicants.empty
 applicants.item.${item.applicationId}
+applicants.loadMoreButton
 applicants.retryButton
 applicants.statusFilter
 application.backToJobsButton
@@ -107,6 +108,7 @@ jobs.cvsButton
 jobs.filtersToggle
 jobs.item.${job.id}
 jobs.keyword
+jobs.loadMoreButton
 jobs.retryButton
 jobs.salaryMax
 jobs.salaryMin

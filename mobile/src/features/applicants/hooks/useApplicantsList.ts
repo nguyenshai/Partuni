@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { ApiError } from "@/shared/api/client";
 import { listApplicants } from "@/features/applicants/api";
 import type { ApplicationStatus } from "@/shared/types/api";
-import { useLoad } from "@/shared/lib/useLoad";
+import { usePagedLoad } from "@/shared/lib/usePagedLoad";
 
 export type Filter = "ALL" | ApplicationStatus;
 
@@ -15,19 +15,19 @@ export function useApplicantsList() {
   const applied = useRef<Filter>("ALL");
   // A 403 (another recruiter's job) cannot be fixed by retrying, so Retry is hidden.
   const [forbidden, setForbidden] = useState(false);
-  const list = useLoad(async () => {
+  const list = usePagedLoad(async (page) => {
     setForbidden(false);
     try {
-      return await listApplicants(String(jobId), applied.current === "ALL" ? undefined : applied.current);
+      return await listApplicants(String(jobId), applied.current === "ALL" ? undefined : applied.current, page);
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setForbidden(true);
       throw e;
     }
-  });
+  }, (a) => a.applicationId);
   function choose(value: Filter) {
     setFilter(value);
     applied.current = value;
-    list.reload();
+    list.reset();
   }
 
   return { jobTitle, filter, forbidden, list, choose };

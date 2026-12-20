@@ -1,5 +1,6 @@
 package com.partuni.application.recruiter;
 
+import com.partuni.common.web.PageParams;
 import com.partuni.application.domain.Pdf;
 import com.partuni.application.domain.ApplicationStatus;
 import com.partuni.common.security.CurrentUser;
@@ -23,8 +24,10 @@ public class RecruiterApplicationController {
 
     @GetMapping("/jobs/{jobId}/applications")
     public List<ApplicantSummary> list(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID jobId,
-                                       @RequestParam(required = false) ApplicationStatus status) {
-        return service.listForJob(user.accountId(), jobId, status);
+                                       @RequestParam(required = false) ApplicationStatus status,
+                                       @RequestParam(required = false) Integer page,
+                                       @RequestParam(required = false) Integer size) {
+        return service.listForJob(user.accountId(), jobId, status, PageParams.of(page, size));
     }
 
     @GetMapping("/applications/{id}")

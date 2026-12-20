@@ -71,6 +71,8 @@ Every error returns JSON:
 | `POST /auth/register` (UC01) | Public | `{fullName, email, password, role}`, where `role` is `STUDENT` or `RECRUITER` | `201`, no body. **400** for invalid data: bad email, password outside 8–72 characters or blank, missing name, or any other role. **409** if the email already exists (compared ignoring case). For a `STUDENT`, the backend also creates the student profile with full name and contact email = the registration email (D8). A `RECRUITER` gets no company until it saves one. |
 | `POST /auth/login` (UC02) | Public | `{email, password}` | `200 {token, role, userId}`. **400** if the email or password is missing or malformed. **401** for a wrong email or password. **403** for a suspended account (only after a correct password). |
 
+**Paging (UC06 A3, UC13 A3).** `GET /jobs` and `GET /recruiter/jobs/{jobId}/applications` accept optional `page` (0-based) and `size` (1–50, default 20). With neither, the full list is returned. A value out of range is **400** with `fields.page` or `fields.size`.
+
 ### Jobs (student)
 | Endpoint | Role | Request | Response and errors |
 |---|---|---|---|

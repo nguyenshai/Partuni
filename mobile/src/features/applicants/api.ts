@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from "@/shared/lib/pages";
 import { request } from "@/shared/api/client";
 import type { ApplicantSummary, DecisionRequest, RecruiterApplicationDetail } from "@/features/applicants/types";
 import type { ApplicationStatus } from "@/shared/types/api";
@@ -8,9 +9,13 @@ const one = (id: string) => `/recruiter/applications/${encodeURIComponent(id)}`;
  * GET /recruiter/jobs/{jobId}/applications (UC13): applicants of an own job, newest first, any job state.
  * An empty list is valid. 404 unknown job, 403 another recruiter's job, 400 unknown status.
  */
-export function listApplicants(jobId: string, status?: ApplicationStatus): Promise<ApplicantSummary[]> {
+export function listApplicants(
+  jobId: string,
+  status?: ApplicationStatus,
+  page?: number,
+): Promise<ApplicantSummary[]> {
   return request<ApplicantSummary[]>(`/recruiter/jobs/${encodeURIComponent(jobId)}/applications`, {
-    query: { status },
+    query: { status, page, size: page === undefined ? undefined : PAGE_SIZE },
   });
 }
 

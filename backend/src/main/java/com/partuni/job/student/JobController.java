@@ -1,5 +1,6 @@
 package com.partuni.job.student;
 
+import com.partuni.common.web.PageParams;
 import com.partuni.job.domain.JobDetail;
 import com.partuni.job.domain.JobSearchCriteria;
 import com.partuni.common.security.CurrentUser;
@@ -25,8 +26,11 @@ public class JobController {
                                    @RequestParam(required = false) String city,
                                    @RequestParam(required = false) Long salaryMin,
                                    @RequestParam(required = false) Long salaryMax,
-                                   @RequestParam(required = false) String skills) {
-        return studentJobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, skills));
+                                   @RequestParam(required = false) String skills,
+                                   @RequestParam(required = false) Integer page,
+                                   @RequestParam(required = false) Integer size) {
+        return studentJobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, skills),
+                PageParams.of(page, size));
     }
 
     @GetMapping("/{id}")
