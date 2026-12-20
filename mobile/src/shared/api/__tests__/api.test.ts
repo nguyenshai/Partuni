@@ -1,4 +1,5 @@
 import { request } from "@/shared/api/client";
+import { cvDownloadPath } from "@/features/cvs/api";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import { listApplications, submittedCvPath } from "@/features/applications/api";
 import { applicantCvPath, decide, getApplicant, listApplicants } from "@/features/applicants/api";
@@ -86,4 +87,8 @@ test("listApplications_sendsStatusQuery", async () => {
 test("cvPaths_areBuiltFromIds", () => {
   expect(submittedCvPath("a1")).toBe("/applications/a1/cv");
   expect(applicantCvPath("a1")).toBe("/recruiter/applications/a1/cv");
+});
+
+test("cvDownloadPath_encodesTheId", () => {
+  expect(cvDownloadPath("a/b")).toBe("/cvs/a%2Fb/download");
 });

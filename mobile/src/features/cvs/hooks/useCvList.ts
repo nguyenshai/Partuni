@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
-import { deleteCv, listCvs, uploadCv, type PickedFile } from "@/features/cvs/api";
+import { cvDownloadPath, deleteCv, listCvs, uploadCv, type PickedFile } from "@/features/cvs/api";
+import { openPdf } from "@/shared/lib/pdf";
 import type { CVResponse } from "@/shared/types/api";
 import { useLoad } from "@/shared/lib/useLoad";
 import { MAX_CV_BYTES } from "@/shared/lib/validation";
@@ -17,6 +18,25 @@ export function useCvList() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  // Set synchronously, so a fast double tap cannot open the CV twice before the state updates.
+  const openInFlight = useRef(false);
+
+  async function openCv(cv: CVResponse) {
+    if (openInFlight.current) return;
+    openInFlight.current = true;
+    setOpeningId(cv.id);
+    setMessage(null);
+    setSuccess(null);
+    try {
+      await openPdf(cvDownloadPath(cv.id), cv.displayName);
+    } catch (e) {
+      setMessage(errorMessage(e));
+    } finally {
+      openInFlight.current = false;
+      setOpeningId(null);
+    }
+  }
   async function pick() {
     setMessage(null);
     setSuccess(null);
@@ -93,5 +113,5 @@ export function useCvList() {
     }
   }
 
-  return { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, pick, upload, confirmDelete };
+  return { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete };
 }

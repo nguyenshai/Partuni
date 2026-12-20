@@ -26,3 +26,8 @@ export function uploadCv(file: PickedFile, displayName?: string): Promise<CVResp
 export async function deleteCv(id: string): Promise<void> {
   await request<void>(`/cvs/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+/** Path of an own CV's PDF: GET /cvs/{id}/download (UC04 A2). */
+export function cvDownloadPath(id: string): string {
+  return `/cvs/${encodeURIComponent(id)}/download`;
+}

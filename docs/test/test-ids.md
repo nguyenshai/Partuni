@@ -116,6 +116,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | cvs | `cvs.chooseAnotherButton` | "Choose another file" button |
 | cvs | `cvs.retryButton` | Retry button of the CV list error banner |
 | cvs | `cvs.item.<cvId>` | One CV card |
+| cvs | `cvs.openButton.<cvId>` | "Open" button inside that CV card |
 | cvs | `cvs.removeButton.<cvId>` | "Remove" button inside that CV card |
 
 ## Recruiter postings list (`app/(recruiter)/jobs/index.tsx`)

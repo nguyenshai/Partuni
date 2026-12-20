@@ -7,7 +7,7 @@ import { formatDateTime, formatSize } from "@/shared/lib/format";
 import { useCvList } from "@/features/cvs/hooks/useCvList";
 
 export default function CvListScreen() {
-  const { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, pick, upload, confirmDelete } = useCvList();
+  const { cvs, picked, displayName, setDisplayName, uploading, deletingId, errors, message, success, openingId, openCv, pick, upload, confirmDelete } = useCvList();
 
   return (
     <Screen>
@@ -58,6 +58,15 @@ export default function CvListScreen() {
                   </Text>
                   <Text className="text-xs text-muted">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
                 </View>
+                <Button
+                  testID={`cvs.openButton.${cv.id}`}
+                  title="Open"
+                  variant="secondary"
+                  onPress={() => openCv(cv)}
+                  loading={openingId === cv.id}
+                  disabled={openingId !== null}
+                  className="mr-2"
+                />
                 <Button
                   testID={`cvs.removeButton.${cv.id}`}
                   title="Remove"

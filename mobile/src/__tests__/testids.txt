@@ -68,6 +68,7 @@ cvs.chooseAnotherButton
 cvs.chooseButton
 cvs.displayName
 cvs.item.${cv.id}
+cvs.openButton.${cv.id}
 cvs.removeButton.${cv.id}
 cvs.retryButton
 cvs.uploadButton
