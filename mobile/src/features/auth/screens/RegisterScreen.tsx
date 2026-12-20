@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
 import { Link } from "expo-router";
+import { colors } from "@/shared/theme";
+import { BrandMark } from "@/features/auth/components/BrandMark";
 import { useRegisterForm } from "@/features/auth/hooks/useRegisterForm";
 import { Button } from "@/shared/components/Button";
 import { Choice } from "@/shared/components/Choice";
@@ -27,11 +29,33 @@ export default function RegisterScreen() {
 
   return (
     <Screen>
+      <View className="mb-6 mt-6">
+        <BrandMark />
+        <Text className="text-title text-ink">Create an account</Text>
+        <Text className="mt-1 text-body text-muted">
+          {role === "RECRUITER" ? "Create an account to post jobs and hire students." : "Find opportunities or hire student talent."}
+        </Text>
+      </View>
+
+      <Choice<Role>
+        testID="register.role"
+        label="I am joining as"
+        fill
+        value={role}
+        onChange={setRole}
+        disabled={submitting}
+        error={errors.role}
+        options={[
+          { value: "STUDENT", label: "Student" },
+          { value: "RECRUITER", label: "Recruiter" },
+        ]}
+      />
+
       <ErrorBanner message={message} />
       {emailTaken ? (
         <View className="mb-4 flex-row">
-          <Text className="text-slate-600">Already registered? </Text>
-          <Link testID="register.signInInsteadLink" href="/(auth)/sign-in" className="font-semibold text-blue-700">
+          <Text className="text-muted">Already registered? </Text>
+          <Link testID="register.signInInsteadLink" href="/(auth)/sign-in" className="font-semibold" style={{ color: colors.primary }}>
             Sign in instead
           </Link>
         </View>
@@ -40,7 +64,7 @@ export default function RegisterScreen() {
       <TextField testID="register.fullName" label="Full name" value={fullName} onChangeText={setFullName} error={errors.fullName} editable={!submitting} />
       <TextField
         testID="register.email"
-        label="Email"
+        label="Email address"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -59,24 +83,11 @@ export default function RegisterScreen() {
         error={errors.password}
         editable={!submitting}
       />
-      <Choice<Role>
-        testID="register.role"
-        label="I am a"
-        value={role}
-        onChange={setRole}
-        disabled={submitting}
-        error={errors.role}
-        options={[
-          { value: "STUDENT", label: "Student" },
-          { value: "RECRUITER", label: "Recruiter" },
-        ]}
-      />
-
       <Button testID="register.submitButton" title="Create account" onPress={submit} loading={submitting} />
 
       <View className="mt-6 flex-row justify-center">
-        <Text className="text-slate-600">Have an account? </Text>
-        <Link testID="register.signInLink" href="/(auth)/sign-in" className="font-semibold text-blue-700">
+        <Text className="text-muted">Have an account? </Text>
+        <Link testID="register.signInLink" href="/(auth)/sign-in" className="font-semibold" style={{ color: colors.primary }}>
           Sign in
         </Link>
       </View>

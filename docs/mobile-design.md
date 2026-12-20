@@ -15,21 +15,21 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 |---|---|---|
 | `_layout.tsx`, `index.tsx` | – | `AuthProvider`; restores the session and redirects by role |
 | `(auth)/sign-in.tsx`, `(auth)/register.tsx` | UC02, UC01 | Shows the server message for 400/401/403/409 and field errors |
-| `(student)/jobs/index.tsx` | UC06–UC07 | Keyword, city, salary min/max, skills |
+| `(student)/(tabs)/jobs/index.tsx` | UC06–UC07 | Keyword; city, salary min/max and skills in a filter sheet |
 | `(student)/jobs/[id]/index.tsx` | UC08 | Apply only when `acceptingApplications && !myApplicationId`; otherwise a link to the existing application |
-| `(student)/jobs/[id]/apply.tsx` | UC09 | Pick a CV, cover note ≤ 1000, review, confirm. 201 (new) and 200 (already applied) are both success; 409 and 400 are shown. |
-| `(student)/applications/index.tsx` | UC10 | My applications with a status filter and empty state |
-| `(student)/applications/[id].tsx` | UC09, UC10 | Confirmation with status Pending; snapshot, status history and open CV |
-| `(student)/profile.tsx` | UC03 | Edit profile and portfolio links |
+| `(student)/jobs/[id]/apply.tsx` | UC09 | Pick a CV, cover note ≤ 1000, review, confirm. 201 shows "Application received"; 200 (already applied) opens the existing application; 409 and 400 are shown. |
+| `(student)/(tabs)/applications/index.tsx` | UC10 | My applications with a status filter and empty state |
+| `(student)/applications/[id].tsx` | UC09, UC10 | Snapshot, status history and open CV |
+| `(student)/(tabs)/profile.tsx` | UC03 | Edit profile and portfolio links |
 | `(student)/cvs.tsx` | UC04 | List, upload a PDF ≤ 10 MB, remove (no rename, D6) |
-| `(recruiter)/company.tsx` | UC11 | View and save the company; phone rule T1 |
-| `(recruiter)/jobs/index.tsx` | UC12 | Own postings with state, expired flag and application count |
+| `(recruiter)/(tabs)/company.tsx` | UC11 | View and save the company; phone rule T1 |
+| `(recruiter)/(tabs)/jobs/index.tsx` | UC12 | Own postings with state, expired flag and application count |
 | `(recruiter)/jobs/editor.tsx` | UC12 | Save draft, publish, edit, close, reopen with a new deadline, delete draft; field errors from 400 |
 | `(recruiter)/applicants/index.tsx` | UC13 | Applicants of one posting with a status filter |
-| `(recruiter)/applicants/[id].tsx` | UC14–UC16 | Review, Accept or Reject with an optional message, open CV, email or call |
+| `(recruiter)/applicants/[id].tsx` | UC14–UC16 | Review, "Update status" (choose Accepted or Rejected with an optional message, then confirm), open CV, email or call |
 | `(admin)/_layout.tsx` | – | Admin role guard and header |
 | `(admin)/users/index.tsx` | UC17 | User list with search, role and state filters |
-| `(admin)/users/[id].tsx` | UC17 | Suspend with a reason, reactivate, state history |
+| `(admin)/users/[id].tsx` | UC17 | Suspend with a reason or reactivate (bottom sheet), state history |
 
 Not built: CV rename, day and time-slot filters, paging, UC05, UC18, UC19 and AI matching.
 

@@ -1,5 +1,7 @@
 import { ActivityIndicator, Pressable, Text } from "react-native";
 
+import { colors } from "@/shared/theme";
+
 type Variant = "primary" | "secondary" | "danger";
 
 type Props = {
@@ -14,15 +16,15 @@ type Props = {
 };
 
 const box: Record<Variant, string> = {
-  primary: "bg-blue-700 border-blue-700",
-  secondary: "bg-white border-blue-700",
-  danger: "bg-white border-red-600",
+  primary: "bg-primary border-primary",
+  secondary: "bg-primary-container border-primary-container",
+  danger: "bg-error-container border-error-container",
 };
 
 const label: Record<Variant, string> = {
   primary: "text-white",
-  secondary: "text-blue-700",
-  danger: "text-red-600",
+  secondary: "text-primary",
+  danger: "text-error",
 };
 
 export function Button({ title, onPress, variant = "primary", disabled, loading, className = "", testID }: Props) {
@@ -33,12 +35,12 @@ export function Button({ title, onPress, variant = "primary", disabled, loading,
       testID={testID}
       onPress={onPress}
       disabled={off}
-      className={`flex-row items-center justify-center rounded-lg border px-4 py-3 ${box[variant]} ${
+      className={`min-h-button flex-row items-center justify-center rounded-pill border px-6 py-3 ${box[variant]} ${
         off ? "opacity-50" : ""
       } ${className}`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? "#ffffff" : "#1d4ed8"} style={{ marginRight: 8 }} />
+        <ActivityIndicator color={variant === "primary" ? colors.surface : colors.primary} style={{ marginRight: 8 }} />
       ) : null}
       <Text className={`text-base font-semibold ${label[variant]}`}>{title}</Text>
     </Pressable>

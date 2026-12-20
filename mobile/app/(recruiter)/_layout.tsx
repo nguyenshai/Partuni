@@ -3,7 +3,8 @@ import { Loading } from "@/shared/components/Screen";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { headerOptions, homeFor } from "@/shared/lib/routes";
 
-/** Recruiter screens. Signed-out users go to Sign In; a student goes to their own home. */
+/** Recruiter screens. The two tabs live in (tabs); detail screens are pushed on top and hide the tab bar.
+ *  Signed-out users go to Sign In; a student goes to their own home. */
 export default function RecruiterLayout() {
   const { session, loading } = useAuth();
   if (loading) return <Loading />;
@@ -11,11 +12,10 @@ export default function RecruiterLayout() {
   if (session.role !== "RECRUITER") return <Redirect href={homeFor(session.role) as Href} />;
   return (
     <Stack screenOptions={headerOptions}>
-      <Stack.Screen name="jobs/index" options={{ title: "My job postings" }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="jobs/editor" options={{ title: "Job posting" }} />
       <Stack.Screen name="applicants/index" options={{ title: "Applicants" }} />
-      <Stack.Screen name="applicants/[id]" options={{ title: "Applicant" }} />
-      <Stack.Screen name="company" options={{ title: "Company profile" }} />
+      <Stack.Screen name="applicants/[id]" options={{ title: "Applicant Details" }} />
     </Stack>
   );
 }

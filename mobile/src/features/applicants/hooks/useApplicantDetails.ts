@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking } from "react-native";
+import { Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { applicantCvPath, decide, getApplicant } from "@/features/applicants/api";
@@ -17,6 +17,9 @@ export function useApplicantDetails() {
   // The decision response replaces what was loaded, so the screen shows the new status at once.
   const [decided, setDecided] = useState<RecruiterApplicationDetail | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
+  // Decision flow: details -> choose the next status -> confirm.
+  const [step, setStep] = useState<"details" | "choose" | "confirm">("details");
+  const [choice, setChoice] = useState<Decision | null>(null);
   // Set synchronously, so a fast double tap cannot send two requests before the state updates.
   const sending = useRef(false);
   const [message, setMessage] = useState("");
@@ -43,17 +46,6 @@ export function useApplicantDetails() {
       setBusy(null);
     }
   }
-  function confirm(decision: Decision) {
-    const accept = decision === "ACCEPTED";
-    Alert.alert(
-      accept ? "Accept application" : "Reject application",
-      accept ? "Accept this application? This decision is final." : "Reject this application? This decision is final.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: accept ? "Accept" : "Reject", style: accept ? "default" : "destructive", onPress: () => send(decision) },
-      ],
-    );
-  }
   async function send(decision: Decision) {
     if (sending.current) return;
     sending.current = true;
@@ -67,8 +59,11 @@ export function useApplicantDetails() {
       setDecided(updated);
       setMessage("");
       setSuccess(decision === "ACCEPTED" ? "Application accepted." : "Application rejected.");
+      setStep("details");
     } catch (e) {
       setError(errorMessage(e));
+      // A message problem is fixed on the choose step; everything else is shown on the details.
+      setStep(e instanceof ApiError && e.status === 400 ? "choose" : "details");
       if (e instanceof ApiError && e.status === 409) {
         // Already decided elsewhere (UC15 A2/A5): show the real status.
         setDecided(null);
@@ -94,5 +89,5 @@ export function useApplicantDetails() {
     }
   }
 
-  return { app, busy, message, setMessage, messageError, error, success, linkError, a, openCv, confirm, openLink };
+  return { app, busy, message, setMessage, messageError, error, success, linkError, a, openCv, step, setStep, choice, setChoice, send, openLink };
 }

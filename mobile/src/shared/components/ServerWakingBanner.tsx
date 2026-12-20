@@ -19,9 +19,9 @@ export function ServerWakingBanner() {
     <View
       testID="server-waking-banner"
       accessibilityRole="alert"
-      className="absolute left-0 right-0 top-0 z-50 flex-row items-center gap-3 bg-blue-600 px-4 pb-3 pt-12"
+      className="absolute left-0 right-0 top-0 z-50 flex-row items-center gap-3 bg-primary px-4 pb-3 pt-12"
     >
-      <ActivityIndicator color="#ffffff" />
+      <ActivityIndicator color="#FFFFFF" />
       <Text className="flex-1 text-sm text-white">
         Connecting to the server. It was asleep and can take up to a minute to wake up.
       </Text>

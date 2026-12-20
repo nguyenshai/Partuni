@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import { router, type Href } from "expo-router";
+import { router, Stack, type Href } from "expo-router";
 import { Button } from "@/shared/components/Button";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
@@ -22,10 +22,53 @@ export default function ApplyScreen() {
     message,
     notOpen,
     submitting,
+    receivedId,
     review,
     confirm,
   } = useApply();
 
+  if (receivedId) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Screen
+          topInset
+          footer={
+            <>
+              <Button
+                testID="apply.viewApplicationsButton"
+                title="View My Applications"
+                onPress={() => {
+                  router.dismissAll();
+                  router.navigate("/(student)/applications" as Href);
+                }}
+                className="mb-3"
+              />
+              <Button
+                testID="apply.backToExploreButton"
+                title="Back to Explore"
+                variant="secondary"
+                onPress={() => {
+                  router.dismissAll();
+                  router.navigate("/(student)/jobs" as Href);
+                }}
+              />
+            </>
+          }
+        >
+          <View className="mb-4 mt-8 h-16 w-16 items-center justify-center rounded-full bg-success-container">
+            <Text className="text-title text-success">✓</Text>
+          </View>
+          <Text className="text-title text-ink">Application received</Text>
+          <Text className="mb-4 mt-1 text-body text-muted">Your application is Pending. You can follow its status in My Applications.</Text>
+          <Card>
+            <Text className="text-card text-ink">What happens next?</Text>
+            <Text className="mt-1 text-body text-muted">The recruiter reviews your application and updates its status.</Text>
+          </Card>
+        </Screen>
+      </>
+    );
+  }
   if (loaded.loading && !loaded.data) return <Loading />;
   if (loaded.error || !loaded.data) {
     return (
@@ -39,7 +82,7 @@ export default function ApplyScreen() {
   if (job.myApplicationId) {
     return (
       <Screen>
-        <Text className="mb-4 text-base text-slate-700">You have already applied to this job.</Text>
+        <Text className="mb-4 text-base text-ink">You have already applied to this job.</Text>
         <Button
           testID="apply.viewApplicationButton"
           title="View my application"
@@ -59,9 +102,17 @@ export default function ApplyScreen() {
     );
   }
   if (step === "review") {
+    const actions = notOpen ? (
+      <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} />
+    ) : (
+      <>
+        <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} disabled={!profile.complete} className="mb-3" />
+        <Button testID="apply.editButton" title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
+      </>
+    );
     return (
-      <Screen>
-        <Text className="mb-3 text-xl font-bold text-slate-900">Review application</Text>
+      <Screen footer={actions}>
+        <Text className="mb-3 text-title text-ink">Review before submitting</Text>
         <ErrorBanner message={message} />
         <Card>
           <InfoRow label="Job" value={job.title} />
@@ -77,7 +128,7 @@ export default function ApplyScreen() {
           <InfoRow label="Contact email" value={profile.contactEmail} />
           <InfoRow label="Phone" value={profile.phone || "(none)"} />
           <InfoRow label="Portfolio links" value={String(profile.portfolioLinks.length)} />
-          <Text className="mt-1 text-sm text-slate-700">This information is saved with your application.</Text>
+          <Text className="mt-1 text-sm text-ink">This information is saved with your application.</Text>
         </Card>
         {!profile.complete ? (
           <>
@@ -92,29 +143,21 @@ export default function ApplyScreen() {
           </>
         ) : null}
         <Card>
-          <Text className="text-sm text-slate-700">The application starts as Pending. You can apply only once to each job.</Text>
+          <Text className="text-sm text-ink">The application starts as Pending. You can apply only once to each job.</Text>
         </Card>
-        {notOpen ? (
-          <Button testID="apply.backButton" title="Back to job" variant="secondary" onPress={() => router.back()} className="mb-3" />
-        ) : (
-          <>
-            <Button testID="apply.confirmButton" title="Confirm submission" onPress={confirm} loading={submitting} disabled={!profile.complete} className="mb-3" />
-            <Button testID="apply.editButton" title="Edit" variant="secondary" onPress={() => setStep("prepare")} disabled={submitting} />
-          </>
-        )}
       </Screen>
     );
   }
   return (
-    <Screen>
-      <Text className="text-xl font-bold text-slate-900">{job.title ?? "Untitled job"}</Text>
-      <Text className="mb-4 text-base text-blue-700">{job.companyName ?? ""}</Text>
+    <Screen footer={<Button testID="apply.reviewButton" title="Review application" onPress={review} disabled={cvs.length === 0} />}>
+      <Text className="text-title text-ink">Apply for Job</Text>
+      <Text className="mb-4 mt-1 text-body text-muted">{[job.title ?? "Untitled job", job.companyName].filter(Boolean).join(" · ")}</Text>
       <ErrorBanner message={message} />
 
-      <Text className="mb-2 text-base font-semibold text-slate-900">Choose a PDF CV</Text>
+      <Text className="mb-2 text-base font-semibold text-ink">Choose a PDF CV</Text>
       {cvs.length === 0 ? (
         <Card>
-          <Text className="mb-3 text-sm text-slate-700">Your CV library is empty. Upload a PDF CV first.</Text>
+          <Text className="mb-3 text-sm text-ink">Your CV library is empty. Upload a PDF CV first.</Text>
           <Button testID="apply.goToCvsButton" title="Go to My CVs" variant="secondary" onPress={() => router.push("/(student)/cvs" as Href)} />
         </Card>
       ) : (
@@ -124,17 +167,17 @@ export default function ApplyScreen() {
             <Pressable key={cv.id} testID={`apply.cv.${cv.id}`} onPress={() => setCvId(cv.id)} accessibilityRole="radio" accessibilityState={{ selected }}>
               <View
                 className={`mb-2 flex-row items-center rounded-xl border p-3 ${
-                  selected ? "border-blue-700 bg-blue-50" : "border-slate-200 bg-white"
+                  selected ? "border-primary bg-primary-container" : "border-outline bg-surface"
                 }`}
               >
                 <View
                   className={`mr-3 h-5 w-5 rounded-full border-2 ${
-                    selected ? "border-blue-700 bg-blue-700" : "border-slate-400"
+                    selected ? "border-primary bg-primary" : "border-outline"
                   }`}
                 />
                 <View className="flex-1">
-                  <Text className="text-base font-medium text-slate-900">{cv.displayName}</Text>
-                  <Text className="text-xs text-slate-500">
+                  <Text className="text-base font-medium text-ink">{cv.displayName}</Text>
+                  <Text className="text-xs text-muted">
                     {cv.originalFilename} · {formatSize(cv.sizeBytes)}
                   </Text>
                 </View>
@@ -143,10 +186,10 @@ export default function ApplyScreen() {
           );
         })
       )}
-      {errors.cvVersionId ? <Text className="mb-2 text-sm text-red-600">{errors.cvVersionId}</Text> : null}
+      {errors.cvVersionId ? <Text className="mb-2 text-sm text-error">{errors.cvVersionId}</Text> : null}
       {cvs.length > 0 ? (
         <Pressable testID="apply.manageCvsButton" onPress={() => router.push("/(student)/cvs" as Href)} className="mb-4 self-start">
-          <Text className="font-semibold text-blue-700">Manage CV library</Text>
+          <Text className="font-semibold text-primary">Manage CV library</Text>
         </Pressable>
       ) : null}
 
@@ -161,7 +204,6 @@ export default function ApplyScreen() {
         error={errors.coverNote}
       />
 
-      <Button testID="apply.reviewButton" title="Review application" onPress={review} disabled={cvs.length === 0} />
     </Screen>
   );
 }

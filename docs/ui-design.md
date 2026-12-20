@@ -37,3 +37,24 @@ The use cases the UI focuses on are **UC09 Apply for job**, **UC12 Manage job po
 - Every failed request shows a clear message and a retry option. A failed refresh is never shown as an empty list.
 - After a confirmed submission, the student sees the Pending application. A retry never creates a second one.
 - The CV picker lists only valid PDFs from the student's library (≤ 10 MB each).
+
+## Design tokens (Figma "02 — Foundations")
+Material Design 3, Android, light mode, 360dp layout, Roboto. The values live in `mobile/tailwind.config.js` and `mobile/src/shared/theme.ts`.
+
+| Token | Value | Tailwind class |
+|---|---|---|
+| Primary | `#2458A5` | `primary` |
+| Primary container | `#DDE8FF` | `primary-container` |
+| Background | `#FAF9FF` | `background` |
+| Surface | `#FFFFFF` | `surface` |
+| Container | `#F1F4FA` | `panel` |
+| Text | `#181D28` | `ink` |
+| Secondary text | `#596579` | `muted` |
+| Outline | `#D4DBE8` | `outline` |
+| Success | `#126B4B` | `success` |
+| Error | `#B42334` | `error` |
+| Success and error containers | `#DDF1E8`, `#FBE3E6` (derived, not in Figma) | `success-container`, `error-container` |
+
+Type scale: page title 27 bold, section 18 semibold, card title 16 semibold, body 14, chip label 12 medium (classes `text-title`, `text-section`, `text-card`, `text-body`, `text-chip`).
+Layout: screen padding 24, text field 56 high, primary button 50 to 52 high and pill-shaped, filter chips 32 visual and 48 touch, card radius 16 to 20, minimum touch target 48, fixed bottom action bar with scrolling content.
+Navigation: bottom tab bar. Student: Explore, Applications, Profile. Recruiter: Jobs, Company (Figma shows Applicants, but no endpoint lists applicants across jobs).

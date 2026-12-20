@@ -11,8 +11,8 @@ export default function AdminLayout() {
   if (session.role !== "ADMINISTRATOR") return <Redirect href={homeFor(session.role) as Href} />;
   return (
     <Stack screenOptions={headerOptions}>
-      <Stack.Screen name="users/index" options={{ title: "Users" }} />
-      <Stack.Screen name="users/[id]" options={{ title: "User" }} />
+      <Stack.Screen name="users/index" options={{ title: "", headerTitle: "" }} />
+      <Stack.Screen name="users/[id]" options={{ title: "User Details" }} />
     </Stack>
   );
 }

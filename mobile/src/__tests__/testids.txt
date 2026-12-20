@@ -1,3 +1,5 @@
+adminUser.cancelButton
+adminUser.confirmButton
 adminUser.history
 adminUser.ownAccount
 adminUser.reactivateButton
@@ -13,7 +15,11 @@ adminUsers.searchButton
 adminUsers.signOutButton
 adminUsers.stateFilter
 applicant.acceptButton
+applicant.backButton
 applicant.callButton
+applicant.cancelButton
+applicant.confirmButton
+applicant.continueButton
 applicant.emailButton
 applicant.history
 applicant.message
@@ -21,6 +27,7 @@ applicant.noContact
 applicant.openCvButton
 applicant.rejectButton
 applicant.retryButton
+applicant.updateStatusButton
 applicants.empty
 applicants.item.${item.applicationId}
 applicants.retryButton
@@ -35,6 +42,7 @@ applications.item.${item.applicationId}
 applications.retryButton
 applications.statusFilter
 apply.backButton
+apply.backToExploreButton
 apply.confirmButton
 apply.coverNote
 apply.cv.${cv.id}
@@ -46,6 +54,7 @@ apply.profileSummary
 apply.retryButton
 apply.reviewButton
 apply.viewApplicationButton
+apply.viewApplicationsButton
 company.city
 company.contactEmail
 company.description
@@ -86,14 +95,13 @@ jobEditor.schedule
 jobEditor.skills
 jobEditor.title
 jobEditor.workArrangement
-jobs.applicationsButton
+jobs.applyFiltersButton
 jobs.city
 jobs.clearFiltersButton
 jobs.cvsButton
 jobs.filtersToggle
 jobs.item.${job.id}
 jobs.keyword
-jobs.profileButton
 jobs.retryButton
 jobs.salaryMax
 jobs.salaryMin
@@ -114,7 +122,6 @@ profile.retryButton
 profile.saveButton
 profile.skills
 recruiterJobs.applicants.${job.id}
-recruiterJobs.companyButton
 recruiterJobs.createButton
 recruiterJobs.item.${job.id}
 recruiterJobs.retryButton

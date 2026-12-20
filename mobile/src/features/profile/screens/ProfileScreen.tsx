@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { Button } from "@/shared/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
-import { Card, Loading, Screen } from "@/shared/components/Screen";
+import { Card, Loading, PageTitle, Screen } from "@/shared/components/Screen";
 import { StateBadge } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
 import { MAX_LINKS } from "@/features/profile/profileForm";
@@ -13,7 +13,7 @@ export default function ProfileScreen() {
   if (!filled) {
     if (profile.error) {
       return (
-        <Screen>
+        <Screen topInset>
           <ErrorBanner message={profile.error} onRetry={profile.reload} retryTestID="profile.retryButton" />
         </Screen>
       );
@@ -21,9 +21,10 @@ export default function ProfileScreen() {
     return <Loading />;
   }
   return (
-    <Screen>
+    <Screen topInset>
+      <PageTitle title="My Profile" />
       <StateBadge label={complete ? "Profile complete" : "Profile incomplete"} tone={complete ? "green" : "amber"} />
-      <Text className="mb-3 mt-1 text-sm text-slate-600">
+      <Text className="mb-3 mt-1 text-sm text-muted">
         Your name and contact email are needed before you can apply. Recruiters see this information with your application.
       </Text>
       <SuccessBanner message={success} />
@@ -60,7 +61,7 @@ export default function ProfileScreen() {
         error={errors.availability}
       />
 
-      <Text className="mb-2 text-base font-semibold text-slate-900">Portfolio links</Text>
+      <Text className="mb-2 text-base font-semibold text-ink">Portfolio links</Text>
       {form.links.map((link, i) => (
         <Card key={i}>
           <TextField
@@ -84,7 +85,7 @@ export default function ProfileScreen() {
           <Button testID={`profile.removeLink.${i}`} title="Remove link" variant="danger" onPress={() => removeLink(i)} />
         </Card>
       ))}
-      {errors.portfolioLinks ? <Text className="mb-2 text-sm text-red-600">{errors.portfolioLinks}</Text> : null}
+      {errors.portfolioLinks ? <Text className="mb-2 text-sm text-error">{errors.portfolioLinks}</Text> : null}
       <View className="mb-4">
         <Button testID="profile.addLink" title="Add link" variant="secondary" onPress={addLink} disabled={form.links.length >= MAX_LINKS} />
       </View>

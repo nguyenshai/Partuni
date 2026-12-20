@@ -25,8 +25,8 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | --- | --- | --- |
 | signIn | `signIn.email` | Email input |
 | signIn | `signIn.password` | Password input |
-| signIn | `signIn.submitButton` | "Log in" button |
-| signIn | `signIn.registerLink` | "Create one" link to Register |
+| signIn | `signIn.submitButton` | "Sign in" button |
+| signIn | `signIn.registerLink` | "Create an account" link to Register |
 
 ## Register (`app/(auth)/register.tsx`)
 
@@ -44,17 +44,17 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 
 | Screen | testID | Element |
 | --- | --- | --- |
-| jobs | `jobs.applicationsButton` | "Applications" header button |
-| jobs | `jobs.profileButton` | "Profile" header button |
+| tabs | `tabs.explore`, `tabs.applications`, `tabs.profile` | Student bottom tab bar (replaces the "Applications" and "Profile" header buttons) |
 | jobs | `jobs.cvsButton` | "My CVs" header button |
 | jobs | `jobs.signOutButton` | "Sign out" header button |
 | jobs | `jobs.keyword` | Keyword input |
-| jobs | `jobs.filtersToggle` | "Show filters / Hide filters" toggle |
+| jobs | `jobs.filtersToggle` | "Filters" button, opens the filter sheet |
+| jobs | `jobs.applyFiltersButton` | "Apply filters" button in the sheet |
 | jobs | `jobs.city` | City filter input |
 | jobs | `jobs.salaryMin` | Salary min input |
 | jobs | `jobs.salaryMax` | Salary max input |
 | jobs | `jobs.skills` | Skills filter input |
-| jobs | `jobs.clearFiltersButton` | "Clear filters" button |
+| jobs | `jobs.clearFiltersButton` | "Clear all filters" button in the sheet |
 | jobs | `jobs.searchButton` | "Search" button |
 | jobs | `jobs.retryButton` | Retry button of the error banner |
 | jobs | `jobs.item.<jobId>` | One job card |
@@ -80,6 +80,8 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | apply | `apply.coverNote` | Cover note input |
 | apply | `apply.reviewButton` | "Review application" button |
 | apply | `apply.confirmButton` | "Confirm submission" button (review step) |
+| apply | `apply.viewApplicationsButton` | "View My Applications" button (application received) |
+| apply | `apply.backToExploreButton` | "Back to Explore" button (application received) |
 | apply | `apply.editButton` | "Edit" button (review step) |
 | apply | `apply.profileSummary` | Profile summary block (review step) |
 | apply | `apply.editProfileButton` | "Edit profile" button (review step, shown when the profile is incomplete) |
@@ -120,7 +122,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 
 | Screen | testID | Element |
 | --- | --- | --- |
-| recruiterJobs | `recruiterJobs.companyButton` | "Company" header button |
+| tabs | `tabs.jobs`, `tabs.company` | Recruiter bottom tab bar (replaces the "Company" header button) |
 | recruiterJobs | `recruiterJobs.signOutButton` | "Sign out" header button |
 | recruiterJobs | `recruiterJobs.createButton` | "Create posting" button |
 | recruiterJobs | `recruiterJobs.retryButton` | Retry button of the error banner |
@@ -183,8 +185,13 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | applicant | `applicant.retryButton` | Retry button of the error banner |
 | applicant | `applicant.openCvButton` | Open the applicant's CV |
 | applicant | `applicant.message` | Decision message input (PENDING only) |
-| applicant | `applicant.acceptButton` | "Accept" button (PENDING only) |
-| applicant | `applicant.rejectButton` | "Reject" button (PENDING only) |
+| applicant | `applicant.updateStatusButton` | "Update status" button (PENDING only) |
+| applicant | `applicant.acceptButton` | "Accepted" option (choose next status) |
+| applicant | `applicant.rejectButton` | "Rejected" option (choose next status) |
+| applicant | `applicant.continueButton` | "Continue to review" button |
+| applicant | `applicant.cancelButton` | "Cancel" button (back to the details) |
+| applicant | `applicant.confirmButton` | "Confirm acceptance" / "Confirm rejection" button |
+| applicant | `applicant.backButton` | "Back" button (confirm step) |
 | applicant | `applicant.emailButton` | Email the applicant |
 | applicant | `applicant.callButton` | Call the applicant |
 | applicant | `applicant.noContact` | "No contact details" text |
@@ -227,9 +234,11 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | --- | --- | --- |
 | adminUser | `adminUser.retryButton` | Retry button of the error banner |
 | adminUser | `adminUser.history` | State history block |
-| adminUser | `adminUser.reason` | Suspension reason input (ACTIVE account of another admin only) |
-| adminUser | `adminUser.suspendButton` | "Suspend" button |
-| adminUser | `adminUser.reactivateButton` | "Reactivate" button (SUSPENDED account) |
+| adminUser | `adminUser.reason` | Suspension reason input (in the suspend sheet) |
+| adminUser | `adminUser.suspendButton` | "Suspend account" button, opens the sheet |
+| adminUser | `adminUser.reactivateButton` | "Reactivate account" button (SUSPENDED account), opens the sheet |
+| adminUser | `adminUser.confirmButton` | "Suspend" / "Reactivate" button in the sheet |
+| adminUser | `adminUser.cancelButton` | "Cancel" button in the sheet |
 | adminUser | `adminUser.ownAccount` | "You cannot suspend your own account." text |
 
 ---

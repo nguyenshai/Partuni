@@ -9,15 +9,17 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   error?: string | null;
   disabled?: boolean;
+  /** Options share the row equally (the role cards on Register). */
+  fill?: boolean;
   /** Each option gets `${testID}.${value}`. */
   testID?: string;
 };
 
 /** A row of pill buttons for picking one enum value (role, employment type, ...). */
-export function Choice<T extends string>({ label, options, value, onChange, error, disabled, testID }: Props<T>) {
+export function Choice<T extends string>({ label, options, value, onChange, error, disabled, fill, testID }: Props<T>) {
   return (
     <View className="mb-4">
-      <Text className="mb-1 text-sm font-medium text-slate-700">{label}</Text>
+      <Text className="mb-1 text-sm font-medium text-ink">{label}</Text>
       <View className="flex-row flex-wrap">
         {options.map((o) => {
           const selected = o.value === value;
@@ -29,16 +31,16 @@ export function Choice<T extends string>({ label, options, value, onChange, erro
               accessibilityState={{ selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(o.value)}
-              className={`mr-2 mb-2 rounded-full border px-4 py-2 ${
-                selected ? "border-blue-700 bg-blue-700" : "border-slate-300 bg-white"
+              className={`mr-2 mb-2 min-h-touch justify-center border px-4 py-2 ${fill ? "flex-1 items-center rounded-xl" : "rounded-pill"} ${
+                selected ? "border-primary bg-primary-container" : "border-outline bg-surface"
               }`}
             >
-              <Text className={selected ? "font-semibold text-white" : "text-slate-700"}>{o.label}</Text>
+              <Text className={selected ? "font-semibold text-primary" : "text-ink"}>{o.label}</Text>
             </Pressable>
           );
         })}
       </View>
-      {error ? <Text className="mt-1 text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="mt-1 text-sm text-error">{error}</Text> : null}
     </View>
   );
 }

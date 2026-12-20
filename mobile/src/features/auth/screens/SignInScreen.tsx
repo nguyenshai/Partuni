@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
 import { Link } from "expo-router";
+import { colors } from "@/shared/theme";
+import { BrandMark } from "@/features/auth/components/BrandMark";
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
 import { Button } from "@/shared/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
@@ -12,9 +14,10 @@ export default function SignInScreen() {
 
   return (
     <Screen>
-      <View className="mb-6 mt-4">
-        <Text className="text-3xl font-bold text-blue-700">PartUni</Text>
-        <Text className="mt-1 text-base text-slate-600">Part-time jobs and internships for students</Text>
+      <View className="mb-6 mt-6">
+        <BrandMark />
+        <Text className="text-title text-ink">Welcome back</Text>
+        <Text className="mt-1 text-body text-muted">Sign in to continue to PartUni.</Text>
       </View>
 
       {registered ? <SuccessBanner message="Account created. You can sign in now." /> : null}
@@ -23,7 +26,7 @@ export default function SignInScreen() {
 
       <TextField
         testID="signIn.email"
-        label="Email"
+        label="Email address"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -45,12 +48,12 @@ export default function SignInScreen() {
         onSubmitEditing={submit}
       />
 
-      <Button testID="signIn.submitButton" title="Log in" onPress={submit} loading={submitting} />
+      <Button testID="signIn.submitButton" title="Sign in" onPress={submit} loading={submitting} />
 
       <View className="mt-6 flex-row justify-center">
-        <Text className="text-slate-600">No account yet? </Text>
-        <Link testID="signIn.registerLink" href="/(auth)/register" className="font-semibold text-blue-700">
-          Create one
+        <Text className="text-muted">New to PartUni? </Text>
+        <Link testID="signIn.registerLink" href="/(auth)/register" className="font-semibold" style={{ color: colors.primary }}>
+          Create an account
         </Link>
       </View>
     </Screen>

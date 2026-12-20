@@ -40,15 +40,21 @@ partuni/
 │   │   ├── _layout.tsx, index.tsx            # AuthProvider, redirect by role
 │   │   ├── (auth)/               # sign-in, register (UC01–02)
 │   │   ├── (student)/
-│   │   │   ├── jobs/index.tsx                # UC06–07
-│   │   │   ├── jobs/[id]/index.tsx, apply.tsx # UC08, UC09
-│   │   │   ├── applications/index.tsx, [id].tsx # UC10, UC09 confirmation
-│   │   │   ├── profile.tsx                   # UC03
-│   │   │   └── cvs.tsx                       # UC04
+│   │   │   ├── _layout.tsx                       # Stack: (tabs) plus the detail screens
+│   │   │   ├── (tabs)/                           # bottom tab bar
+│   │   │   │   ├── jobs/index.tsx                # UC06–07
+│   │   │   │   ├── applications/index.tsx        # UC10
+│   │   │   │   └── profile.tsx                   # UC03
+│   │   │   ├── jobs/[id]/index.tsx, apply.tsx    # UC08, UC09
+│   │   │   ├── applications/[id].tsx             # UC09–UC10
+│   │   │   └── cvs.tsx                           # UC04
 │   │   ├── (recruiter)/
-│   │   │   ├── company.tsx                   # UC11
-│   │   │   ├── jobs/index.tsx, editor.tsx    # UC12
-│   │   │   └── applicants/index.tsx, [id].tsx # UC13–UC16
+│   │   │   ├── _layout.tsx                       # Stack: (tabs) plus the detail screens
+│   │   │   ├── (tabs)/                           # bottom tab bar
+│   │   │   │   ├── jobs/index.tsx                # UC12
+│   │   │   │   └── company.tsx                   # UC11
+│   │   │   ├── jobs/editor.tsx                   # UC12
+│   │   │   └── applicants/index.tsx, [id].tsx    # UC13–UC16
 │   │   └── (admin)/
 │   │       ├── _layout.tsx                   # role guard
 │   │       └── users/index.tsx, [id].tsx     # UC17

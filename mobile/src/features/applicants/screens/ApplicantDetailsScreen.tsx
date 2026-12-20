@@ -9,8 +9,33 @@ import { MAX_DECISION_MESSAGE, mailtoUrl, telUrl } from "@/features/applicants/c
 import { formatDateTime, formatSize, STATUS_LABELS } from "@/shared/lib/format";
 import { useApplicantDetails } from "@/features/applicants/hooks/useApplicantDetails";
 
+function DecisionOption({
+  label,
+  text,
+  color,
+  selected,
+  onPress,
+  testID,
+}: {
+  label: string;
+  text: string;
+  color: string;
+  selected: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <Pressable testID={testID} accessibilityRole="radio" accessibilityState={{ selected }} onPress={onPress}>
+      <Card className={selected ? "border-primary !bg-primary-container" : ""}>
+        <Text className={`text-card ${color}`}>{label}</Text>
+        <Text className="text-body text-muted">{text}</Text>
+      </Card>
+    </Pressable>
+  );
+}
+
 export default function ApplicantDetailsScreen() {
-  const { app, busy, message, setMessage, messageError, error, success, linkError, a, openCv, confirm, openLink } = useApplicantDetails();
+  const { app, busy, message, setMessage, messageError, error, success, linkError, a, openCv, step, setStep, choice, setChoice, send, openLink } = useApplicantDetails();
 
   if (app.loading && !a) return <Loading />;
   if (!a) {
@@ -22,15 +47,102 @@ export default function ApplicantDetailsScreen() {
   }
   const p = a.submittedProfile;
   const disabled = busy !== null;
+
+  if (a.status === "PENDING" && step === "choose") {
+    return (
+      <Screen
+        footer={
+          <>
+            <Button testID="applicant.continueButton" title="Continue to review" onPress={() => setStep("confirm")} disabled={!choice} className="mb-3" />
+            <Button testID="applicant.cancelButton" title="Cancel" variant="secondary" onPress={() => setStep("details")} />
+          </>
+        }
+      >
+        <Text className="text-title text-ink">Choose next status</Text>
+        <Text className="mb-4 mt-1 text-body text-muted">{p.fullName} · Current: Pending</Text>
+        <ErrorBanner message={error} />
+        <DecisionOption
+          testID="applicant.acceptButton"
+          label="Accepted"
+          text="Accept this application."
+          color="text-success"
+          selected={choice === "ACCEPTED"}
+          onPress={() => setChoice("ACCEPTED")}
+        />
+        <DecisionOption
+          testID="applicant.rejectButton"
+          label="Rejected"
+          text="Close this application with a rejection."
+          color="text-error"
+          selected={choice === "REJECTED"}
+          onPress={() => setChoice("REJECTED")}
+        />
+        <TextField
+          testID="applicant.message"
+          label="Message to the candidate (optional)"
+          value={message}
+          onChangeText={setMessage}
+          multiline
+          maxLength={MAX_DECISION_MESSAGE}
+          hint={`${message.length}/${MAX_DECISION_MESSAGE}`}
+          error={messageError}
+        />
+      </Screen>
+    );
+  }
+  if (a.status === "PENDING" && step === "confirm" && choice) {
+    const accept = choice === "ACCEPTED";
+    return (
+      <Screen
+        footer={
+          <>
+            <Button
+              testID="applicant.confirmButton"
+              title={accept ? "Confirm acceptance" : "Confirm rejection"}
+              variant={accept ? "primary" : "danger"}
+              onPress={() => send(choice)}
+              loading={busy === choice}
+              disabled={disabled}
+              className="mb-3"
+            />
+            <Button testID="applicant.backButton" title="Back" variant="secondary" onPress={() => setStep("choose")} disabled={disabled} />
+          </>
+        }
+      >
+        <Text className="mb-4 text-title text-ink">{accept ? "Confirm status change" : "Confirm rejection"}</Text>
+        <Card>
+          <Text className="text-card text-ink">{p.fullName}</Text>
+          <Text className={`text-card ${accept ? "text-success" : "text-error"}`}>Pending → {STATUS_LABELS[choice]}</Text>
+          <Text className="mt-1 text-body text-muted">{message.trim() ? `Message: ${message.trim()}` : "No message to the candidate."}</Text>
+        </Card>
+        <Text className="text-body text-muted">This decision is final. It is saved with its time and shown in the student's status history.</Text>
+      </Screen>
+    );
+  }
   return (
-    <Screen>
+    <Screen
+      footer={
+        a.status === "PENDING" ? (
+          <Button
+            testID="applicant.updateStatusButton"
+            title="Update status"
+            onPress={() => {
+              setChoice(null);
+              setStep("choose");
+            }}
+            disabled={disabled}
+          />
+        ) : null
+      }
+    >
+      <Text className="mb-3 text-title text-ink">Candidate application</Text>
       <SuccessBanner message={success} />
       <ErrorBanner message={error} />
       {app.error ? <ErrorBanner message={app.error} onRetry={app.reload} retryTestID="applicant.retryButton" /> : null}
 
       <Card>
-        <Text className="text-xl font-bold text-slate-900">{p.fullName}</Text>
-        <Text className="mb-3 text-base text-blue-700">{a.jobTitle ?? "Job"}</Text>
+        <Text className="text-xl font-bold text-ink">{p.fullName}</Text>
+        <Text className="mb-3 text-base text-primary">{a.jobTitle ?? "Job"}</Text>
         <View className="mb-2 flex-row">
           <StateBadge label={STATUS_LABELS[a.status] ?? a.status} tone={stateTone(a.status)} />
         </View>
@@ -39,8 +151,8 @@ export default function ApplicantDetailsScreen() {
       </Card>
 
       <Card>
-        <Text className="text-base font-semibold text-slate-900">Submitted information</Text>
-        <Text className="mb-3 text-xs text-slate-500">As sent with the application</Text>
+        <Text className="text-base font-semibold text-ink">Submitted information</Text>
+        <Text className="mb-3 text-xs text-muted">As sent with the application</Text>
         <InfoRow label="Full name" value={p.fullName} />
         <InfoRow label="Contact email" value={p.contactEmail} selectable />
         <InfoRow label="Phone" value={p.phone} selectable />
@@ -50,8 +162,8 @@ export default function ApplicantDetailsScreen() {
         <InfoRow label="Availability" value={p.availability} />
         {a.portfolioLinks.map((l, i) => (
           <Pressable key={`${l.url}-${i}`} accessibilityRole="link" onPress={() => openLink(l.url, true)} className="mb-2">
-            <Text className="text-xs uppercase text-slate-500">{l.label || "Link"}</Text>
-            <Text className="text-base text-blue-700 underline">{l.url}</Text>
+            <Text className="text-xs uppercase text-muted">{l.label || "Link"}</Text>
+            <Text className="text-base text-primary underline">{l.url}</Text>
           </Pressable>
         ))}
       </Card>
@@ -69,7 +181,7 @@ export default function ApplicantDetailsScreen() {
       </Card>
 
       <Card>
-        <Text className="mb-2 text-base font-semibold text-slate-900">Contact</Text>
+        <Text className="mb-2 text-base font-semibold text-ink">Contact</Text>
         <ErrorBanner message={linkError} />
         {p.contactEmail || p.phone ? (
           <View className="flex-row">
@@ -87,7 +199,7 @@ export default function ApplicantDetailsScreen() {
             ) : null}
           </View>
         ) : (
-          <Text testID="applicant.noContact" className="text-sm text-slate-600">
+          <Text testID="applicant.noContact" className="text-sm text-muted">
             This candidate has no contact details.
           </Text>
         )}
@@ -95,38 +207,6 @@ export default function ApplicantDetailsScreen() {
 
       <History testID="applicant.history" entries={a.history} />
 
-      {a.status === "PENDING" ? (
-        <Card>
-          <Text className="mb-2 text-base font-semibold text-slate-900">Decision</Text>
-          <TextField
-            testID="applicant.message"
-            label="Message to the candidate (optional)"
-            value={message}
-            onChangeText={setMessage}
-            multiline
-            maxLength={MAX_DECISION_MESSAGE}
-            hint={`${message.length}/${MAX_DECISION_MESSAGE}`}
-            error={messageError}
-            editable={!disabled}
-          />
-          <Button
-            testID="applicant.acceptButton"
-            title="Accept"
-            loading={busy === "ACCEPTED"}
-            disabled={disabled}
-            onPress={() => confirm("ACCEPTED")}
-            className="mb-3"
-          />
-          <Button
-            testID="applicant.rejectButton"
-            title="Reject"
-            variant="danger"
-            loading={busy === "REJECTED"}
-            disabled={disabled}
-            onPress={() => confirm("REJECTED")}
-          />
-        </Card>
-      ) : null}
     </Screen>
   );
 }

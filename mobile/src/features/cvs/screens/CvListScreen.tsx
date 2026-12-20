@@ -12,11 +12,11 @@ export default function CvListScreen() {
   return (
     <Screen>
       <Card>
-        <Text className="mb-2 text-base font-semibold text-slate-900">Upload a CV</Text>
-        <Text className="mb-3 text-sm text-slate-600">PDF only, readable, not password-protected, at most 10 MB.</Text>
+        <Text className="mb-2 text-base font-semibold text-ink">Upload a CV</Text>
+        <Text className="mb-3 text-sm text-muted">PDF only, readable, not password-protected, at most 10 MB.</Text>
         {picked ? (
           <>
-            <Text className="mb-2 text-sm text-slate-800">
+            <Text className="mb-2 text-sm text-ink">
               Selected: {picked.name}
               {typeof picked.size === "number" ? ` (${formatSize(picked.size)})` : ""}
             </Text>
@@ -35,28 +35,28 @@ export default function CvListScreen() {
         ) : (
           <Button testID="cvs.chooseButton" title="Choose PDF" variant="secondary" onPress={pick} />
         )}
-        {errors.file ? <Text className="mt-2 text-sm text-red-600">{errors.file}</Text> : null}
+        {errors.file ? <Text className="mt-2 text-sm text-error">{errors.file}</Text> : null}
       </Card>
 
       <SuccessBanner message={success} />
       <ErrorBanner message={message} />
 
-      <Text className="mb-2 mt-2 text-base font-semibold text-slate-900">My CVs</Text>
+      <Text className="mb-2 mt-2 text-base font-semibold text-ink">My CVs</Text>
       <ErrorBanner message={cvs.error} onRetry={cvs.reload} retryTestID="cvs.retryButton" />
-      {cvs.loading ? <Text className="text-slate-500">Loading CVs…</Text> : null}
+      {cvs.loading ? <Text className="text-muted">Loading CVs…</Text> : null}
       {!cvs.loading && !cvs.error && cvs.data ? (
         cvs.data.length === 0 ? (
-          <Text className="text-slate-500">You have not uploaded any CV yet.</Text>
+          <Text className="text-muted">You have not uploaded any CV yet.</Text>
         ) : (
           cvs.data.map((cv) => (
             <Card key={cv.id} testID={`cvs.item.${cv.id}`}>
               <View className="flex-row items-center">
                 <View className="mr-3 flex-1">
-                  <Text className="text-base font-medium text-slate-900">{cv.displayName}</Text>
-                  <Text className="text-xs text-slate-500">
+                  <Text className="text-base font-medium text-ink">{cv.displayName}</Text>
+                  <Text className="text-xs text-muted">
                     {cv.originalFilename} · {formatSize(cv.sizeBytes)}
                   </Text>
-                  <Text className="text-xs text-slate-500">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
+                  <Text className="text-xs text-muted">Uploaded {formatDateTime(cv.uploadedAt)}</Text>
                 </View>
                 <Button
                   testID={`cvs.removeButton.${cv.id}`}

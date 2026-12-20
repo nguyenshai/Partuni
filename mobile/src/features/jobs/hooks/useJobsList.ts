@@ -42,6 +42,7 @@ export function useJobsList() {
       setSkills("");
     }
 
+    setShowFilters(false);
     applied.current = {
       keyword: keyword.trim() || undefined,
       city: c.trim() || undefined,

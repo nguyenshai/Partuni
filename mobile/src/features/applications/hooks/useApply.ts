@@ -29,6 +29,8 @@ export function useApply() {
   const [message, setMessage] = useState<string | null>(null);
   const [notOpen, setNotOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  /** Set after a new submission: shows "Application received" (Figma 04 / 12). */
+  const [receivedId, setReceivedId] = useState<string | null>(null);
 
   const selectedCv = loaded.data?.cvs.find((c) => c.id === cvId) ?? null;
 
@@ -52,9 +54,13 @@ export function useApply() {
         cvVersionId: selectedCv.id,
         ...(note ? { coverNote: note } : {}),
       });
+      if (created) {
+        setReceivedId(application.applicationId);
+        return;
+      }
       router.replace({
         pathname: "/(student)/applications/[id]",
-        params: { id: application.applicationId, justSubmitted: created ? "new" : "existing" },
+        params: { id: application.applicationId, justSubmitted: "existing" },
       } as Href);
     } catch (e) {
       const fields = fieldErrors(e);
@@ -74,5 +80,5 @@ export function useApply() {
     }
   }
 
-  return { loaded, cvId, selectedCv, setCvId, coverNote, setCoverNote, step, setStep, errors, message, notOpen, submitting, review, confirm };
+  return { loaded, cvId, selectedCv, setCvId, coverNote, setCoverNote, step, setStep, errors, message, notOpen, submitting, receivedId, review, confirm };
 }

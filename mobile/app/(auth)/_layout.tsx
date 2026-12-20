@@ -10,8 +10,8 @@ export default function AuthLayout() {
   if (session) return <Redirect href={homeFor(session.role) as Href} />;
   return (
     <Stack screenOptions={headerOptions}>
-      <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
-      <Stack.Screen name="register" options={{ title: "Create account" }} />
+      <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ headerShown: false }} />
     </Stack>
   );
 }

@@ -3,10 +3,10 @@ import { Text, View } from "react-native";
 type Tone = "blue" | "green" | "gray" | "red" | "amber";
 
 const tones: Record<Tone, string> = {
-  blue: "bg-blue-100 text-blue-800",
-  green: "bg-green-100 text-green-800",
-  gray: "bg-slate-200 text-slate-700",
-  red: "bg-red-100 text-red-700",
+  blue: "bg-primary-container text-primary",
+  green: "bg-success-container text-success",
+  gray: "bg-panel text-ink",
+  red: "bg-error-container text-error",
   amber: "bg-amber-100 text-amber-800",
 };
 

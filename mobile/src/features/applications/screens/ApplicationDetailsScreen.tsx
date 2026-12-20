@@ -22,14 +22,13 @@ export default function ApplicationDetailsScreen() {
   const a = app.data;
   return (
     <Screen>
-      {justSubmitted === "new" ? <SuccessBanner message="Your application has been submitted." /> : null}
       {justSubmitted === "existing" ? (
         <SuccessBanner message="You had already applied to this job. This is your existing application." />
       ) : null}
 
       <Card>
-        <Text className="text-xl font-bold text-slate-900">{a.jobTitle ?? "Job"}</Text>
-        <Text className="mb-3 text-base text-blue-700">{a.companyName ?? ""}</Text>
+        <Text className="text-xl font-bold text-ink">{a.jobTitle ?? "Job"}</Text>
+        <Text className="mb-3 text-base text-primary">{a.companyName ?? ""}</Text>
         <View className="mb-2 flex-row">
           <StateBadge label={STATUS_LABELS[a.status] ?? a.status} tone={stateTone(a.status)} />
           <StateBadge label={AVAILABILITY_LABELS[a.jobAvailability] ?? a.jobAvailability} tone={stateTone(a.jobAvailability)} />
@@ -39,12 +38,12 @@ export default function ApplicationDetailsScreen() {
       </Card>
 
       {a.jobAvailability !== "OPEN" ? (
-        <Text className="mb-4 text-sm text-slate-600">New applications to this job are closed; your application is kept.</Text>
+        <Text className="mb-4 text-sm text-muted">New applications to this job are closed; your application is kept.</Text>
       ) : null}
 
       <Card>
-        <Text className="text-base font-semibold text-slate-900">Submitted information</Text>
-        <Text className="mb-3 text-xs text-slate-500">As sent with your application</Text>
+        <Text className="text-base font-semibold text-ink">Submitted information</Text>
+        <Text className="mb-3 text-xs text-muted">As sent with your application</Text>
         <InfoRow label="Full name" value={a.submittedProfile.fullName} />
         <InfoRow label="Contact email" value={a.submittedProfile.contactEmail} />
         <InfoRow label="Phone" value={a.submittedProfile.phone} />
@@ -73,7 +72,7 @@ export default function ApplicationDetailsScreen() {
       <History entries={a.history} />
 
       {a.status === "PENDING" ? (
-        <Text className="mb-4 text-sm text-slate-600">
+        <Text className="mb-4 text-sm text-muted">
           The recruiter will review your application. Its status stays Pending until they decide.
         </Text>
       ) : null}

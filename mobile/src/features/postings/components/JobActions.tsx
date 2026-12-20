@@ -11,34 +11,38 @@ type Props = Pick<
   "busy" | "errors" | "reopenDeadline" | "setReopenDeadline" | "save" | "publish" | "confirmClose" | "reopen" | "confirmDelete"
 > & { state: JobState | null };
 
-/** The buttons of the job editor; which ones show depends on the posting's state. */
+/** The main action of the editor, shown in the fixed bottom bar: Publish for a draft, Save otherwise. */
+export function JobPrimaryAction({ state, busy, save, publish }: Pick<Props, "state" | "busy" | "save" | "publish">) {
+  const disabled = busy !== null;
+  return state === null || state === "DRAFT" ? (
+    <Button testID="jobEditor.publishButton" title="Publish job" onPress={publish} loading={busy === "publish"} disabled={disabled} />
+  ) : (
+    <Button testID="jobEditor.saveButton" title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} />
+  );
+}
+
+/** The other buttons of the job editor, under the form; which ones show depends on the posting's state. */
 export function JobActions(props: Props) {
-  const { state, busy, errors, reopenDeadline, setReopenDeadline, save, publish, confirmClose, reopen, confirmDelete } = props;
+  const { state, busy, errors, reopenDeadline, setReopenDeadline, save, confirmClose, reopen, confirmDelete } = props;
   const disabled = busy !== null;
   return (
     <>
-    {state === null || state === "DRAFT" ? (
-      <>
-        <Button testID="jobEditor.saveDraftButton" title="Save draft" variant="secondary" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
-        <Button testID="jobEditor.publishButton" title="Publish" onPress={publish} loading={busy === "publish"} disabled={disabled} className="mb-3" />
-        {state === "DRAFT" ? (
-          <Button testID="jobEditor.deleteButton" title="Delete draft" variant="danger" onPress={confirmDelete} loading={busy === "delete"} disabled={disabled} />
-        ) : null}
-      </>
-    ) : null}
+      {state === null || state === "DRAFT" ? (
+        <>
+          <Button testID="jobEditor.saveDraftButton" title="Save draft" variant="secondary" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
+          {state === "DRAFT" ? (
+            <Button testID="jobEditor.deleteButton" title="Delete draft" variant="danger" onPress={confirmDelete} loading={busy === "delete"} disabled={disabled} />
+          ) : null}
+        </>
+      ) : null}
 
-    {state === "PUBLISHED" ? (
-      <>
-        <Button testID="jobEditor.saveButton" title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-3" />
+      {state === "PUBLISHED" ? (
         <Button testID="jobEditor.closeButton" title="Close posting" variant="danger" onPress={confirmClose} loading={busy === "close"} disabled={disabled} />
-      </>
-    ) : null}
+      ) : null}
 
-    {state === "CLOSED" ? (
-      <>
-        <Button testID="jobEditor.saveButton" title="Save changes" onPress={save} loading={busy === "save"} disabled={disabled} className="mb-4" />
+      {state === "CLOSED" ? (
         <Card>
-          <Text className="mb-2 text-base font-semibold text-slate-900">Reopen posting</Text>
+          <Text className="mb-2 text-card text-ink">Reopen posting</Text>
           <TextField
             testID="jobEditor.reopenDeadline"
             label="New deadline"
@@ -51,8 +55,7 @@ export function JobActions(props: Props) {
           />
           <Button testID="jobEditor.reopenButton" title="Reopen" onPress={reopen} loading={busy === "reopen"} disabled={disabled} />
         </Card>
-      </>
-    ) : null}
+      ) : null}
     </>
   );
 }

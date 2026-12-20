@@ -29,69 +29,67 @@ export default function JobDetailsScreen() {
   }
   const j = job.data;
   const expired = !!j.deadline && Date.parse(j.deadline) <= Date.now();
+  const actions = j.myApplicationId ? (
+    <>
+      <Text className="mb-2 text-sm text-muted">You have already applied to this job.</Text>
+      <Button
+        testID="jobDetail.viewApplicationButton"
+        title="View my application"
+        variant="secondary"
+        onPress={() => router.push({ pathname: "/(student)/applications/[id]", params: { id: j.myApplicationId! } } as Href)}
+      />
+    </>
+  ) : j.acceptingApplications ? (
+    <Button
+      testID="jobDetail.applyButton"
+      title="Apply for this job"
+      onPress={() => router.push({ pathname: "/(student)/jobs/[id]/apply", params: { id: j.id } } as Href)}
+    />
+  ) : (
+    <>
+      <Text className="mb-2 text-sm text-muted">{unavailableReason(j)}</Text>
+      <Button testID="jobDetail.applyButton" title="Apply for this job" onPress={() => {}} disabled />
+    </>
+  );
   return (
-    <Screen>
-      <Text className="text-2xl font-bold text-slate-900">{j.title ?? "Untitled job"}</Text>
-      <Text className="mb-2 text-lg text-blue-700">{j.companyName ?? ""}</Text>
+    <Screen footer={actions}>
+      <Text className="text-body text-muted">{[j.companyName, j.city].filter(Boolean).join(" · ")}</Text>
+      <Text className="mb-3 mt-1 text-title text-ink">{j.title ?? "Untitled job"}</Text>
       <View className="mb-3 flex-row flex-wrap">
+        {j.employmentType ? <StateBadge label={EMPLOYMENT_LABELS[j.employmentType]} tone="blue" /> : null}
+        {j.workArrangement ? <StateBadge label={ARRANGEMENT_LABELS[j.workArrangement]} tone="gray" /> : null}
         {j.state === "CLOSED" ? <StateBadge label="Closed" tone="red" /> : null}
         {expired && j.state !== "CLOSED" ? <StateBadge label="Expired" tone="red" /> : null}
         {j.visibility === "HIDDEN" ? <StateBadge label="Unavailable" tone="gray" /> : null}
-        {j.acceptingApplications ? <StateBadge label="Open" tone="green" /> : null}
       </View>
 
       <Card>
-        <InfoRow label="Location" value={j.city} />
-        <InfoRow label="Employment type" value={j.employmentType ? EMPLOYMENT_LABELS[j.employmentType] : null} />
-        <InfoRow label="Work arrangement" value={j.workArrangement ? ARRANGEMENT_LABELS[j.workArrangement] : null} />
-        <InfoRow label="Schedule" value={j.schedule} />
+        <Text className="mb-2 text-card text-ink">Job overview</Text>
         <InfoRow label="Salary" value={j.salary ?? "Not specified"} />
-        <InfoRow label="Deadline" value={formatDateTime(j.deadline)} />
+        <InfoRow label="Location" value={j.city} />
+        <InfoRow label="Schedule" value={j.schedule} />
         {j.companyIndustry ? <InfoRow label="Industry" value={j.companyIndustry} /> : null}
       </Card>
 
       <Card>
-        <Text className="mb-1 text-base font-semibold text-slate-900">Required skills</Text>
-        <View className="flex-row flex-wrap">
-          {j.skills.length ? j.skills.map((s) => <StateBadge key={s} label={s} tone="blue" />) : <Text>—</Text>}
-        </View>
+        {j.acceptingApplications ? <Text className="text-card text-success">Published · Accepting applications</Text> : null}
+        <Text className="text-body text-muted">Apply by {formatDateTime(j.deadline)}</Text>
       </Card>
 
-      <Card>
-        <Text className="mb-1 text-base font-semibold text-slate-900">Description</Text>
-        <Text className="text-base text-slate-800">{j.description ?? "—"}</Text>
-        {j.requirements ? (
-          <>
-            <Text className="mb-1 mt-3 text-base font-semibold text-slate-900">Requirements</Text>
-            <Text className="text-base text-slate-800">{j.requirements}</Text>
-          </>
-        ) : null}
-      </Card>
+      <Text className="mb-1 mt-2 text-section text-ink">About this role</Text>
+      <Text className="mb-4 text-body text-ink">{j.description ?? "—"}</Text>
 
-      {j.myApplicationId ? (
+      {j.requirements ? (
         <>
-          <Text className="mb-2 text-sm text-slate-600">You have already applied to this job.</Text>
-          <Button
-            testID="jobDetail.viewApplicationButton"
-            title="View my application"
-            variant="secondary"
-            onPress={() =>
-              router.push({ pathname: "/(student)/applications/[id]", params: { id: j.myApplicationId! } } as Href)
-            }
-          />
+          <Text className="mb-1 text-section text-ink">Requirements</Text>
+          <Text className="mb-4 text-body text-ink">{j.requirements}</Text>
         </>
-      ) : j.acceptingApplications ? (
-        <Button
-          testID="jobDetail.applyButton"
-          title="Apply"
-          onPress={() => router.push({ pathname: "/(student)/jobs/[id]/apply", params: { id: j.id } } as Href)}
-        />
-      ) : (
-        <>
-          <Text className="mb-2 text-sm text-slate-600">{unavailableReason(j)}</Text>
-          <Button testID="jobDetail.applyButton" title="Apply" onPress={() => {}} disabled />
-        </>
-      )}
+      ) : null}
+
+      <Text className="mb-2 text-section text-ink">Required skills</Text>
+      <View className="flex-row flex-wrap">
+        {j.skills.length ? j.skills.map((x) => <StateBadge key={x} label={x} tone="blue" />) : <Text>—</Text>}
+      </View>
     </Screen>
   );
 }

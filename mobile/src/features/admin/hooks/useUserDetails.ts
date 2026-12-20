@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { ApiError, errorMessage, fieldErrors } from "@/shared/api/client";
 import { getUser, reactivateUser, suspendUser } from "@/features/admin/api";
@@ -15,6 +14,8 @@ export function useUserDetails() {
   // The action response replaces what was loaded, so the screen shows the new state at once.
   const [changed, setChanged] = useState<UserDetail | null>(null);
   const [busy, setBusy] = useState(false);
+  // True while the Suspend / Reactivate sheet is open.
+  const [sheet, setSheet] = useState(false);
   // Set synchronously, so a fast double tap cannot send two requests before the state updates.
   const sending = useRef(false);
   const [reason, setReason] = useState("");
@@ -26,16 +27,6 @@ export function useUserDetails() {
     setChanged(null);
   }, [user.data]);
   const u = changed ?? user.data;
-  function confirm(suspend: boolean) {
-    Alert.alert(
-      suspend ? "Suspend account" : "Reactivate account",
-      suspend ? "Suspend this account? The user is signed out and cannot sign in." : "Reactivate this account?",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: suspend ? "Suspend" : "Reactivate", style: suspend ? "destructive" : "default", onPress: () => send(suspend) },
-      ],
-    );
-  }
   async function send(suspend: boolean) {
     if (sending.current) return;
     sending.current = true;
@@ -48,8 +39,11 @@ export function useUserDetails() {
       setChanged(updated);
       setReason("");
       setSuccess(suspend ? "Account suspended." : "Account reactivated.");
+      setSheet(false);
     } catch (e) {
       setError(errorMessage(e));
+      // A reason problem stays in the sheet; everything else is shown on the screen.
+      if (!(e instanceof ApiError && e.status === 400)) setSheet(false);
       if (e instanceof ApiError && e.status === 409) {
         // The state changed elsewhere: show the real state.
         setChanged(null);
@@ -63,5 +57,5 @@ export function useUserDetails() {
     }
   }
 
-  return { session, user, busy, reason, setReason, reasonError, error, success, u, confirm };
+  return { session, user, busy, reason, setReason, reasonError, error, success, u, sheet, setSheet, send };
 }

@@ -4,7 +4,7 @@ import { Button } from "@/shared/components/Button";
 import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
-import { Card, Screen } from "@/shared/components/Screen";
+import { Card, PageTitle, Screen } from "@/shared/components/Screen";
 import { StateBadge, stateTone } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
 import type { AccountState, UserSummary } from "@/features/admin/types";
@@ -32,13 +32,13 @@ function UserRow({ item }: { item: UserSummary }) {
       onPress={() => router.push({ pathname: "/(admin)/users/[id]", params: { id: item.accountId } } as Href)}
     >
       <Card>
-        <Text className="text-base font-semibold text-slate-900">{item.email}</Text>
-        <Text className="mb-1 text-sm text-slate-600">{item.displayName ?? "—"}</Text>
+        <Text className="text-base font-semibold text-ink">{item.email}</Text>
+        <Text className="mb-1 text-sm text-muted">{item.displayName ?? "—"}</Text>
         <View className="flex-row flex-wrap">
           <StateBadge label={ROLE_LABELS[item.role] ?? item.role} tone="blue" />
           <StateBadge label={STATE_LABELS[item.state] ?? item.state} tone={stateTone(item.state)} />
         </View>
-        <Text className="text-xs text-slate-500">Created: {formatDate(item.createdAt)}</Text>
+        <Text className="text-xs text-muted">Created: {formatDate(item.createdAt)}</Text>
       </Card>
     </Pressable>
   );
@@ -51,6 +51,7 @@ export default function UserListScreen() {
     <>
       <Stack.Screen options={{ headerRight: () => <SignOutButton testID="adminUsers.signOutButton" /> }} />
       <Screen>
+        <PageTitle title="Administration" subtitle="Find accounts and manage their access." />
         <TextField
           testID="adminUsers.search"
           label="Search"
@@ -67,11 +68,11 @@ export default function UserListScreen() {
         <Choice testID="adminUsers.stateFilter" label="State" options={STATE_OPTIONS} value={state} onChange={chooseState} />
 
         <ErrorBanner message={users.error} onRetry={users.reload} retryTestID="adminUsers.retryButton" />
-        {users.loading ? <Text className="mt-4 text-center text-slate-500">Loading accounts…</Text> : null}
+        {users.loading ? <Text className="mt-4 text-center text-muted">Loading accounts…</Text> : null}
 
         {!users.error && !users.loading && users.data ? (
           users.data.length === 0 ? (
-            <Text testID="adminUsers.empty" className="mt-4 text-center text-slate-500">
+            <Text testID="adminUsers.empty" className="mt-4 text-center text-muted">
               No accounts match these filters.
             </Text>
           ) : (

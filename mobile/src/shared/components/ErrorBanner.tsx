@@ -12,14 +12,14 @@ type Props = {
 export function ErrorBanner({ message, onRetry, retryTestID }: Props) {
   if (!message) return null;
   return (
-    <View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-      <Text className="text-sm text-red-700">{message}</Text>
+    <View className="mb-4 rounded-lg border border-error-container bg-error-container p-3">
+      <Text className="text-sm text-error">{message}</Text>
       {onRetry ? (
         <Pressable
           testID={retryTestID}
           accessibilityRole="button"
           onPress={onRetry}
-          className="mt-2 self-start rounded-md bg-red-600 px-3 py-1.5"
+          className="mt-2 self-start rounded-md bg-error px-3 py-1.5"
         >
           <Text className="text-sm font-semibold text-white">Retry</Text>
         </Pressable>
@@ -32,8 +32,8 @@ export function ErrorBanner({ message, onRetry, retryTestID }: Props) {
 export function SuccessBanner({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return (
-    <View className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3">
-      <Text className="text-sm text-green-800">{message}</Text>
+    <View className="mb-4 rounded-lg border border-success-container bg-success-container p-3">
+      <Text className="text-sm text-success">{message}</Text>
     </View>
   );
 }

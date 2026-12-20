@@ -103,7 +103,7 @@ export function JobForm({ form, set, setForm, errors, disabled }: Props) {
         />
       </View>
     </View>
-    <Text className="mb-4 text-xs text-slate-500">* Required to publish. A draft can be saved incomplete.</Text>
+    <Text className="mb-4 text-xs text-muted">* Required to publish. A draft can be saved incomplete.</Text>
     </>
   );
 }
