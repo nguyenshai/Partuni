@@ -153,7 +153,7 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 
 **Post-conditions:** The current profile is saved. Earlier applications keep their snapshots. On failure, the saved data is unchanged.
 
-> **Implementation (PA4):** the UC03 screen is not part of v0.1.0. The profile is created automatically at registration (D8).
+> **Implementation:** the UC03 screen was not part of v0.1.0 and was added later. The profile is still created automatically at registration (D8).
 
 ### UC04 Manage CV & portfolio (P1)
 | | |

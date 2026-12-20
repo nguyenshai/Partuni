@@ -35,7 +35,7 @@ function JobCard({ job }: { job: JobSummary }) {
 }
 
 export default function JobsListScreen() {
-  const { keyword, setKeyword, city, setCity, salaryMin, setSalaryMin, salaryMax, setSalaryMax, skills, setSkills, showFilters, setShowFilters, filterErrors, activeFilters, jobs, search } = useJobsList();
+  const { keyword, setKeyword, draft, setFilter, showFilters, openFilters, closeFilters, filterErrors, activeFilters, jobs, search, applyFilters, clearFilters } = useJobsList();
 
   return (
     <>
@@ -61,18 +61,18 @@ export default function JobsListScreen() {
           onSubmitEditing={() => search()}
         />
 
-        <Button testID="jobs.filtersToggle" title="Filters" variant="secondary" onPress={() => setShowFilters(true)} className="mb-3" />
+        <Button testID="jobs.filtersToggle" title="Filters" variant="secondary" onPress={openFilters} className="mb-3" />
 
-        <BottomSheet visible={showFilters} title="Filter jobs" onClose={() => setShowFilters(false)}>
+        <BottomSheet visible={showFilters} title="Filter jobs" onClose={closeFilters}>
           <ScrollView className="max-h-96" keyboardShouldPersistTaps="handled">
-            <TextField testID="jobs.city" label="City" value={city} onChangeText={setCity} placeholder="e.g. Ho Chi Minh City" />
+            <TextField testID="jobs.city" label="City" value={draft.city} onChangeText={setFilter("city")} placeholder="e.g. Ho Chi Minh City" />
             <View className="flex-row">
               <View className="mr-2 flex-1">
                 <TextField
                   testID="jobs.salaryMin"
                   label="Salary min (VND/month)"
-                  value={salaryMin}
-                  onChangeText={setSalaryMin}
+                  value={draft.salaryMin}
+                  onChangeText={setFilter("salaryMin")}
                   keyboardType="number-pad"
                   error={filterErrors.salaryMin}
                 />
@@ -81,8 +81,8 @@ export default function JobsListScreen() {
                 <TextField
                   testID="jobs.salaryMax"
                   label="Salary max (VND/month)"
-                  value={salaryMax}
-                  onChangeText={setSalaryMax}
+                  value={draft.salaryMax}
+                  onChangeText={setFilter("salaryMax")}
                   keyboardType="number-pad"
                   error={filterErrors.salaryMax}
                 />
@@ -91,15 +91,15 @@ export default function JobsListScreen() {
             <TextField
               testID="jobs.skills"
               label="Skills"
-              value={skills}
-              onChangeText={setSkills}
+              value={draft.skills}
+              onChangeText={setFilter("skills")}
               autoCapitalize="none"
               placeholder="e.g. Excel, English"
               hint="Comma-separated. Jobs must have all of them."
             />
           </ScrollView>
-          <Button testID="jobs.applyFiltersButton" title="Apply filters" onPress={() => search()} className="mb-3" />
-          <Button testID="jobs.clearFiltersButton" title="Clear all filters" variant="secondary" onPress={() => search(true)} disabled={jobs.loading} />
+          <Button testID="jobs.applyFiltersButton" title="Apply filters" onPress={applyFilters} className="mb-3" />
+          <Button testID="jobs.clearFiltersButton" title="Clear all filters" variant="secondary" onPress={clearFilters} disabled={jobs.loading} />
         </BottomSheet>
 
         <Button testID="jobs.searchButton" title="Search" onPress={() => search()} loading={jobs.loading} className="mb-4" />
