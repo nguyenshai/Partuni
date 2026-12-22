@@ -4,8 +4,16 @@ import com.partuni.common.error.BadRequestException;
 import com.partuni.common.error.ConflictException;
 import com.partuni.common.error.NotFoundException;
 import com.partuni.company.Company;
-import com.partuni.job.JobPosting;
-import com.partuni.job.JobService;
+import com.partuni.application.domain.Application;
+import com.partuni.application.domain.ApplicationRepository;
+import com.partuni.application.domain.ApplicationStatus;
+import com.partuni.application.domain.ApplicationStatusHistoryRepository;
+import com.partuni.application.domain.ApplicationViews;
+import com.partuni.application.recruiter.ApplicantSummary;
+import com.partuni.application.recruiter.DecisionRequest;
+import com.partuni.application.recruiter.RecruiterApplicationService;
+import com.partuni.job.domain.JobAccess;
+import com.partuni.job.domain.JobPosting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -25,7 +33,7 @@ class ApplicationAgentTest {
     private final UUID job = UUID.randomUUID();
     private final ApplicationRepository repository = mock(ApplicationRepository.class);
     private final ApplicationStatusHistoryRepository history = mock(ApplicationStatusHistoryRepository.class);
-    private final JobService jobs = mock(JobService.class);
+    private final JobAccess jobs = mock(JobAccess.class);
     private final RecruiterApplicationService service = new RecruiterApplicationService(repository, history,
             mock(ApplicationViews.class), jobs, mock(PlatformTransactionManager.class), Clock.systemUTC());
 
@@ -35,7 +43,7 @@ class ApplicationAgentTest {
         Application decided = application();
         decided.decide(status);
         when(repository.findByJobIdOrderBySubmittedAtDescIdAsc(job)).thenReturn(List.of(application(), decided));
-        assertThat(service.listForJob(recruiter, job, status)).extracting(ApplicantSummary::applicationId)
+        assertThat(service.listForJob(recruiter, job, status, Optional.empty())).extracting(ApplicantSummary::applicationId)
                 .containsExactly(decided.getId());
         verify(jobs).requireOwned(recruiter, job);
     }

@@ -4,6 +4,7 @@ import com.partuni.common.error.BadRequestException;
 import com.partuni.company.CompanyRepository;
 import com.partuni.company.CompanyRequest;
 import com.partuni.company.CompanyService;
+import com.partuni.company.VerificationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -50,7 +51,8 @@ class ProfileCompanyAgentTest {
     @Test
     void firstCompanySaveNormalizesPhoneAndReturnsCompleteProfile() {
         CompanyRepository companies = mock(CompanyRepository.class);
-        CompanyService company = new CompanyService(companies, mock(PlatformTransactionManager.class));
+        CompanyService company = new CompanyService(companies, mock(VerificationService.class),
+                mock(PlatformTransactionManager.class));
         assertThat(company.get(owner).complete()).isFalse();
         when(companies.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
         var saved = company.save(owner, new CompanyRequest("PartUni Test", "Recruitment", "HCMC",
