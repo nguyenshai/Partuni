@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
 GROUPS = {
     "auth": ["AuthServiceTest", "JwtServiceTest"],
-    "job": ["JobPostingTest", "JobSearchCriteriaTest", "JobServiceTest", "SalaryTextTest"],
+    "job": ["JobPostingTest", "JobSearchCriteriaTest", "RecruiterJobServiceTest", "StudentJobServiceTest", "SalaryTextTest"],
     "cv": ["CVServiceTest", "PdfValidatorTest"],
     "application": ["ApplicationAgentTest"],
     "profile/company": ["ProfileCompanyAgentTest", "PhonesTest"],
