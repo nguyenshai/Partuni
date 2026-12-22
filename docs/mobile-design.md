@@ -30,8 +30,13 @@ Sources: *Mobile App Class Diagrams (Sprint 3)* and *SAD v0.4 §4.1*. REST paths
 | `(admin)/_layout.tsx` | – | Admin role guard and header |
 | `(admin)/users/index.tsx` | UC17 | User list with search, role and state filters |
 | `(admin)/users/[id].tsx` | UC17 | Suspend with a reason or reactivate (bottom sheet), state history |
+| `(admin)/jobs/index.tsx` | UC18 | Job list with search and visibility filter |
+| `(admin)/jobs/[id].tsx` | UC18 | Hide with a category and note, or restore with a reason (bottom sheet), history |
+| `(admin)/verifications/index.tsx` | UC19 | Verification requests filtered by status |
+| `(admin)/verifications/[id].tsx` | UC19 | Company profile and request, verify or reject with a note |
+| `(student)/scan-cv.tsx` | UC05 | Capture pages, reorder, retake, remove, build one PDF and upload |
 
-Not built: CV rename, day and time-slot filters, paging, UC05, UC18, UC19 and AI matching.
+Not built: AI matching.
 
 Code in `mobile/src/` is grouped by feature ([folder map](giai-thich/02-ban-do-thu-muc.md)): `features/<name>/` holds `api.ts` (server calls), `types.ts`, `screens/` (what is drawn), `hooks/` (loading and actions) and `components/`; `shared/` holds `api/client.ts` and the fake-data mode, `components/`, `lib/` and `types/`. A file in `app/` only re-exports a screen. The class names in §3 map to these files: `ApiClient` → `shared/api/client.ts`, `SessionStore` → `features/auth/session.ts`, `AuthContext` → `features/auth/context/AuthContext.tsx`, `RootNavigator` → `app/_layout.tsx` + `app/index.tsx`, each feature service → that feature's `api.ts`, and `ExternalContactModule` → `features/applicants/contact.ts`.
 
@@ -45,7 +50,7 @@ Times: the server sends UTC, and the app shows Vietnam time (UTC+7). A deadline 
 - Call the backend over HTTPS with the user's token. Show clear messages with a retry option when a request fails.
 - Keep the login session in secure storage and open the navigation for the user's role.
 - Open the email app or dialer to contact a candidate (UC16, `src/features/applicants/contact.ts`), and let an administrator list, suspend and reactivate accounts (UC17).
-- P2 (not built): capture CV pages with the camera and build a PDF (UC05).
+- Capture CV pages with the camera and build a PDF on the phone (UC05, `src/features/cvs/scan.ts`), and let an administrator hide or restore job postings (UC18) and verify companies (UC19).
 
 ![Mobile app internal structure](images/mobile-internal-structure.png)
 
@@ -76,7 +81,7 @@ The four figures cover the key P1 screens, data types and client services for UC
 - `StudentProfileScreen` edits the current profile through `ProfileService`.
 - `CVPortfolioScreen` uses `DocumentService` for PDFs (`/cvs`) and `ProfileService` for portfolio links. The library holds several readable, unlocked PDFs of up to 10 MB each. `CVVersionSummary` = `{id, displayName, originalFilename, sizeBytes, uploadedAt}`. `GET /cvs/{id}/download` returns the PDF file itself (`application/pdf`), not a URL, so the app must save the file on the device and then open it.
 - `ExploreJobsScreen` and `JobDetailsScreen` use `JobService`. Search combines the keyword with the city, salary and skill filters. The schedule filter is planned but not in v0.1.0. `JobDetail.acceptingApplications` enables or disables Apply, and `myApplicationId` replaces Apply with a link to the existing application. `JobDetail` also has `companyIndustry`. The backend sends a ready-made `salary` display string (or null) next to `salaryMin`/`salaryMax`, and the app shows that string.
-- UC05 camera capture is P2 and produces a PDF.
+- UC05 camera capture produces a PDF on the phone (built, 22 Dec 2026).
 
 ![Mobile class diagram 2](images/mobile-class-2-profile-cv-jobs.png)
 
@@ -101,4 +106,4 @@ The four figures cover the key P1 screens, data types and client services for UC
 
 ![Mobile class diagram 4](images/mobile-class-4-company-jobs.png)
 
-External contact (UC16) and the administrator user list (UC17) are built. UC05, UC18 and UC19 are P2.
+External contact (UC16), the administrator user list (UC17), job moderation (UC18), company verification (UC19) and CV scanning (UC05) are built.

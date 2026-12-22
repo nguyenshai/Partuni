@@ -58,8 +58,8 @@ The use-case diagrams are in [requirements-and-use-cases.md §3](requirements-an
 | UC15 | Update application status | P1 | Recruiter | applicants | RecruiterApplicationController, RecruiterApplicationService |
 | UC16 | Contact candidate | P2 | Recruiter | external contact (email/phone intents) | none (uses the contact data from UC14) |
 | UC17 | Manage users | P2 | Administrator | admin | AdminUserController, AdminUserService |
-| UC18 | Moderate job postings | P2 | Administrator | not built | not built |
-| UC19 | Verify company account | P2 | Administrator | not built | not built |
+| UC18 | Moderate job postings | P2 | Administrator | admin | AdminJobController, AdminJobService, JobModerationReasons |
+| UC19 | Verify company account | P2 | Administrator | admin, company profile | AdminVerificationController, VerificationService |
 
 ## 4. Logical view
 
