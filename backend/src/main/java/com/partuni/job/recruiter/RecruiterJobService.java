@@ -3,6 +3,8 @@ package com.partuni.job.recruiter;
 import com.partuni.job.domain.JobInput;
 import com.partuni.job.domain.JobAccess;
 import com.partuni.job.domain.JobApplications;
+import com.partuni.job.domain.JobModerations;
+import com.partuni.job.domain.Visibility;
 import com.partuni.job.domain.JobStatus;
 import com.partuni.job.domain.JobDetail;
 import com.partuni.job.domain.JobRepository;
@@ -27,14 +29,16 @@ public class RecruiterJobService {
     private final JobRepository jobs;
     private final JobAccess access;
     private final JobApplications applications;
+    private final JobModerations moderations;
     private final CompanyService companies;
     private final Clock clock;
 
     public RecruiterJobService(JobRepository jobs, JobAccess access, JobApplications applications,
-                               CompanyService companies, Clock clock) {
+                               JobModerations moderations, CompanyService companies, Clock clock) {
         this.jobs = jobs;
         this.access = access;
         this.applications = applications;
+        this.moderations = moderations;
         this.companies = companies;
         this.clock = clock;
     }
@@ -43,8 +47,11 @@ public class RecruiterJobService {
     public List<RecruiterJobSummary> listOwn(UUID recruiterId, JobStatus state) {
         List<JobPosting> own = state == null ? jobs.findOwnedBy(recruiterId) : jobs.findOwnedBy(recruiterId, state);
         Map<UUID, Long> counts = applications.countByJob(own.stream().map(JobPosting::getId).toList());
+        Map<UUID, String> reasons = moderations.hideReasons(own.stream()
+                .filter(j -> j.getVisibility() == Visibility.HIDDEN).map(JobPosting::getId).toList());
         Instant now = clock.instant();
-        return own.stream().map(j -> RecruiterJobSummary.from(j, now, counts.getOrDefault(j.getId(), 0L))).toList();
+        return own.stream().map(j -> RecruiterJobSummary.from(j, now, counts.getOrDefault(j.getId(), 0L),
+                reasons.get(j.getId()))).toList();
     }
 
     @Transactional(readOnly = true)

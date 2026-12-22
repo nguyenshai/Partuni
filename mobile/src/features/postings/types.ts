@@ -16,6 +16,8 @@ export interface RecruiterJobSummary {
   deadline: string | null;
   expired: boolean;
   applicationCount: number;
+  /** Why an administrator hid the job; null while it is visible (older servers omit it). */
+  moderationReason?: string | null;
 }
 
 /** POST/PUT /recruiter/jobs body. A draft may leave fields null. PUT replaces all fields. */

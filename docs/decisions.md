@@ -98,7 +98,7 @@ These amendments were approved on 24 Nov 2026 after a documentation review. They
 | A6 | Account state is `ACTIVE` or `SUSPENDED`. "Locked" means `SUSPENDED`. In v0.1.0 a suspended account can only come from seed data. | The docs used locked and suspended inconsistently |
 | A7 | Login returns **400** for a missing or malformed email or password | Matches the PA3 auth contract and UC02 A1 |
 | A8 | `GET /jobs/{id}` adds `acceptingApplications` (computed by the server) and `myApplicationId` | UC08 needs both, and the app should not compute eligibility itself |
-| A9 | Hidden jobs: v0.1.0 is unchanged (seed data only). With P2 moderation, a hidden job returns 404 to students, except one who has already applied. | Moderation hides fraudulent content |
+| A9 | Hidden jobs: v0.1.0 was unchanged (seed data only). Since UC18 (22 Dec 2026) a hidden job returns 404 to students, except one who has already applied. | Moderation hides fraudulent content |
 | A10 | D8 (automatic profile) applies to `STUDENT` registration only. A recruiter has no company until the first `PUT /recruiter/company`. Before that, `GET` returns 200 with `null` fields and `complete: false`. | The behaviour for a new recruiter was undefined |
 | A11 | `complete` means `name`, `description` and `city` are non-empty and `contactEmail` is a valid email | Defines the condition for publishing |
 | A12 | Publish requirements: `title`, `description`, `skills` (≥ 1), `city`, `employmentType`, `workArrangement`, `schedule` and a future `deadline` are required. Salary is optional and ≥ 0, with min ≤ max when both are given. Skills are trimmed and de-duplicated ignoring case. | The required fields were not listed |

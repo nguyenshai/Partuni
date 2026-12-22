@@ -13,6 +13,8 @@ export default function AdminLayout() {
     <Stack screenOptions={headerOptions}>
       <Stack.Screen name="users/index" options={{ title: "", headerTitle: "" }} />
       <Stack.Screen name="users/[id]" options={{ title: "User Details" }} />
+      <Stack.Screen name="jobs/index" options={{ title: "Job postings" }} />
+      <Stack.Screen name="jobs/[id]" options={{ title: "Job Moderation" }} />
     </Stack>
   );
 }

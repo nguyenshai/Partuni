@@ -64,6 +64,13 @@ export default function UserListScreen() {
           onSubmitEditing={search}
         />
         <Button testID="adminUsers.searchButton" title="Search" variant="secondary" onPress={search} className="mb-4" />
+        <Button
+          testID="adminUsers.jobsButton"
+          title="Moderate job postings"
+          variant="secondary"
+          onPress={() => router.push("/(admin)/jobs" as Href)}
+          className="mb-4"
+        />
         <Choice testID="adminUsers.roleFilter" label="Role" options={ROLE_OPTIONS} value={role} onChange={chooseRole} />
         <Choice testID="adminUsers.stateFilter" label="State" options={STATE_OPTIONS} value={state} onChange={chooseState} />
 

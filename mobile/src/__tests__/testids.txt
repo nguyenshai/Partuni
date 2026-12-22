@@ -1,3 +1,18 @@
+adminJob.cancelButton
+adminJob.category
+adminJob.confirmButton
+adminJob.hideButton
+adminJob.history
+adminJob.note
+adminJob.reason
+adminJob.restoreButton
+adminJob.retryButton
+adminJobs.empty
+adminJobs.item.${item.id}
+adminJobs.retryButton
+adminJobs.search
+adminJobs.searchButton
+adminJobs.visibilityFilter
 adminUser.cancelButton
 adminUser.confirmButton
 adminUser.history
@@ -8,6 +23,7 @@ adminUser.retryButton
 adminUser.suspendButton
 adminUsers.empty
 adminUsers.item.${item.accountId}
+adminUsers.jobsButton
 adminUsers.retryButton
 adminUsers.roleFilter
 adminUsers.search
@@ -135,6 +151,7 @@ profile.skills
 recruiterJobs.applicants.${job.id}
 recruiterJobs.createButton
 recruiterJobs.item.${job.id}
+recruiterJobs.reason.${job.id}
 recruiterJobs.retryButton
 recruiterJobs.signOutButton
 register.email

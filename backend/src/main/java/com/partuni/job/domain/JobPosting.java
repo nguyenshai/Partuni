@@ -86,6 +86,11 @@ public class JobPosting {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Optimistic lock: every change bumps it, so an admin decision on stale data is refused (UC18). */
+    @Version
+    @Column(name = "version_no", nullable = false)
+    private Long version;
+
     /** First publication time ("postedAt"); kept when the job is reopened. */
     @Column(name = "published_at")
     private Instant publishedAt;
@@ -216,9 +221,14 @@ public class JobPosting {
         requireState(JobStatus.DRAFT, "Only a draft can be deleted; close the job instead");
     }
 
-    /** P2 moderation; in v0.1.0 only seed data and tests hide jobs. */
-    void hide() {
+    /** UC18: students stop seeing the job; its publication state and deadline are left alone. */
+    public void hide() {
         visibility = Visibility.HIDDEN;
+    }
+
+    /** UC18: back to what the recruiter published. */
+    public void restore() {
+        visibility = Visibility.VISIBLE;
     }
 
     /** Open = PUBLISHED, VISIBLE, active owner, deadline after now (api.md). */
@@ -308,6 +318,10 @@ public class JobPosting {
 
     public JobStatus getStatus() {
         return status;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public Visibility getVisibility() {

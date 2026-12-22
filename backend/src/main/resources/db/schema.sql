@@ -146,6 +146,19 @@ CREATE TABLE IF NOT EXISTS account_state_change (
 );
 CREATE INDEX IF NOT EXISTS idx_account_state_change_account ON account_state_change (account_id);
 
+-- UC18 (BR12): one row for every hide or restore of a job posting, with the reason.
+CREATE TABLE IF NOT EXISTS job_moderation (
+    moderation_id    UUID PRIMARY KEY,
+    job_id           UUID        NOT NULL REFERENCES job_posting (job_id) ON DELETE CASCADE,
+    admin_account_id UUID        NOT NULL REFERENCES account (account_id),
+    action           VARCHAR(10) NOT NULL CHECK (action IN ('HIDE', 'RESTORE')),
+    reason           TEXT        NOT NULL,
+    changed_at       TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_job_moderation_job ON job_moderation (job_id);
+-- Optimistic lock: an admin decision made on stale data is refused with 409 (JobPosting.version).
+ALTER TABLE job_posting ADD COLUMN IF NOT EXISTS version_no BIGINT NOT NULL DEFAULT 0;
+
 -- UC04 rename (BR06): the CV name as submitted. Older rows are filled from the library once.
 ALTER TABLE submitted_information ADD COLUMN IF NOT EXISTS cv_display_name VARCHAR(255);
 UPDATE submitted_information s SET cv_display_name = c.display_name

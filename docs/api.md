@@ -181,7 +181,7 @@ Every `/recruiter/jobs/{id}` endpoint returns **404** if the job does not exist 
 
 | Endpoint | Role | Request | Response and errors |
 |---|---|---|---|
-| `GET /recruiter/jobs` (UC12) | Recruiter | Optional query: `state` | `200`: the caller's own jobs in every state, as **RecruiterJobSummary** `{id, title, state, visibility, deadline, expired, applicationCount}`. `expired` *(extension)* is `true` when the deadline has passed. `applicationCount` counts all applications, whatever their status. |
+| `GET /recruiter/jobs` (UC12) | Recruiter | Optional query: `state` | `200`: the caller's own jobs in every state, as **RecruiterJobSummary** `{id, title, state, visibility, deadline, expired, applicationCount, moderationReason}`. `expired` *(extension)* is `true` when the deadline has passed. `applicationCount` counts all applications, whatever their status. `moderationReason` *(UC18)* is why an administrator hid the job, `null` while it is visible. |
 | `POST /recruiter/jobs` | Recruiter | **JobInput** (below). A draft may have missing fields. | `201` **Job** in `DRAFT`, `VISIBLE`. The deadline is truncated to the minute. **400** (`fields.company`) if the recruiter has not saved a company yet. |
 | `GET /recruiter/jobs/{id}` | Recruiter (owner) | — | `200` **Job** |
 | `PUT /recruiter/jobs/{id}` | Recruiter (owner) | The full **JobInput** (replaces all fields) | `200` **Job**. A `PUBLISHED` job is rechecked with all publish rules. A `CLOSED` job is rechecked with the publish rules except the deadline, so that it stays valid for reopen. |
@@ -367,6 +367,18 @@ Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other role
 - Reactivation does not reopen or extend anything: a published job comes back to search only while its deadline is still in the future, and closed jobs stay closed (T3).
 - Accounts are never deleted.
 
+### Administrator: job postings *(UC18)*
+`/admin/jobs` follows the same rules as `/admin/users`. Drafts are never listed and are **404**. Every decision carries the `version` the admin read; if the job changed since (an edit by the recruiter, another admin), the answer is **409** and nothing is saved. The new visibility and its audit row (`job_moderation`) are saved in one transaction.
+
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /admin/jobs` | Admin | Optional query: `keyword` (job title or company name, ignoring case), `visibility` (`VISIBLE` or `HIDDEN`) | `200`: **AdminJobSummary** `{id, title, companyName, city, state, visibility, postedAt, deadline}`, newest posted first. No paging. **400** unknown `visibility`. |
+| `GET /admin/jobs/{id}` | Admin | — | `200` **AdminJobDetail** = summary + `description, requirements, schedule, salary, version, history` `[{action, reason, adminEmail, changedAt}]`, newest first. **404** unknown job or draft. |
+| `POST /admin/jobs/{id}/hide` | Admin | `{category, note?, version}`; `category` is `MISLEADING`, `PROHIBITED` or `FRAUD`; `note` at most 500 characters | `200` **AdminJobDetail** with `visibility: HIDDEN`. The saved reason is the category label, followed by `: note` when given. **400** missing or unknown `category`, missing `version`, long `note`. **409** stale `version` or already hidden. |
+| `POST /admin/jobs/{id}/restore` | Admin | `{reason, version}` | `200` **AdminJobDetail** with `visibility: VISIBLE`. Publication state and deadline are untouched. **400** blank `reason` (at most 500 characters) or missing `version`. **409** stale `version` or already visible. |
+
+A hidden job leaves `GET /jobs`, and `GET /jobs/{id}` is **404** for a student who has not applied to it (A9); an applicant still reads it, with `visibility: HIDDEN` and `acceptingApplications: false`. Applying to it is refused with **409** and creates nothing. Existing applications keep their status.
+
 ### Security rules *(v1.2)*
 - `/profile/**`, `/jobs/**`, `/cvs/**`, `/applications/**` → `STUDENT`
 - `/recruiter/**` → `RECRUITER`
@@ -388,5 +400,5 @@ Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other role
 ## 4. Not in v1.2
 - CV rename (UC04, D6) and the date and time-slot filters (D7): later built (22 Dec 2026).
 - Paging for list endpoints (UC06, UC13 A3, UC17): a known limitation.
-- P2: UC05 photo capture, UC18 moderation, UC19 company verification. Once moderation exists, a hidden job returns **404** to students, except a student who has already applied to it (A9).
+- P2: UC05 photo capture and UC19 company verification. UC18 moderation is built (22 Dec 2026): a hidden job returns **404** to students, except a student who has already applied to it (A9).
 - AI matching (D2).

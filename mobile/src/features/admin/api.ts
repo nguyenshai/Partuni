@@ -1,5 +1,13 @@
 import { request } from "@/shared/api/client";
-import type { UserDetail, UserQuery, UserSummary } from "@/features/admin/types";
+import type {
+  AdminJobDetail,
+  AdminJobQuery,
+  AdminJobSummary,
+  HideCategory,
+  UserDetail,
+  UserQuery,
+  UserSummary,
+} from "@/features/admin/types";
 
 const one = (id: string) => `/admin/users/${encodeURIComponent(id)}`;
 
@@ -33,4 +41,30 @@ export function suspendUser(id: string, reason?: string): Promise<UserDetail> {
  */
 export function reactivateUser(id: string, reason?: string): Promise<UserDetail> {
   return request<UserDetail>(`${one(id)}/reactivate`, { method: "POST", body: reasonBody(reason) });
+}
+
+const oneJob = (id: string) => `/admin/jobs/${encodeURIComponent(id)}`;
+
+/** GET /admin/jobs (UC18): published and closed jobs, newest first. 400 unknown visibility, 403 not an administrator. */
+export function listAdminJobs(q: AdminJobQuery): Promise<AdminJobSummary[]> {
+  return request<AdminJobSummary[]>("/admin/jobs", { query: { keyword: q.keyword, visibility: q.visibility } });
+}
+
+/** GET /admin/jobs/{id} (UC18): the job, its `version` and the moderation history. 404 unknown job or a draft. */
+export function getAdminJob(id: string): Promise<AdminJobDetail> {
+  return request<AdminJobDetail>(oneJob(id));
+}
+
+/** POST /admin/jobs/{id}/hide. 400 missing category or version, 409 stale version or already hidden. */
+export function hideJob(id: string, category: HideCategory, note: string, version: number): Promise<AdminJobDetail> {
+  const trimmed = note.trim();
+  return request<AdminJobDetail>(`${oneJob(id)}/hide`, {
+    method: "POST",
+    body: trimmed ? { category, note: trimmed, version } : { category, version },
+  });
+}
+
+/** POST /admin/jobs/{id}/restore. 400 blank reason, 409 stale version or already visible. */
+export function restoreJob(id: string, reason: string, version: number): Promise<AdminJobDetail> {
+  return request<AdminJobDetail>(`${oneJob(id)}/restore`, { method: "POST", body: { reason: reason.trim(), version } });
 }

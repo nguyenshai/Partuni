@@ -441,6 +441,8 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 **Post-conditions:** The state and the audit entry are saved together. Reactivation does not reopen jobs. No account is deleted.
 
 ### UC18 Moderate job postings (P2)
+> **Implementation (22 Dec 2026):** built as specified. Administration has a "Moderate job postings" list (keyword and visibility filters) and a detail screen with Hide and Restore sheets. The reason is a category (misleading, prohibited, fraud) plus an optional note when hiding, and free text when restoring. A stale job (A3) answers 409; the app reloads the job and asks again. The recruiter sees the reason on the posting card. A hidden job is 404 for students who have not applied (A9).
+
 **Actor:** Administrator.
 
 **Basic flow:** Open a posting and its moderation history → review → Hide posting with a reason (misleading, prohibited or fraud) and confirm → save Hidden with the reason, administrator and time → the posting leaves search and accepts no new applications. The owner sees the reason.

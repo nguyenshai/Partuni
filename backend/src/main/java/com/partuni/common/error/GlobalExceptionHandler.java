@@ -2,6 +2,7 @@ package com.partuni.common.error;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +35,13 @@ public class GlobalExceptionHandler {
     ResponseEntity<ErrorBody> api(ApiException e) {
         Map<String, String> fields = e.getStatus() == HttpStatus.BAD_REQUEST ? e.getFields() : null;
         return ResponseEntity.status(e.getStatus()).body(new ErrorBody(e.getMessage(), fields));
+    }
+
+    /** Someone else changed the same row between the read and the write (JobPosting @Version). */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ResponseEntity<ErrorBody> staleWrite(ObjectOptimisticLockingFailureException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorBody.of("This item changed since you opened it; reload and try again"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

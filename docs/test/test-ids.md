@@ -136,6 +136,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | recruiterJobs | `recruiterJobs.retryButton` | Retry button of the error banner |
 | recruiterJobs | `recruiterJobs.item.<jobId>` | One posting card |
 | recruiterJobs | `recruiterJobs.applicants.<jobId>` | "Applicants (n)" button on a non-draft posting |
+| recruiterJobs | `recruiterJobs.reason.<jobId>` | Text "Hidden by an administrator: reason" on a hidden posting |
 
 ## Job editor (`app/(recruiter)/jobs/editor.tsx`)
 
@@ -231,6 +232,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | Screen | testID | Element |
 | --- | --- | --- |
 | adminUsers | `adminUsers.signOutButton` | "Sign out" button in the header |
+| adminUsers | `adminUsers.jobsButton` | "Moderate job postings" button (opens the job list) |
 | adminUsers | `adminUsers.search` | Search input |
 | adminUsers | `adminUsers.searchButton` | Search button |
 | adminUsers | `adminUsers.roleFilter` | Role choice group (values `ALL`, `STUDENT`, `RECRUITER`, `ADMINISTRATOR`, so options are `adminUsers.roleFilter.<value>`) |
@@ -251,6 +253,26 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | adminUser | `adminUser.confirmButton` | "Suspend" / "Reactivate" button in the sheet |
 | adminUser | `adminUser.cancelButton` | "Cancel" button in the sheet |
 | adminUser | `adminUser.ownAccount` | "You cannot suspend your own account." text |
+
+## Admin job postings (`app/(admin)/jobs/index.tsx`, `app/(admin)/jobs/[id].tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| adminJobs | `adminJobs.search` | Search input (title or company) |
+| adminJobs | `adminJobs.searchButton` | Search button |
+| adminJobs | `adminJobs.visibilityFilter` | Visibility choice group (values `ALL`, `VISIBLE`, `HIDDEN`, options are `adminJobs.visibilityFilter.<value>`) |
+| adminJobs | `adminJobs.item.<jobId>` | One job row |
+| adminJobs | `adminJobs.empty` | Empty-state text |
+| adminJobs | `adminJobs.retryButton` | Retry button of the error banner |
+| adminJob | `adminJob.retryButton` | Retry button of the error banner |
+| adminJob | `adminJob.history` | Moderation history block |
+| adminJob | `adminJob.hideButton` | "Hide job" button, opens the sheet |
+| adminJob | `adminJob.restoreButton` | "Restore job" button (hidden job), opens the sheet |
+| adminJob | `adminJob.category` | Reason category choice (values `MISLEADING`, `PROHIBITED`, `FRAUD`, options are `adminJob.category.<value>`) |
+| adminJob | `adminJob.note` | Optional note input in the hide sheet |
+| adminJob | `adminJob.reason` | Reason input in the restore sheet |
+| adminJob | `adminJob.confirmButton` | "Hide" / "Restore" button in the sheet |
+| adminJob | `adminJob.cancelButton` | "Cancel" button in the sheet |
 
 ---
 

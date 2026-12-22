@@ -20,6 +20,11 @@ function PostingCard({ job }: { job: RecruiterJobSummary }) {
           {job.expired ? <StateBadge label="Expired" tone="amber" /> : null}
           {job.visibility === "HIDDEN" ? <StateBadge label="Hidden" tone="gray" /> : null}
         </View>
+        {job.visibility === "HIDDEN" && job.moderationReason ? (
+          <Text testID={`recruiterJobs.reason.${job.id}`} className="mt-1 text-sm text-error">
+            Hidden by an administrator: {job.moderationReason}
+          </Text>
+        ) : null}
         <Text className="mt-1 text-sm text-muted">Deadline: {formatDateTime(job.deadline)}</Text>
         <Text className="text-sm text-muted">
           {job.applicationCount} application{job.applicationCount === 1 ? "" : "s"}

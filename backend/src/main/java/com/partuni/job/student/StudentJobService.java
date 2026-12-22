@@ -11,6 +11,8 @@ import com.partuni.job.domain.JobSearchCriteria;
 import com.partuni.job.domain.JobSpecifications;
 import com.partuni.job.domain.JobRepository;
 import com.partuni.job.domain.JobPosting;
+import com.partuni.job.domain.Visibility;
+import com.partuni.common.error.NotFoundException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,11 +48,17 @@ public class StudentJobService {
         return found.stream().map(JobSummary::from).toList();
     }
 
-    /** Closed, expired and hidden jobs are returned too so the app can disable Apply. Drafts are 404. */
+    /**
+     * Closed and expired jobs are returned too so the app can disable Apply. Drafts are 404, and so is a
+     * hidden job unless the student already applied to it (A9).
+     */
     @Transactional(readOnly = true)
     public JobDetail getForStudent(UUID studentId, UUID jobId) {
         JobPosting job = access.getJob(jobId);
         UUID myApplication = applications.findApplicationId(studentId, jobId).orElse(null);
+        if (job.getVisibility() == Visibility.HIDDEN && myApplication == null) {
+            throw new NotFoundException("Job not found");
+        }
         return JobDetail.from(job, clock.instant(), access.isOwnerActive(job), myApplication);
     }
 }
