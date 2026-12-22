@@ -111,7 +111,10 @@ public class JobPosting {
         deadline = toMinute(in.deadline());
         salaryMin = in.salaryMin();
         salaryMax = in.salaryMax();
-        payPeriod = in.payPeriod() == null ? PayPeriod.MONTH : in.payPeriod();
+        // Older app versions do not send the field: keep what is saved (MONTH for a new job).
+        if (in.payPeriod() != null) {
+            payPeriod = in.payPeriod();
+        }
     }
 
     /** Trimmed, blank entries dropped, duplicates removed ignoring case (first spelling kept). */

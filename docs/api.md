@@ -202,7 +202,7 @@ Every `/recruiter/jobs/{id}` endpoint returns **404** if the job does not exist 
   "deadline": "2026-11-30T16:59:00Z",
   "salaryMin": 5000000,
   "salaryMax": 8000000,
-  "payPeriod": "MONTH (optional; HOUR or MONTH, a missing value is saved as MONTH)"
+  "payPeriod": "MONTH (optional; HOUR or MONTH. A missing value keeps the saved one, MONTH for a new job)"
 }
 ```
 `requirements` is kept as an input field from the team amendments; it is not in Hải's field list.

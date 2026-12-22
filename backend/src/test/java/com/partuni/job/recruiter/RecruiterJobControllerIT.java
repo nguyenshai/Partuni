@@ -56,6 +56,11 @@ class RecruiterJobControllerIT extends PostgresIT {
                 "deadline", deadline, "salaryMin", 3000000, "salaryMax", 5000000);
     }
 
+    /** {@link #validJob} plus extra JSON members, e.g. {@code "\"payPeriod\":\"HOUR\""}. */
+    static String validJobWith(String deadline, String extraMembers) {
+        return validJob(deadline).replaceFirst("}\\s*$", "," + extraMembers + "}");
+    }
+
     private ResultActions call(String token, org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder req)
             throws Exception {
         return mvc.perform(req.header("Authorization", bearer(token)));
@@ -186,6 +191,19 @@ class RecruiterJobControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.title").value("Cashier"))
                 .andExpect(jsonPath("$.description").isEmpty())
                 .andExpect(jsonPath("$.skills", hasSize(0)));
+    }
+
+    @Test
+    void putWithoutPayPeriodKeepsTheSavedOne() throws Exception {
+        String id = create(recruiter, validJobWith(future(7), "\"payPeriod\":\"HOUR\""));
+
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON).content(validJob(future(7))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payPeriod").value("HOUR"));
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON)
+                .content(validJobWith(future(7), "\"payPeriod\":\"MONTH\"")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payPeriod").value("MONTH"));
     }
 
     @Test
