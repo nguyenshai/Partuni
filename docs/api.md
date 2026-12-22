@@ -76,7 +76,7 @@ Every error returns JSON:
 ### Jobs (student)
 | Endpoint | Role | Request | Response and errors |
 |---|---|---|---|
-| `GET /jobs` (UC06, UC07) | Student | Optional query: `keyword`, `city`, `salaryMin`, `salaryMax` (VND/month), `skills` (comma-separated) | `200`: a list of **JobSummary**, open jobs only, newest `postedAt` first. See the filter rules below. **400** if `salaryMin > salaryMax`, or *(extension)* if either is negative. |
+| `GET /jobs` (UC06, UC07) | Student | Optional query: `keyword`, `city`, `salaryMin`, `salaryMax` (VND per month, or per hour with `payPeriod=HOUR`), `payPeriod` (`MONTH` or `HOUR`), `skills` (comma-separated) | `200`: a list of **JobSummary**, open jobs only, newest `postedAt` first. See the filter rules below. **400** if `salaryMin > salaryMax`, or *(extension)* if either is negative, or if `payPeriod` is not `HOUR` or `MONTH` (`fields.payPeriod`). |
 | `GET /jobs/{id}` (UC08) | Student | — | `200` **JobDetail**. Closed, expired and hidden jobs are returned too, so the app can disable Apply. **404** for an unknown id or a draft. |
 
 An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and its deadline is in the future.
@@ -89,6 +89,7 @@ An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and i
   - With both bounds, the job's range must overlap `[salaryMin, salaryMax]`.
   - With only one bound, the job's range must overlap the one-sided range.
   - When any salary filter is used, jobs with no salary at all are excluded.
+  - *(UC07, replaces part of D7)* Amounts only compare within one pay period: a salary filter matches **monthly** jobs unless `payPeriod=HOUR`, which matches hourly jobs only. `payPeriod` without `salaryMin` or `salaryMax` filters nothing.
 - **Sort:** by `postedAt` (the first time the job was published), newest first. Reopening a job does not change `postedAt`.
 
 **JobSummary**
@@ -103,6 +104,7 @@ An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and i
   "salary": "3.000.000 - 5.000.000 VND/tháng",
   "salaryMin": 3000000,
   "salaryMax": 5000000,
+  "payPeriod": "MONTH",
   "deadline": "2026-11-30T16:59:59Z",
   "postedAt": "2026-11-20T03:00:00Z",
   "skills": ["string"]
@@ -113,7 +115,9 @@ An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and i
   - only min: `"Từ 3.000.000 VND/tháng"`
   - only max: `"Đến 5.000.000 VND/tháng"`
   - min equals max: `"4.000.000 VND/tháng"`
+  - for an hourly job the unit is `VND/giờ`, e.g. `"30.000 - 50.000 VND/giờ"`
 - `salaryMin` and `salaryMax` are numbers or `null`. Filters use these, not `salary`.
+- *(new, additive)* `payPeriod` is `MONTH` or `HOUR` and says what the amounts are per. It is always present; jobs saved before the field existed are `MONTH`.
 
 **JobDetail** = JobSummary + the fields below:
 ```json
@@ -197,7 +201,8 @@ Every `/recruiter/jobs/{id}` endpoint returns **404** if the job does not exist 
   "schedule": "string",
   "deadline": "2026-11-30T16:59:00Z",
   "salaryMin": 5000000,
-  "salaryMax": 8000000
+  "salaryMax": 8000000,
+  "payPeriod": "MONTH (optional; HOUR or MONTH, a missing value is saved as MONTH)"
 }
 ```
 `requirements` is kept as an input field from the team amendments; it is not in Hải's field list.

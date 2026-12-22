@@ -21,6 +21,9 @@ export interface ErrorBody {
   fields?: Record<string, string>;
 }
 
+/** What a job's salary amounts are per. Jobs saved before the field existed are MONTH. */
+export type PayPeriod = "HOUR" | "MONTH";
+
 export interface JobSummary {
   id: string;
   title: string | null;
@@ -31,6 +34,7 @@ export interface JobSummary {
   salary: string | null;
   salaryMin: number | null;
   salaryMax: number | null;
+  payPeriod: PayPeriod;
   deadline: string | null;
   postedAt: string | null;
   skills: string[];

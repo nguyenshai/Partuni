@@ -2,14 +2,15 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, Stack, type Href } from "expo-router";
 import { BottomSheet } from "@/shared/components/BottomSheet";
 import { Button } from "@/shared/components/Button";
+import { Choice } from "@/shared/components/Choice";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { HeaderButton } from "@/shared/components/HeaderButton";
 import { Card, PageTitle, Screen } from "@/shared/components/Screen";
 import { StateBadge } from "@/shared/components/StateBadge";
 import { TextField } from "@/shared/components/TextField";
-import type { JobSummary } from "@/shared/types/api";
-import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
+import type { JobSummary, PayPeriod } from "@/shared/types/api";
+import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, PAY_PERIODS, PAY_PERIOD_LABELS, formatDateTime, salaryUnit } from "@/shared/lib/format";
 import { useJobsList } from "@/features/jobs/hooks/useJobsList";
 
 function JobCard({ job }: { job: JobSummary }) {
@@ -66,11 +67,18 @@ export default function JobsListScreen() {
         <BottomSheet visible={showFilters} title="Filter jobs" onClose={closeFilters}>
           <ScrollView className="max-h-96" keyboardShouldPersistTaps="handled">
             <TextField testID="jobs.city" label="City" value={draft.city} onChangeText={setFilter("city")} placeholder="e.g. Ho Chi Minh City" />
+            <Choice<PayPeriod>
+              testID="jobs.filterPayPeriod"
+              label="Salary is paid"
+              value={draft.payPeriod}
+              onChange={(v) => setFilter("payPeriod")(v)}
+              options={PAY_PERIODS.map((v) => ({ value: v, label: PAY_PERIOD_LABELS[v] }))}
+            />
             <View className="flex-row">
               <View className="mr-2 flex-1">
                 <TextField
                   testID="jobs.salaryMin"
-                  label="Salary min (VND/month)"
+                  label={`Salary min (${salaryUnit(draft.payPeriod)})`}
                   value={draft.salaryMin}
                   onChangeText={setFilter("salaryMin")}
                   keyboardType="number-pad"
@@ -80,7 +88,7 @@ export default function JobsListScreen() {
               <View className="ml-2 flex-1">
                 <TextField
                   testID="jobs.salaryMax"
-                  label="Salary max (VND/month)"
+                  label={`Salary max (${salaryUnit(draft.payPeriod)})`}
                   value={draft.salaryMax}
                   onChangeText={setFilter("salaryMax")}
                   keyboardType="number-pad"

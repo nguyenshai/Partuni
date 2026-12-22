@@ -1,4 +1,4 @@
-import type { EmploymentType, WorkArrangement, JobState, ApplicationStatus, JobAvailability } from "@/shared/types/api";
+import type { EmploymentType, WorkArrangement, JobState, ApplicationStatus, JobAvailability, PayPeriod } from "@/shared/types/api";
 
 /** Vietnam time is UTC+07:00 with no daylight saving. */
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -46,6 +46,18 @@ export function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${bytes} B`;
+}
+
+export const PAY_PERIODS: PayPeriod[] = ["MONTH", "HOUR"];
+
+export const PAY_PERIOD_LABELS: Record<PayPeriod, string> = {
+  MONTH: "Per month",
+  HOUR: "Per hour",
+};
+
+/** Unit shown beside salary amounts and in salary field labels. */
+export function salaryUnit(period: PayPeriod): string {
+  return period === "HOUR" ? "VND/hour" : "VND/month";
 }
 
 export const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {

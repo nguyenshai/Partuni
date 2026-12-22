@@ -1,4 +1,4 @@
-import type { EmploymentType, WorkArrangement } from "@/shared/types/api";
+import type { EmploymentType, PayPeriod, WorkArrangement } from "@/shared/types/api";
 import type { Job, JobInput } from "@/features/postings/types";
 import { deadlineToInput, inputToDeadline } from "@/shared/lib/format";
 import { blankToNull, isValidDate, parseMoney, parseSkills } from "@/shared/lib/validation";
@@ -15,6 +15,7 @@ export type Form = {
   deadline: string;
   salaryMin: string;
   salaryMax: string;
+  payPeriod: PayPeriod;
 };
 
 export const EMPTY: Form = {
@@ -29,6 +30,7 @@ export const EMPTY: Form = {
   deadline: "",
   salaryMin: "",
   salaryMax: "",
+  payPeriod: "MONTH",
 };
 
 export function toForm(job: Job): Form {
@@ -44,6 +46,7 @@ export function toForm(job: Job): Form {
     deadline: deadlineToInput(job.deadline),
     salaryMin: job.salaryMin != null ? String(job.salaryMin) : "",
     salaryMax: job.salaryMax != null ? String(job.salaryMax) : "",
+    payPeriod: job.payPeriod ?? "MONTH",
   };
 }
 
@@ -84,6 +87,7 @@ export function buildInput(form: Form, original: Job | null): { input: JobInput 
       deadline: deadlineToSend(deadline, original),
       salaryMin: min ?? null,
       salaryMax: max ?? null,
+      payPeriod: form.payPeriod,
     },
   };
 }

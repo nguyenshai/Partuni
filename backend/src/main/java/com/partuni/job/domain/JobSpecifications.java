@@ -39,7 +39,7 @@ public final class JobSpecifications {
                 sq.select(cb.literal(1)).where(cb.equal(cb.lower(s), skill.toLowerCase(Locale.ROOT)));
                 p.add(cb.exists(sq));
             }
-            addSalary(p, root, cb, c.salaryMin(), c.salaryMax());
+            addSalary(p, root, cb, c.salaryMin(), c.salaryMax(), c.payPeriod());
             return cb.and(p.toArray(Predicate[]::new));
         };
     }
@@ -61,11 +61,15 @@ public final class JobSpecifications {
     /**
      * Both bounds: the job's range overlaps [min, max]. Only min: the job's max (or min) is >= min.
      * Only max: the job's min (or max) is <= max. Any salary filter excludes jobs with no salary.
+     * Amounts only compare within one pay period: monthly unless the caller asks for HOUR. A payPeriod
+     * without a salary bound filters nothing.
      */
-    private static void addSalary(List<Predicate> p, Root<JobPosting> root, CriteriaBuilder cb, Long min, Long max) {
+    private static void addSalary(List<Predicate> p, Root<JobPosting> root, CriteriaBuilder cb, Long min, Long max,
+                                  PayPeriod period) {
         if (min == null && max == null) {
             return;
         }
+        p.add(cb.equal(root.get("payPeriod"), period == null ? PayPeriod.MONTH : period));
         Expression<Long> jobMin = root.get("salaryMin");
         Expression<Long> jobMax = root.get("salaryMax");
         Expression<Long> jobHigh = cb.coalesce(jobMax, jobMin);

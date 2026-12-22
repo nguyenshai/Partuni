@@ -26,10 +26,11 @@ public class JobController {
                                    @RequestParam(required = false) String city,
                                    @RequestParam(required = false) Long salaryMin,
                                    @RequestParam(required = false) Long salaryMax,
+                                   @RequestParam(required = false) String payPeriod,
                                    @RequestParam(required = false) String skills,
                                    @RequestParam(required = false) Integer page,
                                    @RequestParam(required = false) Integer size) {
-        return studentJobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, skills),
+        return studentJobService.search(JobSearchCriteria.of(keyword, city, salaryMin, salaryMax, payPeriod, skills),
                 PageParams.of(page, size));
     }
 

@@ -61,6 +61,11 @@ public class JobPosting {
     @Column(name = "salary_max")
     private Long salaryMax;
 
+    /** What salaryMin/salaryMax are per; MONTH for jobs saved before the field existed. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pay_period", nullable = false, length = 10)
+    private PayPeriod payPeriod = PayPeriod.MONTH;
+
     @Column(name = "deadline_at")
     private Instant deadline;
 
@@ -106,6 +111,7 @@ public class JobPosting {
         deadline = toMinute(in.deadline());
         salaryMin = in.salaryMin();
         salaryMax = in.salaryMax();
+        payPeriod = in.payPeriod() == null ? PayPeriod.MONTH : in.payPeriod();
     }
 
     /** Trimmed, blank entries dropped, duplicates removed ignoring case (first spelling kept). */
@@ -270,6 +276,10 @@ public class JobPosting {
 
     public Long getSalaryMax() {
         return salaryMax;
+    }
+
+    public PayPeriod getPayPeriod() {
+        return payPeriod;
     }
 
     public Instant getDeadline() {

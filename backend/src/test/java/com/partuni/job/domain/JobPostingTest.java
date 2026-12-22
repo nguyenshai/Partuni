@@ -33,7 +33,7 @@ class JobPostingTest {
     static JobInput validInput(Instant deadline) {
         return new JobInput("Barista", "Make coffee", null, List.of("Customer service"), "Ho Chi Minh City",
                 EmploymentType.PART_TIME, WorkArrangement.ON_SITE, "Mon, Wed, Fri 07:00-11:00", deadline,
-                3_000_000L, 5_000_000L);
+                3_000_000L, 5_000_000L, null);
     }
 
     @Test
@@ -136,14 +136,14 @@ class JobPostingTest {
     private static JobInput withSalary(Long min, Long max) {
         JobInput v = validInput(NEXT_WEEK);
         return new JobInput(v.title(), v.description(), v.requirements(), v.skills(), v.city(), v.employmentType(),
-                v.workArrangement(), v.schedule(), v.deadline(), min, max);
+                v.workArrangement(), v.schedule(), v.deadline(), min, max, null);
     }
 
     @Test
     void skillsAreTrimmedAndDeduplicatedIgnoringCase() {
         JobInput v = validInput(NEXT_WEEK);
         job.apply(new JobInput(v.title(), v.description(), v.requirements(), List.of(" Java", "java", "SQL ", " ", "JAVA"),
-                v.city(), v.employmentType(), v.workArrangement(), v.schedule(), v.deadline(), null, null));
+                v.city(), v.employmentType(), v.workArrangement(), v.schedule(), v.deadline(), null, null, null));
         assertThat(job.getSkills()).containsExactly("Java", "SQL");
     }
 

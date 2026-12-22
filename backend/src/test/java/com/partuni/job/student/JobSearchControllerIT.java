@@ -53,6 +53,12 @@ class JobSearchControllerIT extends PostgresIT {
                 "deadline", deadline(7), "salaryMin", min, "salaryMax", max);
     }
 
+    private String hourlyJob(String title, Long min, Long max) {
+        return json("title", title, "description", "d", "skills", raw("[\"x\"]"), "city", city,
+                "employmentType", "PART_TIME", "workArrangement", "ON_SITE", "schedule", "Weekends",
+                "deadline", deadline(7), "salaryMin", min, "salaryMax", max, "payPeriod", "HOUR");
+    }
+
     private String publish(String body) throws Exception {
         String created = mvc.perform(post("/recruiter/jobs").header("Authorization", bearer(recruiter))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
@@ -192,6 +198,60 @@ class JobSearchControllerIT extends PostgresIT {
 
         assertIds(idsFor("city", city, "salaryMin", "5000000"), high, onlyMax);
         assertIds(idsFor("city", city, "salaryMax", "6000000"), low, onlyMax);
+    }
+
+    @Test
+    void salaryFilterWithoutPayPeriodMatchesMonthlyJobsOnly() throws Exception {
+        String monthly = publish(job("Monthly", city, "[\"x\"]", 4_000_000L, 6_000_000L, "d"));
+        publish(hourlyJob("Hourly", 30_000L, 50_000L));
+
+        assertIds(idsFor("city", city, "salaryMin", "1"), monthly);
+    }
+
+    @Test
+    void salaryFilterWithHourPayPeriodMatchesHourlyJobsOnly() throws Exception {
+        publish(job("Monthly", city, "[\"x\"]", 4_000_000L, 6_000_000L, "d"));
+        String hourly = publish(hourlyJob("Hourly", 30_000L, 50_000L));
+
+        assertIds(idsFor("city", city, "salaryMin", "20000", "salaryMax", "60000", "payPeriod", "HOUR"), hourly);
+    }
+
+    @Test
+    void payPeriodAloneDoesNotFilter() throws Exception {
+        publish(job("Monthly", city, "[\"x\"]", 4_000_000L, 6_000_000L, "d"));
+        publish(hourlyJob("Hourly", 30_000L, 50_000L));
+        publish(job("NoSalary", city, "[\"x\"]", null, null, "d"));
+
+        assertThat2(idsFor("city", city, "payPeriod", "HOUR"), 3);
+    }
+
+    @Test
+    void unknownPayPeriod400() throws Exception {
+        mvc.perform(get("/jobs").header("Authorization", bearer(student)).param("payPeriod", "WEEK"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.payPeriod").isNotEmpty());
+    }
+
+    @Test
+    void jobSavedWithoutPayPeriodIsMonthlyAndShowsPerMonthText() throws Exception {
+        String id = publish(job("Old client", city, "[\"x\"]", 3_000_000L, 5_000_000L, "d"));
+
+        mvc.perform(get("/jobs/" + id).header("Authorization", bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payPeriod").value("MONTH"))
+                .andExpect(jsonPath("$.salary").value("3.000.000 - 5.000.000 VND/tháng"));
+    }
+
+    @Test
+    void hourlyJobShowsPerHourTextInListAndDetail() throws Exception {
+        String id = publish(hourlyJob("Hourly text", 30_000L, 50_000L));
+
+        mvc.perform(get("/jobs/" + id).header("Authorization", bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payPeriod").value("HOUR"))
+                .andExpect(jsonPath("$.salary").value("30.000 - 50.000 VND/giờ"));
+        search("city", city).andExpect(jsonPath("$[0].payPeriod").value("HOUR"))
+                .andExpect(jsonPath("$[0].salary").value("30.000 - 50.000 VND/giờ"));
     }
 
     @Test

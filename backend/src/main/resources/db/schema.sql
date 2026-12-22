@@ -76,12 +76,15 @@ CREATE TABLE IF NOT EXISTS job_posting (
     schedule          VARCHAR(500),
     salary_min        BIGINT CHECK (salary_min >= 0),
     salary_max        BIGINT CHECK (salary_max >= 0),
+    pay_period        VARCHAR(10) NOT NULL DEFAULT 'MONTH' CHECK (pay_period IN ('HOUR', 'MONTH')),
     deadline_at       TIMESTAMPTZ,
     publication_state VARCHAR(20) NOT NULL CHECK (publication_state IN ('DRAFT', 'PUBLISHED', 'CLOSED')),
     visibility        VARCHAR(20) NOT NULL CHECK (visibility IN ('VISIBLE', 'HIDDEN')),
     created_at        TIMESTAMPTZ NOT NULL,
     published_at      TIMESTAMPTZ
 );
+-- Added after the first release: existing jobs are paid per month.
+ALTER TABLE job_posting ADD COLUMN IF NOT EXISTS pay_period VARCHAR(10) NOT NULL DEFAULT 'MONTH';
 CREATE INDEX IF NOT EXISTS idx_job_posting_company ON job_posting (company_id);
 CREATE INDEX IF NOT EXISTS idx_job_posting_published ON job_posting (published_at DESC);
 

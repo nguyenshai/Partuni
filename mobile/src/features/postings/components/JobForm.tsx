@@ -2,8 +2,8 @@ import { Text, View } from "react-native";
 import { Choice } from "@/shared/components/Choice";
 import { TextField } from "@/shared/components/TextField";
 import { EMPLOYMENT_TYPES, WORK_ARRANGEMENTS } from "@/features/postings/types";
-import { type EmploymentType, type WorkArrangement } from "@/shared/types/api";
-import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS } from "@/shared/lib/format";
+import { type EmploymentType, type PayPeriod, type WorkArrangement } from "@/shared/types/api";
+import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, PAY_PERIODS, PAY_PERIOD_LABELS, salaryUnit } from "@/shared/lib/format";
 import type { useJobEditor } from "@/features/postings/hooks/useJobEditor";
 
 type Props = Pick<ReturnType<typeof useJobEditor>, "form" | "set" | "setForm" | "errors"> & { disabled: boolean };
@@ -79,11 +79,19 @@ export function JobForm({ form, set, setForm, errors, disabled }: Props) {
       error={errors.deadline}
       editable={!disabled}
     />
+    <Choice<PayPeriod>
+      testID="jobEditor.payPeriod"
+      label="Salary is paid"
+      value={form.payPeriod}
+      onChange={(v) => setForm((f) => ({ ...f, payPeriod: v }))}
+      options={PAY_PERIODS.map((v) => ({ value: v, label: PAY_PERIOD_LABELS[v] }))}
+      disabled={disabled}
+    />
     <View className="flex-row">
       <View className="mr-2 flex-1">
         <TextField
           testID="jobEditor.salaryMin"
-          label="Salary min (VND/month)"
+          label={`Salary min (${salaryUnit(form.payPeriod)})`}
           value={form.salaryMin}
           onChangeText={set("salaryMin")}
           keyboardType="number-pad"
@@ -94,7 +102,7 @@ export function JobForm({ form, set, setForm, errors, disabled }: Props) {
       <View className="ml-2 flex-1">
         <TextField
           testID="jobEditor.salaryMax"
-          label="Salary max (VND/month)"
+          label={`Salary max (${salaryUnit(form.payPeriod)})`}
           value={form.salaryMax}
           onChangeText={set("salaryMax")}
           keyboardType="number-pad"

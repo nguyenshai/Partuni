@@ -1,4 +1,4 @@
-import type { EmploymentType, WorkArrangement, JobDetail, JobState, Visibility } from "@/shared/types/api";
+import type { EmploymentType, WorkArrangement, JobDetail, JobState, PayPeriod, Visibility } from "@/shared/types/api";
 
 export const EMPLOYMENT_TYPES: EmploymentType[] = ["PART_TIME", "INTERNSHIP", "FULL_TIME"];
 
@@ -31,5 +31,6 @@ export interface JobInput {
   deadline: string | null;
   salaryMin: number | null;
   salaryMax: number | null;
+  payPeriod: PayPeriod;
 }
 

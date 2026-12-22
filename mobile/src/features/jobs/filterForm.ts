@@ -1,10 +1,11 @@
 import type { JobSearchParams } from "@/features/jobs/types";
+import type { PayPeriod } from "@/shared/types/api";
 import { parseMoney, parseSkills } from "@/shared/lib/validation";
 
 /** What the student typed in the filter sheet (UC07). */
-export type FilterForm = { city: string; salaryMin: string; salaryMax: string; skills: string };
+export type FilterForm = { city: string; salaryMin: string; salaryMax: string; payPeriod: PayPeriod; skills: string };
 
-export const EMPTY_FILTERS: FilterForm = { city: "", salaryMin: "", salaryMax: "", skills: "" };
+export const EMPTY_FILTERS: FilterForm = { city: "", salaryMin: "", salaryMax: "", payPeriod: "MONTH", skills: "" };
 
 /** Turns the keyword and the form into request params, the chips to show and the field errors. */
 export function toSearchParams(
@@ -30,14 +31,17 @@ export function toSearchParams(
     params.city = f.city.trim();
     chips.push(`City: ${params.city}`);
   }
+  const unit = f.payPeriod === "HOUR" ? "VND/hour" : "VND";
   if (min !== undefined) {
     params.salaryMin = min;
-    chips.push(`From ${min.toLocaleString("vi-VN")} VND`);
+    chips.push(`From ${min.toLocaleString("vi-VN")} ${unit}`);
   }
   if (max !== undefined) {
     params.salaryMax = max;
-    chips.push(`Up to ${max.toLocaleString("vi-VN")} VND`);
+    chips.push(`Up to ${max.toLocaleString("vi-VN")} ${unit}`);
   }
+  // Monthly is the server's default, and a period means nothing without a salary bound.
+  if ((min !== undefined || max !== undefined) && f.payPeriod === "HOUR") params.payPeriod = "HOUR";
   if (tags.length) {
     params.skills = tags.join(",");
     chips.push(`Skills: ${tags.join(", ")}`);

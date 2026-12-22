@@ -88,6 +88,7 @@ jobEditor.deadline
 jobEditor.deleteButton
 jobEditor.description
 jobEditor.employmentType
+jobEditor.payPeriod
 jobEditor.publishButton
 jobEditor.reopenButton
 jobEditor.reopenDeadline
@@ -105,6 +106,7 @@ jobs.applyFiltersButton
 jobs.city
 jobs.clearFiltersButton
 jobs.cvsButton
+jobs.filterPayPeriod
 jobs.filtersToggle
 jobs.item.${job.id}
 jobs.keyword

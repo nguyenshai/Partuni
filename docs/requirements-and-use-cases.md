@@ -359,7 +359,7 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 
 **Post-conditions:** Search availability follows the publication state, deadline and moderation. Editing or closing never deletes applications or changes their status.
 
-> **Implementation (D7):** salary is stored in VND per month only (`salaryMin`/`salaryMax`). There is no separate pay-period field.
+> **Implementation (D7, partly replaced):** salary is stored as `salaryMin`/`salaryMax` with a `payPeriod` of `MONTH` (default) or `HOUR`. The day and time-slot filter is still not built.
 
 ### UC13 View applications of a job (P1)
 **Actor:** Recruiter. **Pre-conditions:** the vacancy is the recruiter's own. Closed and expired vacancies stay accessible to the owner.

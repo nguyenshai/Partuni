@@ -59,6 +59,7 @@ An Account has a role and an account state.
 | `state` | `publication_state` | `JobStatus status` |
 | `postedAt` | `published_at` | `publishedAt` |
 | `salaryMin` / `salaryMax` | `salary_min` / `salary_max` | `salaryMin` / `salaryMax` |
+| `payPeriod` | `pay_period` (`HOUR` or `MONTH`, `NOT NULL DEFAULT 'MONTH'`) | `PayPeriod payPeriod` |
 | `cvVersionId` | `submitted_cv_version_id` / `cv_version_id` | `cvVersionId` |
 | `coverNote` | `SubmittedInformation.cover_note` | `message` (class diagram) |
 

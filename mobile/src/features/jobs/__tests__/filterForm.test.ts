@@ -14,3 +14,19 @@ test("skillsAreTrimmedAndBlanksDropped", () => {
   expect(params).toEqual({ keyword: "barista", city: "Hue", skills: "Excel,English" });
   expect(chips).toEqual(["City: Hue", "Skills: Excel, English"]);
 });
+
+test("monthlyIsTheDefaultAndIsNotSent", () => {
+  const { params, chips } = toSearchParams("", { ...EMPTY_FILTERS, salaryMin: "4000000" });
+  expect(params).toEqual({ salaryMin: 4000000 });
+  expect(chips).toEqual(["From 4.000.000 VND"]);
+});
+
+test("hourlyPayIsSentWithASalaryBound", () => {
+  const { params, chips } = toSearchParams("", { ...EMPTY_FILTERS, salaryMin: "30000", payPeriod: "HOUR" });
+  expect(params).toEqual({ salaryMin: 30000, payPeriod: "HOUR" });
+  expect(chips).toEqual(["From 30.000 VND/hour"]);
+});
+
+test("payPeriodWithoutASalaryBoundIsNotSent", () => {
+  expect(toSearchParams("", { ...EMPTY_FILTERS, payPeriod: "HOUR" })).toEqual({ params: {}, chips: [], errors: {} });
+});

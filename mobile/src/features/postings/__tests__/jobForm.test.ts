@@ -1,4 +1,5 @@
-import { buildInput, EMPTY, publishProblems, type Form } from "@/features/postings/jobForm";
+import { buildInput, EMPTY, publishProblems, toForm, type Form } from "@/features/postings/jobForm";
+import type { Job } from "@/features/postings/types";
 
 const complete: Form = {
   title: "Event helper",
@@ -12,6 +13,7 @@ const complete: Form = {
   deadline: "2026-12-20",
   salaryMin: "",
   salaryMax: "",
+  payPeriod: "MONTH",
 };
 
 const now = new Date("2026-12-10T10:00:00Z");
@@ -42,5 +44,20 @@ describe("jobForm", () => {
 
   it("complete_noProblems", () => {
     expect(publishProblems(complete, now)).toEqual({});
+  });
+
+  it("emptyForm_defaultsToMonthlyPay", () => {
+    expect(EMPTY.payPeriod).toBe("MONTH");
+  });
+
+  it("buildInput_sendsThePayPeriod", () => {
+    expect(buildInput({ ...complete, payPeriod: "HOUR" }, null).input?.payPeriod).toBe("HOUR");
+    expect(buildInput(complete, null).input?.payPeriod).toBe("MONTH");
+  });
+
+  it("toForm_readsThePayPeriod_andDefaultsOldJobsToMonthly", () => {
+    const job = { title: "Barista", skills: [], deadline: null } as unknown as Job;
+    expect(toForm({ ...job, payPeriod: "HOUR" }).payPeriod).toBe("HOUR");
+    expect(toForm(job).payPeriod).toBe("MONTH");
   });
 });

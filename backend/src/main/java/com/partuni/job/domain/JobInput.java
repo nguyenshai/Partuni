@@ -21,5 +21,6 @@ public record JobInput(
         @Size(max = 500, message = "Schedule is too long") String schedule,
         Instant deadline,
         @PositiveOrZero(message = "Salary must be 0 or more") Long salaryMin,
-        @PositiveOrZero(message = "Salary must be 0 or more") Long salaryMax) {
+        @PositiveOrZero(message = "Salary must be 0 or more") Long salaryMax,
+        PayPeriod payPeriod) {
 }

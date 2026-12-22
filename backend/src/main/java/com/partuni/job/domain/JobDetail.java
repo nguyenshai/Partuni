@@ -15,6 +15,7 @@ public record JobDetail(
         String salary,
         Long salaryMin,
         Long salaryMax,
+        PayPeriod payPeriod,
         Instant deadline,
         Instant postedAt,
         List<String> skills,
@@ -30,8 +31,8 @@ public record JobDetail(
     public static JobDetail from(JobPosting job, Instant now, boolean ownerActive, UUID myApplicationId) {
         return new JobDetail(job.getId(), job.getTitle(), job.getCompany().getName(), job.getCity(),
                 job.getEmploymentType(), job.getWorkArrangement(),
-                SalaryText.format(job.getSalaryMin(), job.getSalaryMax()), job.getSalaryMin(), job.getSalaryMax(),
-                job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
+                SalaryText.format(job.getSalaryMin(), job.getSalaryMax(), job.getPayPeriod()), job.getSalaryMin(),
+                job.getSalaryMax(), job.getPayPeriod(), job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
                 job.getCompany().getIndustry(), job.getDescription(),
                 job.getRequirements(), job.getSchedule(), job.getStatus(), job.getVisibility(),
                 job.acceptsApplications(now, ownerActive), myApplicationId);
