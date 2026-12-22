@@ -52,7 +52,7 @@ test('UC01-U01 [F-UC01-1] Register a student in Expo Web and sign in', async ({ 
 test('UC03-U01 [F-UC03-2] Update profile in Expo Web and verify it through the API', async ({ page, request }) => {
   const user = await createAccount(request, 'STUDENT');
   await signIn(page, user);
-  await page.getByTestId('jobs.profileButton').click();
+  await page.getByTestId('tabs.profile').click();
   await expect(page.getByTestId('profile.fullName')).toHaveValue(user.fullName);
   await page.getByTestId('profile.fullName').fill('Updated Web Candidate');
   await page.getByTestId('profile.saveButton').click();
@@ -62,7 +62,7 @@ test('UC03-U01 [F-UC03-2] Update profile in Expo Web and verify it through the A
 
 test('UC10-U01 [F-UC10-1] Navigate from Jobs to the empty Applications screen', async ({ page, request }) => {
   await signIn(page, await createAccount(request, 'STUDENT'));
-  await page.getByTestId('jobs.applicationsButton').click();
+  await page.getByTestId('tabs.applications').click();
   await expect(page.getByTestId('applications.empty')).toBeVisible();
 });
 
