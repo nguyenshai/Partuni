@@ -182,6 +182,8 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 > **Implementation (D6):** v0.1.0 supports listing, uploading and removing CVs (removal archives the CV). Renaming is not implemented, and its test cases are marked *Not run*.
 
 ### UC05 Scan CV — photo capture (P2)
+> **Implementation (22 Dec 2026):** built as specified, with `expo-image-picker` (system camera, JPEG quality 0.6) and `expo-print` (PDF built from the pages, A4, one picture per sheet). "Scan a paper CV with the camera" on My CVs opens the capture screen. Each page can be moved up or down, retaken or removed, at most 20 pages. The PDF is sent through the normal upload; a failed upload (for example over 10 MB, BR04) keeps every captured page and shows the server's message. A PDF over 10 MB is not sent: the student is told to remove a page. The new CV opens the library again on success.
+
 | | |
 |---|---|
 | **Description** | A student photographs a paper CV, and the app builds a PDF that is uploaded to the CV library. There is no OCR, text extraction or AI. |

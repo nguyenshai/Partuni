@@ -410,5 +410,5 @@ Same rules as the other `/admin/**` endpoints. The status of a company is that o
 ## 4. Not in v1.2
 - CV rename (UC04, D6) and the date and time-slot filters (D7): later built (22 Dec 2026).
 - Paging for list endpoints (UC06, UC13 A3, UC17): a known limitation.
-- P2: UC05 photo capture. UC19 company verification is built (22 Dec 2026). UC18 moderation is built (22 Dec 2026): a hidden job returns **404** to students, except a student who has already applied to it (A9).
+- P2: UC05 photo capture is built on the device only (22 Dec 2026): the app builds the PDF and uses the normal `POST /cvs`, so the API has nothing new. UC19 company verification is built (22 Dec 2026). UC18 moderation is built (22 Dec 2026): a hidden job returns **404** to students, except a student who has already applied to it (A9).
 - AI matching (D2).

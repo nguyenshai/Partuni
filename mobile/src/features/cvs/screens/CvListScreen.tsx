@@ -1,5 +1,6 @@
 import { BottomSheet } from "@/shared/components/BottomSheet";
 import { Text, View } from "react-native";
+import { router, type Href } from "expo-router";
 import { Button } from "@/shared/components/Button";
 import { ErrorBanner, SuccessBanner } from "@/shared/components/ErrorBanner";
 import { Card, Screen } from "@/shared/components/Screen";
@@ -38,6 +39,13 @@ export default function CvListScreen() {
         )}
         {errors.file ? <Text className="mt-2 text-sm text-error">{errors.file}</Text> : null}
       </Card>
+      <Button
+        testID="cvs.scanButton"
+        title="Scan a paper CV with the camera"
+        variant="secondary"
+        onPress={() => router.push("/(student)/scan-cv" as Href)}
+        className="mb-3"
+      />
 
       <SuccessBanner message={success} />
       <ErrorBanner message={message} />

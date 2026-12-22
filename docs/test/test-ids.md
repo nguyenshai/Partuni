@@ -116,6 +116,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | cvs | `cvs.chooseButton` | "Choose PDF" button (no file picked yet) |
 | cvs | `cvs.displayName` | Document name input (after a file is picked) |
 | cvs | `cvs.uploadButton` | "Upload" button |
+| cvs | `cvs.scanButton` | "Scan a paper CV with the camera" button (opens the Scan CV screen) |
 | cvs | `cvs.chooseAnotherButton` | "Choose another file" button |
 | cvs | `cvs.retryButton` | Retry button of the CV list error banner |
 | cvs | `cvs.item.<cvId>` | One CV card |
@@ -233,6 +234,19 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | profile | `profile.removeLink.<i>` | Remove button of link number i |
 | profile | `profile.addLink` | "Add link" button |
 | profile | `profile.saveButton` | "Save" button |
+
+## Scan CV (`app/(student)/scan-cv.tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| scanCv | `scanCv.captureButton` | "Take first photo" / "Add another page" button (opens the camera) |
+| scanCv | `scanCv.page.<i>` | Card of page number i (counted from 0) |
+| scanCv | `scanCv.moveUp.<i>`, `scanCv.moveDown.<i>` | Move page i earlier or later |
+| scanCv | `scanCv.retake.<i>` | "Retake" button of page i |
+| scanCv | `scanCv.remove.<i>` | "Remove" button of page i |
+| scanCv | `scanCv.displayName` | CV name input |
+| scanCv | `scanCv.uploadButton` | "Create PDF and upload" button |
+| scanCv | `scanCv.fileError` | The server's file error, when different from the banner |
 
 ## Admin users (`app/(admin)/users/index.tsx`)
 

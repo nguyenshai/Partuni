@@ -112,6 +112,7 @@ cvs.renameCancelButton
 cvs.renameInput
 cvs.renameSaveButton
 cvs.retryButton
+cvs.scanButton
 cvs.uploadButton
 jobDetail.applyButton
 jobDetail.retryButton
@@ -181,6 +182,15 @@ register.role
 register.signInInsteadLink
 register.signInLink
 register.submitButton
+scanCv.captureButton
+scanCv.displayName
+scanCv.fileError
+scanCv.moveDown.${i}
+scanCv.moveUp.${i}
+scanCv.page.${i}
+scanCv.remove.${i}
+scanCv.retake.${i}
+scanCv.uploadButton
 server-waking-banner
 signIn.email
 signIn.password

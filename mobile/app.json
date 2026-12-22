@@ -37,7 +37,13 @@
           }
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "PartUni uses the camera to scan your paper CV into a PDF."
+        }
+      ]
     ],
     "extra": {
       "router": {
