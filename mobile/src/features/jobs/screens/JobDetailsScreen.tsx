@@ -55,6 +55,7 @@ export default function JobDetailsScreen() {
   return (
     <Screen footer={actions}>
       <Text className="text-body text-muted">{[j.companyName, j.city].filter(Boolean).join(" · ")}</Text>
+      {j.companyVerified ? <StateBadge label="Verified company" tone="green" /> : null}
       <Text className="mb-3 mt-1 text-title text-ink">{j.title ?? "Untitled job"}</Text>
       <View className="mb-3 flex-row flex-wrap">
         {j.employmentType ? <StateBadge label={EMPLOYMENT_LABELS[j.employmentType]} tone="blue" /> : null}

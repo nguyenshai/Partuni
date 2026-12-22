@@ -169,8 +169,9 @@ A `coverNote` over 1000 characters also returns **400**.
 ### Recruiter: company
 | Endpoint | Role | Request | Response and errors |
 |---|---|---|---|
-| `GET /recruiter/company` (UC11, minimal) | Recruiter | — | `200 {name, description, city, contactEmail, website, phone, industry, complete}`. If no company has been saved yet, all fields are `null` and `complete` is `false`. |
-| `PUT /recruiter/company` | Recruiter | `{name, description, city, contactEmail, website?, phone?, industry?}` | `200` with the saved profile. Creates the company on the first save. **400** with `fields` if a required field is missing or the email is invalid. |
+| `GET /recruiter/company` (UC11, minimal) | Recruiter | — | `200 {name, description, city, contactEmail, website, phone, industry, complete, verificationStatus, verificationNote}`. If no company has been saved yet, all fields are `null` and `complete` is `false`. `verificationStatus` *(UC19)* is the status of the newest verification request (`PENDING`, `VERIFIED`, `REJECTED`), `null` if none was made; `verificationNote` is the reviewer's note while it is `REJECTED`. |
+| `PUT /recruiter/company` | Recruiter | `{name, description, city, contactEmail, website?, phone?, industry?}` | `200` with the saved profile. Creates the company on the first save. **400** with `fields` if a required field is missing or the email is invalid. Saving a **different `name`** removes the Verified badge at once and opens a new PENDING request with the same business details (UC11 A3); while a request is PENDING it only updates the name the admin sees (and the request's version). |
+| `POST /recruiter/company/verification` (UC11 A2) | Recruiter | `{businessName, businessReference}` (at most 200 and 100 characters) | `201 {id, status: PENDING, businessName, businessReference, submittedAt}`. **400** with `fields.company` if the profile is incomplete, or `fields.businessName` / `fields.businessReference` if blank. **409** if a request is already PENDING or the company is already VERIFIED. After a REJECTED request the recruiter can send a new one; the old one stays in the history. |
 
 - `phone` and `industry` are *(extension)* fields, both optional. `industry` is what students see as `companyIndustry` in JobDetail.
 - `phone` (T1, 26 Nov): spaces, dots, dashes and parentheses are removed, then it must be `0` + 9 digits or `+84` + 9 digits. It is saved in that form. Otherwise **400** with `fields.phone`.
@@ -379,6 +380,15 @@ Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other role
 
 A hidden job leaves `GET /jobs`, and `GET /jobs/{id}` is **404** for a student who has not applied to it (A9); an applicant still reads it, with `visibility: HIDDEN` and `acceptingApplications: false`. Applying to it is refused with **409** and creates nothing. Existing applications keep their status.
 
+### Administrator: company verification *(UC19)*
+Same rules as the other `/admin/**` endpoints. The status of a company is that of its newest request. `companyVerified` is `true` only while that request is `VERIFIED`; it is added to **JobSummary** and **JobDetail** (additive). A decision carries the request `version`; a request changed since (the recruiter renamed the company, another admin decided) answers **409** and nothing is saved. Verification never publishes jobs, grants rights or blocks anything: an unverified, complete company publishes as before.
+
+| Endpoint | Role | Request | Response and errors |
+|---|---|---|---|
+| `GET /admin/verifications` | Admin | Optional query: `status` (`PENDING`, `VERIFIED`, `REJECTED`) | `200`: **VerificationSummary** `{id, companyName, businessName, status, submittedAt}`, newest first. **400** unknown `status`. |
+| `GET /admin/verifications/{id}` | Admin | — | `200` **VerificationDetail** `{id, companyName, businessName, businessReference, status, reviewNote, reviewerEmail, submittedAt, reviewedAt, version, company{name, description, city, contactEmail, website, phone, industry}, history[{id, status, businessName, reviewNote, submittedAt, reviewedAt}]}`; `history` has every request of the company, newest first, this one included. **404** unknown. |
+| `POST /admin/verifications/{id}/decision` | Admin | `{decision, note, version}`; `decision` is `VERIFIED` or `REJECTED`; `note` is required, at most 500 characters | `200` **VerificationDetail**. **400** missing `decision`, blank or long `note`, missing `version`. **404** unknown. **409** stale `version` or the request is no longer PENDING. |
+
 ### Security rules *(v1.2)*
 - `/profile/**`, `/jobs/**`, `/cvs/**`, `/applications/**` → `STUDENT`
 - `/recruiter/**` → `RECRUITER`
@@ -400,5 +410,5 @@ A hidden job leaves `GET /jobs`, and `GET /jobs/{id}` is **404** for a student w
 ## 4. Not in v1.2
 - CV rename (UC04, D6) and the date and time-slot filters (D7): later built (22 Dec 2026).
 - Paging for list endpoints (UC06, UC13 A3, UC17): a known limitation.
-- P2: UC05 photo capture and UC19 company verification. UC18 moderation is built (22 Dec 2026): a hidden job returns **404** to students, except a student who has already applied to it (A9).
+- P2: UC05 photo capture. UC19 company verification is built (22 Dec 2026). UC18 moderation is built (22 Dec 2026): a hidden job returns **404** to students, except a student who has already applied to it (A9).
 - AI matching (D2).

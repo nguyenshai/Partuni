@@ -1,4 +1,4 @@
-import { hideError, HIDE_CATEGORIES, restoreError } from "@/features/admin/moderation";
+import { hideError, HIDE_CATEGORIES, noteError, restoreError } from "@/features/admin/moderation";
 
 test("hideError_needsACategory", () => {
   expect(hideError(null)).toBe("Choose a reason category");
@@ -12,4 +12,9 @@ test("restoreError_blankReasonIsRefused", () => {
 
 test("hideCategories_matchTheServer", () => {
   expect(HIDE_CATEGORIES.map((c) => c.value)).toEqual(["MISLEADING", "PROHIBITED", "FRAUD"]);
+});
+
+test("noteError_aDecisionNeedsANote", () => {
+  expect(noteError(" ")).toBe("Write a short review note");
+  expect(noteError("Matches the registry")).toBeNull();
 });

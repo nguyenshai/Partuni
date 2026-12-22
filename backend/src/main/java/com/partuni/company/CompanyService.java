@@ -13,10 +13,13 @@ import java.util.UUID;
 public class CompanyService {
 
     private final CompanyRepository companies;
+    private final VerificationService verifications;
     private final TransactionTemplate tx;
 
-    public CompanyService(CompanyRepository companies, PlatformTransactionManager txManager) {
+    public CompanyService(CompanyRepository companies, VerificationService verifications,
+                          PlatformTransactionManager txManager) {
         this.companies = companies;
+        this.verifications = verifications;
         this.tx = new TransactionTemplate(txManager);
     }
 
@@ -27,7 +30,9 @@ public class CompanyService {
 
     @Transactional(readOnly = true)
     public CompanyResponse get(UUID recruiterId) {
-        return findByRecruiter(recruiterId).map(CompanyResponse::from).orElse(CompanyResponse.EMPTY);
+        return findByRecruiter(recruiterId)
+                .map(c -> CompanyResponse.from(c, verifications.newest(c.getId()).orElse(null)))
+                .orElse(CompanyResponse.EMPTY);
     }
 
     /**
@@ -45,7 +50,13 @@ public class CompanyService {
 
     private CompanyResponse saveInTransaction(UUID recruiterId, CompanyRequest r) {
         Company company = companies.findByRecruiterAccountId(recruiterId).orElseGet(() -> new Company(recruiterId));
+        String oldName = company.getName();
         company.update(r.name(), r.description(), r.city(), r.contactEmail(), r.website(), r.phone(), r.industry());
-        return CompanyResponse.from(companies.saveAndFlush(company));
+        if (oldName != null && !oldName.equals(company.getName())) {
+            // UC11 A3: a new name removes the badge and opens a new review.
+            verifications.onRenamed(company);
+        }
+        Company saved = companies.saveAndFlush(company);
+        return CompanyResponse.from(saved, verifications.newest(saved.getId()).orElse(null));
     }
 }

@@ -179,6 +179,13 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | company | `company.phone` | Phone input |
 | company | `company.industry` | Industry input |
 | company | `company.saveButton` | "Save" button |
+| company | `company.requestVerificationButton` | "Request verification" button (complete profile, no pending or verified request), opens the sheet |
+| company | `company.verificationNote` | Reviewer note text (REJECTED) |
+| company | `company.verificationPending` | "An administrator is reviewing your request" text |
+| company | `company.businessName` | Registered business name input (in the sheet) |
+| company | `company.businessReference` | Business registration number input (in the sheet) |
+| company | `company.submitVerificationButton` | "Send request" button in the sheet |
+| company | `company.cancelVerificationButton` | "Cancel" button in the sheet |
 
 ## Applicants list (`app/(recruiter)/applicants/index.tsx`)
 
@@ -233,6 +240,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | --- | --- | --- |
 | adminUsers | `adminUsers.signOutButton` | "Sign out" button in the header |
 | adminUsers | `adminUsers.jobsButton` | "Moderate job postings" button (opens the job list) |
+| adminUsers | `adminUsers.verificationsButton` | "Verify companies" button (opens the request list) |
 | adminUsers | `adminUsers.search` | Search input |
 | adminUsers | `adminUsers.searchButton` | Search button |
 | adminUsers | `adminUsers.roleFilter` | Role choice group (values `ALL`, `STUDENT`, `RECRUITER`, `ADMINISTRATOR`, so options are `adminUsers.roleFilter.<value>`) |
@@ -273,6 +281,23 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | adminJob | `adminJob.reason` | Reason input in the restore sheet |
 | adminJob | `adminJob.confirmButton` | "Hide" / "Restore" button in the sheet |
 | adminJob | `adminJob.cancelButton` | "Cancel" button in the sheet |
+
+## Admin company verification (`app/(admin)/verifications/index.tsx`, `app/(admin)/verifications/[id].tsx`)
+
+| Screen | testID | Element |
+| --- | --- | --- |
+| adminVerifications | `adminVerifications.statusFilter` | Status choice group (values `PENDING`, `VERIFIED`, `REJECTED`, `ALL`, options are `adminVerifications.statusFilter.<value>`) |
+| adminVerifications | `adminVerifications.item.<id>` | One request row |
+| adminVerifications | `adminVerifications.empty` | Empty-state text |
+| adminVerifications | `adminVerifications.retryButton` | Retry button of the error banner |
+| adminVerification | `adminVerification.retryButton` | Retry button of the error banner |
+| adminVerification | `adminVerification.profile` | Company profile block |
+| adminVerification | `adminVerification.history` | All requests of the company |
+| adminVerification | `adminVerification.verifyButton` | "Verify company" button (PENDING), opens the sheet |
+| adminVerification | `adminVerification.rejectButton` | "Reject" button (PENDING), opens the sheet |
+| adminVerification | `adminVerification.note` | Review note input in the sheet |
+| adminVerification | `adminVerification.confirmButton` | "Verify" / "Reject" button in the sheet |
+| adminVerification | `adminVerification.cancelButton` | "Cancel" button in the sheet |
 
 ---
 

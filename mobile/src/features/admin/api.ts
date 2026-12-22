@@ -1,3 +1,4 @@
+import type { VerificationStatus } from "@/features/company/types";
 import { request } from "@/shared/api/client";
 import type {
   AdminJobDetail,
@@ -7,6 +8,9 @@ import type {
   UserDetail,
   UserQuery,
   UserSummary,
+  VerificationDecisionValue,
+  VerificationDetail,
+  VerificationSummary,
 } from "@/features/admin/types";
 
 const one = (id: string) => `/admin/users/${encodeURIComponent(id)}`;
@@ -67,4 +71,24 @@ export function hideJob(id: string, category: HideCategory, note: string, versio
 /** POST /admin/jobs/{id}/restore. 400 blank reason, 409 stale version or already visible. */
 export function restoreJob(id: string, reason: string, version: number): Promise<AdminJobDetail> {
   return request<AdminJobDetail>(`${oneJob(id)}/restore`, { method: "POST", body: { reason: reason.trim(), version } });
+}
+
+const oneVerification = (id: string) => `/admin/verifications/${encodeURIComponent(id)}`;
+
+/** GET /admin/verifications (UC19): newest first, optionally one status. 400 unknown status. */
+export function listVerifications(status?: VerificationStatus): Promise<VerificationSummary[]> {
+  return request<VerificationSummary[]>("/admin/verifications", { query: { status } });
+}
+
+/** GET /admin/verifications/{id}: the request, the company profile, the `version` and the company's history. 404 unknown. */
+export function getVerification(id: string): Promise<VerificationDetail> {
+  return request<VerificationDetail>(oneVerification(id));
+}
+
+/** POST /admin/verifications/{id}/decision. 400 blank note or missing version, 409 stale version or already decided. */
+export function decideVerification(id: string, decision: VerificationDecisionValue, note: string, version: number): Promise<VerificationDetail> {
+  return request<VerificationDetail>(`${oneVerification(id)}/decision`, {
+    method: "POST",
+    body: { decision, note: note.trim(), version },
+  });
 }

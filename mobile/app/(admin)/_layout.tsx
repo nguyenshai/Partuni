@@ -15,6 +15,8 @@ export default function AdminLayout() {
       <Stack.Screen name="users/[id]" options={{ title: "User Details" }} />
       <Stack.Screen name="jobs/index" options={{ title: "Job postings" }} />
       <Stack.Screen name="jobs/[id]" options={{ title: "Job Moderation" }} />
+      <Stack.Screen name="verifications/index" options={{ title: "Company verification" }} />
+      <Stack.Screen name="verifications/[id]" options={{ title: "Verification Request" }} />
     </Stack>
   );
 }

@@ -71,6 +71,13 @@ export default function UserListScreen() {
           onPress={() => router.push("/(admin)/jobs" as Href)}
           className="mb-4"
         />
+        <Button
+          testID="adminUsers.verificationsButton"
+          title="Verify companies"
+          variant="secondary"
+          onPress={() => router.push("/(admin)/verifications" as Href)}
+          className="mb-4"
+        />
         <Choice testID="adminUsers.roleFilter" label="Role" options={ROLE_OPTIONS} value={role} onChange={chooseRole} />
         <Choice testID="adminUsers.stateFilter" label="State" options={STATE_OPTIONS} value={state} onChange={chooseState} />
 

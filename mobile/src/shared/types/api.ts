@@ -38,6 +38,8 @@ export interface JobSummary {
   deadline: string | null;
   postedAt: string | null;
   skills: string[];
+  /** UC19: the company has a Verified badge (older servers omit it). */
+  companyVerified?: boolean;
 }
 
 export interface JobDetail extends JobSummary {

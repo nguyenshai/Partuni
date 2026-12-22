@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { errorMessage, fieldErrors } from "@/shared/api/client";
-import { getCompany, saveCompany } from "@/features/company/api";
-import type { CompanyResponse } from "@/features/company/types";
+import { getCompany, requestVerification, saveCompany } from "@/features/company/api";
+import type { CompanyResponse, VerificationStatus } from "@/features/company/types";
+import { verificationErrors } from "@/features/company/verification";
 import { useLoad } from "@/shared/lib/useLoad";
 import { blankToNull, isValidEmail, isValidPhone, normalizePhone, PHONE_MESSAGE } from "@/shared/lib/validation";
 
@@ -23,6 +24,15 @@ export function useCompanyProfile() {
   const [message, setMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // UC19: status of the newest verification request and the sheet that creates one.
+  const [verification, setVerification] = useState<VerificationStatus | null>(null);
+  const [verificationNote, setVerificationNote] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [businessName, setBusinessName] = useState("");
+  const [businessReference, setBusinessReference] = useState("");
+  const [vErrors, setVErrors] = useState<Record<string, string>>({});
+  const [vMessage, setVMessage] = useState<string | null>(null);
+  const [vBusy, setVBusy] = useState(false);
   function fill(c: CompanyResponse) {
     setForm({
       name: c.name ?? "",
@@ -34,6 +44,8 @@ export function useCompanyProfile() {
       industry: c.industry ?? "",
     });
     setComplete(c.complete);
+    setVerification(c.verificationStatus ?? null);
+    setVerificationNote(c.verificationNote ?? null);
   }
   // Fill the form once from the first successful load; later reloads keep the user's edits (A1).
   useEffect(() => {
@@ -77,5 +89,36 @@ export function useCompanyProfile() {
     }
   }
 
-  return { company, form, complete, filled, errors, message, success, saving, set, save };
+  function openSheet() {
+    setVErrors({});
+    setVMessage(null);
+    // The registered name usually equals the company name: a starting point the recruiter can change.
+    if (!businessName) setBusinessName(form.name);
+    setSheet(true);
+  }
+  async function submitVerification() {
+    const local = verificationErrors(businessName, businessReference);
+    setVErrors(local);
+    setVMessage(null);
+    if (Object.keys(local).length > 0) return;
+    setVBusy(true);
+    try {
+      await requestVerification({ businessName: businessName.trim(), businessReference: businessReference.trim() });
+      setVerification("PENDING");
+      setVerificationNote(null);
+      setSheet(false);
+      setSuccess("Verification requested. An administrator will review it.");
+    } catch (e) {
+      setVMessage(errorMessage(e));
+      setVErrors(fieldErrors(e));
+    } finally {
+      setVBusy(false);
+    }
+  }
+
+  return {
+    company, form, complete, filled, errors, message, success, saving, set, save,
+    verification, verificationNote, sheet, setSheet, openSheet, businessName, setBusinessName,
+    businessReference, setBusinessReference, vErrors, vMessage, vBusy, submitVerification,
+  };
 }

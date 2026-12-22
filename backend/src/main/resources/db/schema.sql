@@ -159,6 +159,27 @@ CREATE INDEX IF NOT EXISTS idx_job_moderation_job ON job_moderation (job_id);
 -- Optimistic lock: an admin decision made on stale data is refused with 409 (JobPosting.version).
 ALTER TABLE job_posting ADD COLUMN IF NOT EXISTS version_no BIGINT NOT NULL DEFAULT 0;
 
+-- UC19: a company's verification requests. The newest request decides the status; older ones are history.
+-- company_name is the company name at submission: a rename while PENDING updates it (version_no
+-- changes, so the admin's decision on the old data is a 409) and a rename while VERIFIED opens a new request.
+CREATE TABLE IF NOT EXISTS company_verification (
+    verification_id      UUID PRIMARY KEY,
+    company_id           UUID         NOT NULL REFERENCES company (company_id) ON DELETE CASCADE,
+    company_name         VARCHAR(200) NOT NULL,
+    business_name        VARCHAR(200) NOT NULL,
+    business_reference   VARCHAR(100) NOT NULL,
+    status               VARCHAR(10)  NOT NULL CHECK (status IN ('PENDING', 'VERIFIED', 'REJECTED')),
+    review_note          TEXT,
+    reviewer_account_id  UUID REFERENCES account (account_id),
+    submitted_at         TIMESTAMPTZ  NOT NULL,
+    reviewed_at          TIMESTAMPTZ,
+    version_no           BIGINT       NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_company_verification_company ON company_verification (company_id);
+CREATE INDEX IF NOT EXISTS idx_company_verification_status ON company_verification (status);
+-- True only while the newest request is VERIFIED (Company.verified); job lists read it without a join.
+ALTER TABLE company ADD COLUMN IF NOT EXISTS verified BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- UC04 rename (BR06): the CV name as submitted. Older rows are filled from the library once.
 ALTER TABLE submitted_information ADD COLUMN IF NOT EXISTS cv_display_name VARCHAR(255);
 UPDATE submitted_information s SET cv_display_name = c.display_name

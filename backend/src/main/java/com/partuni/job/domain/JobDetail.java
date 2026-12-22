@@ -27,7 +27,8 @@ public record JobDetail(
         JobStatus state,
         Visibility visibility,
         boolean acceptingApplications,
-        UUID myApplicationId) {
+        UUID myApplicationId,
+        boolean companyVerified) {
 
     public static JobDetail from(JobPosting job, Instant now, boolean ownerActive, UUID myApplicationId) {
         return new JobDetail(job.getId(), job.getTitle(), job.getCompany().getName(), job.getCity(),
@@ -36,6 +37,6 @@ public record JobDetail(
                 job.getSalaryMax(), job.getPayPeriod(), job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
                 job.getCompany().getIndustry(), job.getDescription(),
                 job.getRequirements(), job.getSchedule(), job.getSlots(), job.getStatus(), job.getVisibility(),
-                job.acceptsApplications(now, ownerActive), myApplicationId);
+                job.acceptsApplications(now, ownerActive), myApplicationId, job.getCompany().isVerified());
     }
 }

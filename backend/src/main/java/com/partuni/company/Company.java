@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 import java.util.UUID;
 
-/** One company per recruiter account (UC11). Completeness gates publishing (A11); verification is P2. */
+/** One company per recruiter account (UC11). Completeness gates publishing (A11); verification (UC19) is separate and optional. */
 @Entity
 @Table(name = "company")
 public class Company {
@@ -38,6 +38,10 @@ public class Company {
     @Column(length = 100)
     private String industry;
 
+    /** True only while the newest verification request is VERIFIED (UC19); never set by the recruiter. */
+    @Column(nullable = false)
+    private boolean verified;
+
     protected Company() {
     }
 
@@ -55,6 +59,14 @@ public class Company {
         this.website = website;
         this.phone = phone;
         this.industry = industry;
+    }
+
+    void markVerified(boolean verified) {
+        this.verified = verified;
+    }
+
+    public boolean isVerified() {
+        return verified;
     }
 
     /** A11: name, description and city are non-blank and contactEmail is a valid email. */

@@ -20,6 +20,7 @@ function JobCard({ job }: { job: JobSummary }) {
       <Card>
         <Text className="text-lg font-semibold text-ink">{job.title ?? "Untitled job"}</Text>
         <Text className="mb-1 text-base text-primary">{job.companyName ?? ""}</Text>
+        {job.companyVerified ? <StateBadge label="Verified company" tone="green" /> : null}
         <Text className="text-sm text-muted">
           {[
             job.city,

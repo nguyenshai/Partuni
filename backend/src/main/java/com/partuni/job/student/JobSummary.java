@@ -13,12 +13,14 @@ import java.util.UUID;
 public record JobSummary(UUID id, String title, String companyName, String city,
                          EmploymentType employmentType, WorkArrangement workArrangement,
                          String salary, Long salaryMin, Long salaryMax, PayPeriod payPeriod,
-                         Instant deadline, Instant postedAt, List<String> skills) {
+                         Instant deadline, Instant postedAt, List<String> skills,
+                         boolean companyVerified) {
 
     static JobSummary from(JobPosting job) {
         return new JobSummary(job.getId(), job.getTitle(), job.getCompany().getName(), job.getCity(),
                 job.getEmploymentType(), job.getWorkArrangement(),
                 SalaryText.format(job.getSalaryMin(), job.getSalaryMax(), job.getPayPeriod()), job.getSalaryMin(),
-                job.getSalaryMax(), job.getPayPeriod(), job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()));
+                job.getSalaryMax(), job.getPayPeriod(), job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
+                job.getCompany().isVerified());
     }
 }

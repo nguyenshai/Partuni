@@ -18,5 +18,24 @@ export interface CompanyResponse {
   phone: string | null;
   industry: string | null;
   complete: boolean;
+  /** UC19: status of the newest verification request; null if none was made (older servers omit it). */
+  verificationStatus?: VerificationStatus | null;
+  /** The reviewer's note while the request is REJECTED. */
+  verificationNote?: string | null;
 }
 
+
+export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
+
+export interface VerificationInput {
+  businessName: string;
+  businessReference: string;
+}
+
+export interface VerificationResponse {
+  id: string;
+  status: VerificationStatus;
+  businessName: string;
+  businessReference: string;
+  submittedAt: string;
+}

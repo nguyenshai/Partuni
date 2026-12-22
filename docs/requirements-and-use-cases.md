@@ -457,6 +457,8 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 **Post-conditions:** Existing applications stay accessible, and moderation never changes recruitment status.
 
 ### UC19 Verify company account (P2)
+> **Implementation (22 Dec 2026):** built as specified. The recruiter requests verification from Company Profile (registered business name and registration number; the profile must be complete). Administration has a "Verify companies" list (Pending first) and a detail screen with the company profile, the company's earlier requests, and Verify and Reject sheets that need a note. A decision made on a changed request (A3) answers 409 and the app reloads it. Renaming a Verified company removes the badge at once and opens a new Pending request (UC11 A3). The badge shows on job lists and job details as "Verified company".
+
 **Actor:** Administrator. **Pre-conditions:** a Pending verification request from UC11.
 
 **Basic flow:** Open the Pending list → view the company's identity and contact details → compare them with references → Verify with a review note → the system rechecks that the request has not changed and saves Verified with the reviewer, time and note → a Verified badge appears on the company and its jobs.

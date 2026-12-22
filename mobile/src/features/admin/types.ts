@@ -1,3 +1,4 @@
+import type { VerificationStatus } from "@/features/company/types";
 import type { JobState, Role, Visibility } from "@/shared/types/api";
 
 export type AccountState = "ACTIVE" | "SUSPENDED";
@@ -74,3 +75,47 @@ export interface AdminJobQuery {
   keyword?: string;
   visibility?: Visibility;
 }
+
+// Administrator (UC19): verify companies
+export interface VerificationSummary {
+  id: string;
+  companyName: string;
+  businessName: string;
+  status: VerificationStatus;
+  submittedAt: string;
+}
+
+export interface VerificationHistoryEntry {
+  id: string;
+  status: VerificationStatus;
+  businessName: string;
+  reviewNote: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+}
+
+/** `version` must be sent back with the decision; `history` is every request of the company, newest first. */
+export interface VerificationDetail {
+  id: string;
+  companyName: string;
+  businessName: string;
+  businessReference: string;
+  status: VerificationStatus;
+  reviewNote: string | null;
+  reviewerEmail: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  version: number;
+  company: {
+    name: string | null;
+    description: string | null;
+    city: string | null;
+    contactEmail: string | null;
+    website: string | null;
+    phone: string | null;
+    industry: string | null;
+  };
+  history: VerificationHistoryEntry[];
+}
+
+export type VerificationDecisionValue = "VERIFIED" | "REJECTED";
