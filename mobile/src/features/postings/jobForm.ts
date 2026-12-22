@@ -1,6 +1,7 @@
 import type { EmploymentType, PayPeriod, WorkArrangement } from "@/shared/types/api";
 import type { Job, JobInput } from "@/features/postings/types";
 import { deadlineToInput, inputToDeadline } from "@/shared/lib/format";
+import { sortSlots } from "@/shared/lib/slots";
 import { blankToNull, isValidDate, parseMoney, parseSkills } from "@/shared/lib/validation";
 
 export type Form = {
@@ -16,6 +17,7 @@ export type Form = {
   salaryMin: string;
   salaryMax: string;
   payPeriod: PayPeriod;
+  slots: string[];
 };
 
 export const EMPTY: Form = {
@@ -31,6 +33,7 @@ export const EMPTY: Form = {
   salaryMin: "",
   salaryMax: "",
   payPeriod: "MONTH",
+  slots: [],
 };
 
 export function toForm(job: Job): Form {
@@ -47,6 +50,7 @@ export function toForm(job: Job): Form {
     salaryMin: job.salaryMin != null ? String(job.salaryMin) : "",
     salaryMax: job.salaryMax != null ? String(job.salaryMax) : "",
     payPeriod: job.payPeriod ?? "MONTH",
+    slots: job.slots ?? [],
   };
 }
 
@@ -88,6 +92,7 @@ export function buildInput(form: Form, original: Job | null): { input: JobInput 
       salaryMin: min ?? null,
       salaryMax: max ?? null,
       payPeriod: form.payPeriod,
+      slots: sortSlots(form.slots),
     },
   };
 }

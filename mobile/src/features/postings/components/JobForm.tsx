@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import { Choice } from "@/shared/components/Choice";
+import { SlotPicker } from "@/shared/components/SlotPicker";
 import { TextField } from "@/shared/components/TextField";
 import { EMPLOYMENT_TYPES, WORK_ARRANGEMENTS } from "@/features/postings/types";
 import { type EmploymentType, type PayPeriod, type WorkArrangement } from "@/shared/types/api";
@@ -68,6 +69,14 @@ export function JobForm({ form, set, setForm, errors, disabled }: Props) {
       error={errors.schedule}
       maxLength={500}
       editable={!disabled}
+    />
+    <SlotPicker
+      testID="jobEditor.slots"
+      label="Working days and times"
+      value={form.slots}
+      onChange={(v) => setForm((f) => ({ ...f, slots: v }))}
+      hint="Optional. Students can filter jobs by these. Keep the schedule text above too."
+      disabled={disabled}
     />
     <TextField
       testID="jobEditor.deadline"

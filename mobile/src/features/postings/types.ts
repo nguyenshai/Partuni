@@ -32,5 +32,7 @@ export interface JobInput {
   salaryMin: number | null;
   salaryMax: number | null;
   payPeriod: PayPeriod;
+  /** Omitted by older app versions; the server then keeps the saved slots. */
+  slots: string[];
 }
 

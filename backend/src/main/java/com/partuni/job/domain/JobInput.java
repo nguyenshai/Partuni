@@ -22,5 +22,6 @@ public record JobInput(
         Instant deadline,
         @PositiveOrZero(message = "Salary must be 0 or more") Long salaryMin,
         @PositiveOrZero(message = "Salary must be 0 or more") Long salaryMax,
-        PayPeriod payPeriod) {
+        PayPeriod payPeriod,
+        @Size(max = 21, message = "Too many working slots") List<String> slots) {
 }

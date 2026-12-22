@@ -76,7 +76,7 @@ Every error returns JSON:
 ### Jobs (student)
 | Endpoint | Role | Request | Response and errors |
 |---|---|---|---|
-| `GET /jobs` (UC06, UC07) | Student | Optional query: `keyword`, `city`, `salaryMin`, `salaryMax` (VND per month, or per hour with `payPeriod=HOUR`), `payPeriod` (`MONTH` or `HOUR`), `skills` (comma-separated) | `200`: a list of **JobSummary**, open jobs only, newest `postedAt` first. See the filter rules below. **400** if `salaryMin > salaryMax`, or *(extension)* if either is negative, or if `payPeriod` is not `HOUR` or `MONTH` (`fields.payPeriod`). |
+| `GET /jobs` (UC06, UC07) | Student | Optional query: `keyword`, `city`, `salaryMin`, `salaryMax` (VND per month, or per hour with `payPeriod=HOUR`), `payPeriod` (`MONTH` or `HOUR`), `skills` (comma-separated), `slots` (comma-separated, e.g. `SAT_MORNING,SUN_MORNING`) | `200`: a list of **JobSummary**, open jobs only, newest `postedAt` first. See the filter rules below. **400** if `salaryMin > salaryMax`, or *(extension)* if either is negative, or if `payPeriod` is not `HOUR` or `MONTH` (`fields.payPeriod`), or if a slot is unknown (`fields.slots`). |
 | `GET /jobs/{id}` (UC08) | Student | — | `200` **JobDetail**. Closed, expired and hidden jobs are returned too, so the app can disable Apply. **404** for an unknown id or a draft. |
 
 An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and its deadline is in the future.
@@ -90,6 +90,7 @@ An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and i
   - With only one bound, the job's range must overlap the one-sided range.
   - When any salary filter is used, jobs with no salary at all are excluded.
   - *(UC07, replaces part of D7)* Amounts only compare within one pay period: a salary filter matches **monthly** jobs unless `payPeriod=HOUR`, which matches hourly jobs only. `payPeriod` without `salaryMin` or `salaryMax` filters nothing.
+- **Slots** *(UC07, replaces the rest of D7)*: a slot is `<DAY>_<PERIOD>`, `DAY` = `MON`…`SUN`, `PERIOD` = `MORNING`, `AFTERNOON` or `EVENING` (for example `SAT_MORNING`). A job matches only when it lists at least one slot and **every** slot it lists is in the `slots` selection, so the student can attend all of it. Jobs that list no slots never match a slot filter; without `slots` they are unaffected.
 - **Sort:** by `postedAt` (the first time the job was published), newest first. Reopening a job does not change `postedAt`.
 
 **JobSummary**
@@ -126,6 +127,7 @@ An **open** job is `PUBLISHED`, `VISIBLE`, owned by an `ACTIVE` recruiter, and i
   "description": "string",
   "requirements": "string or null",
   "schedule": "string",
+  "slots": ["MON_EVENING", "SAT_MORNING"],
   "state": "PUBLISHED",
   "visibility": "VISIBLE",
   "acceptingApplications": true,
@@ -202,10 +204,13 @@ Every `/recruiter/jobs/{id}` endpoint returns **404** if the job does not exist 
   "deadline": "2026-11-30T16:59:00Z",
   "salaryMin": 5000000,
   "salaryMax": 8000000,
-  "payPeriod": "MONTH (optional; HOUR or MONTH. A missing value keeps the saved one, MONTH for a new job)"
+  "payPeriod": "MONTH (optional; HOUR or MONTH. A missing value keeps the saved one, MONTH for a new job)",
+  "slots": ["SAT_MORNING"]
 }
 ```
 `requirements` is kept as an input field from the team amendments; it is not in Hải's field list.
+
+`slots` is optional on every save: a missing list keeps the saved slots, an empty list clears them. An unknown slot is **400** with `fields.slots`. Slots are not needed to publish; the free-text `schedule` still is. `JobDetail.slots` lists them Monday first.
 
 **Salary on every save *(v1.2, B004)*.** `POST /recruiter/jobs` and `PUT /recruiter/jobs/{id}` check the salary in **every** state, drafts included: each given bound must be ≥ 0, and when both are given `salaryMin ≤ salaryMax`. Otherwise **400** with `fields.salaryMax` (or `fields.salaryMin` for a negative value) and nothing is saved. The other draft fields may still be missing.
 
@@ -381,7 +386,7 @@ Every `/admin/**` endpoint requires the `ADMINISTRATOR` role (403 for other role
 10. *(v1.2)* `account_state_change` table, admin seed account and `/admin/users` (UC17)
 
 ## 4. Not in v1.2
-- CV rename (UC04, D6) and the date and time-slot filters (D7): only if the 13/12 freeze is safe.
+- CV rename (UC04, D6) and the date and time-slot filters (D7): later built (22 Dec 2026).
 - Paging for list endpoints (UC06, UC13 A3, UC17): a known limitation.
 - P2: UC05 photo capture, UC18 moderation, UC19 company verification. Once moderation exists, a hidden job returns **404** to students, except a student who has already applied to it (A9).
 - AI matching (D2).

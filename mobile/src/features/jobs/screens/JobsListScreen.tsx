@@ -3,6 +3,7 @@ import { router, Stack, type Href } from "expo-router";
 import { BottomSheet } from "@/shared/components/BottomSheet";
 import { Button } from "@/shared/components/Button";
 import { Choice } from "@/shared/components/Choice";
+import { SlotPicker } from "@/shared/components/SlotPicker";
 import { ErrorBanner } from "@/shared/components/ErrorBanner";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { HeaderButton } from "@/shared/components/HeaderButton";
@@ -71,7 +72,7 @@ export default function JobsListScreen() {
               testID="jobs.filterPayPeriod"
               label="Salary is paid"
               value={draft.payPeriod}
-              onChange={(v) => setFilter("payPeriod")(v)}
+              onChange={setFilter("payPeriod")}
               options={PAY_PERIODS.map((v) => ({ value: v, label: PAY_PERIOD_LABELS[v] }))}
             />
             <View className="flex-row">
@@ -104,6 +105,13 @@ export default function JobsListScreen() {
               autoCapitalize="none"
               placeholder="e.g. Excel, English"
               hint="Comma-separated. Jobs must have all of them."
+            />
+            <SlotPicker
+              testID="jobs.filterSlots"
+              label="Times you can work"
+              value={draft.slots}
+              onChange={setFilter("slots")}
+              hint="Only jobs whose working times all fall inside your selection are shown. Jobs that do not list times are hidden."
             />
           </ScrollView>
           <Button testID="jobs.applyFiltersButton" title="Apply filters" onPress={applyFilters} className="mb-3" />

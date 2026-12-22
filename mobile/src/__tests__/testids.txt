@@ -100,6 +100,7 @@ jobEditor.saveButton
 jobEditor.saveDraftButton
 jobEditor.schedule
 jobEditor.skills
+jobEditor.slots
 jobEditor.title
 jobEditor.workArrangement
 jobs.applyFiltersButton
@@ -107,6 +108,7 @@ jobs.city
 jobs.clearFiltersButton
 jobs.cvsButton
 jobs.filterPayPeriod
+jobs.filterSlots
 jobs.filtersToggle
 jobs.item.${job.id}
 jobs.keyword

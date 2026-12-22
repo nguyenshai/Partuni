@@ -1,11 +1,12 @@
 import type { JobSearchParams } from "@/features/jobs/types";
 import type { PayPeriod } from "@/shared/types/api";
+import { sortSlots } from "@/shared/lib/slots";
 import { parseMoney, parseSkills } from "@/shared/lib/validation";
 
 /** What the student typed in the filter sheet (UC07). */
-export type FilterForm = { city: string; salaryMin: string; salaryMax: string; payPeriod: PayPeriod; skills: string };
+export type FilterForm = { city: string; salaryMin: string; salaryMax: string; payPeriod: PayPeriod; skills: string; slots: string[] };
 
-export const EMPTY_FILTERS: FilterForm = { city: "", salaryMin: "", salaryMax: "", payPeriod: "MONTH", skills: "" };
+export const EMPTY_FILTERS: FilterForm = { city: "", salaryMin: "", salaryMax: "", payPeriod: "MONTH", skills: "", slots: [] };
 
 /** Turns the keyword and the form into request params, the chips to show and the field errors. */
 export function toSearchParams(
@@ -45,6 +46,11 @@ export function toSearchParams(
   if (tags.length) {
     params.skills = tags.join(",");
     chips.push(`Skills: ${tags.join(", ")}`);
+  }
+  const slots = sortSlots(f.slots);
+  if (slots.length) {
+    params.slots = slots.join(",");
+    chips.push(`Times: ${slots.length} selected`);
   }
   return { params, chips, errors };
 }

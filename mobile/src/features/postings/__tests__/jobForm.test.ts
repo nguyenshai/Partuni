@@ -14,6 +14,7 @@ const complete: Form = {
   salaryMin: "",
   salaryMax: "",
   payPeriod: "MONTH",
+  slots: [],
 };
 
 const now = new Date("2026-12-10T10:00:00Z");
@@ -59,5 +60,24 @@ describe("jobForm", () => {
     const job = { title: "Barista", skills: [], deadline: null } as unknown as Job;
     expect(toForm({ ...job, payPeriod: "HOUR" }).payPeriod).toBe("HOUR");
     expect(toForm(job).payPeriod).toBe("MONTH");
+  });
+
+  it("buildInput_sendsTheSlots", () => {
+    expect(buildInput({ ...complete, slots: ["SUN_MORNING", "MON_EVENING"] }, null).input?.slots).toEqual([
+      "MON_EVENING",
+      "SUN_MORNING",
+    ]);
+    expect(buildInput(complete, null).input?.slots).toEqual([]);
+  });
+
+  it("toForm_readsTheSlots_andOldJobsHaveNone", () => {
+    const job = { title: "Barista", skills: [], deadline: null } as unknown as Job;
+    expect(toForm({ ...job, slots: ["SAT_MORNING"] }).slots).toEqual(["SAT_MORNING"]);
+    expect(toForm(job).slots).toEqual([]);
+    expect(EMPTY.slots).toEqual([]);
+  });
+
+  it("slotsAreOptional_publishNeedsNone", () => {
+    expect(publishProblems({ ...complete, slots: [] }, now).slots).toBeUndefined();
   });
 });

@@ -52,6 +52,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | jobs | `jobs.applyFiltersButton` | "Apply filters" button in the sheet |
 | jobs | `jobs.city` | City filter input |
 | jobs | `jobs.filterPayPeriod` | Pay period choice group "Per month / Per hour" in the sheet (options `jobs.filterPayPeriod.<value>`) |
+| jobs | `jobs.filterSlots` | Working days and times grid in the sheet (cells `jobs.filterSlots.<DAY>_<PERIOD>`, e.g. `SAT_MORNING`) |
 | jobs | `jobs.salaryMin` | Salary min input |
 | jobs | `jobs.salaryMax` | Salary max input |
 | jobs | `jobs.skills` | Skills filter input |
@@ -152,6 +153,7 @@ Single list of every `testID` in the PartUni mobile app. Maestro/Detox flows and
 | jobEditor | `jobEditor.schedule` | Schedule input |
 | jobEditor | `jobEditor.deadline` | Deadline input (YYYY-MM-DD) |
 | jobEditor | `jobEditor.payPeriod` | Pay period choice group "Per month / Per hour" (options `jobEditor.payPeriod.<value>`) |
+| jobEditor | `jobEditor.slots` | Working days and times grid (cells `jobEditor.slots.<DAY>_<PERIOD>`, e.g. `SAT_MORNING`) |
 | jobEditor | `jobEditor.salaryMin` | Salary min input |
 | jobEditor | `jobEditor.salaryMax` | Salary max input |
 | jobEditor | `jobEditor.saveDraftButton` | "Save draft" button (new or DRAFT posting) |

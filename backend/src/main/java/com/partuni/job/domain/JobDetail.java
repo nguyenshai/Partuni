@@ -23,6 +23,7 @@ public record JobDetail(
         String description,
         String requirements,
         String schedule,
+        List<String> slots,
         JobStatus state,
         Visibility visibility,
         boolean acceptingApplications,
@@ -34,7 +35,7 @@ public record JobDetail(
                 SalaryText.format(job.getSalaryMin(), job.getSalaryMax(), job.getPayPeriod()), job.getSalaryMin(),
                 job.getSalaryMax(), job.getPayPeriod(), job.getDeadline(), job.getPublishedAt(), List.copyOf(job.getSkills()),
                 job.getCompany().getIndustry(), job.getDescription(),
-                job.getRequirements(), job.getSchedule(), job.getStatus(), job.getVisibility(),
+                job.getRequirements(), job.getSchedule(), job.getSlots(), job.getStatus(), job.getVisibility(),
                 job.acceptsApplications(now, ownerActive), myApplicationId);
     }
 }

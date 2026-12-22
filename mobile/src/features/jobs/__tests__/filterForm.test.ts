@@ -30,3 +30,13 @@ test("hourlyPayIsSentWithASalaryBound", () => {
 test("payPeriodWithoutASalaryBoundIsNotSent", () => {
   expect(toSearchParams("", { ...EMPTY_FILTERS, payPeriod: "HOUR" })).toEqual({ params: {}, chips: [], errors: {} });
 });
+
+test("slotsAreSentSortedAndJoinedWithCommas", () => {
+  const { params, chips } = toSearchParams("", { ...EMPTY_FILTERS, slots: ["SUN_MORNING", "SAT_MORNING"] });
+  expect(params).toEqual({ slots: "SAT_MORNING,SUN_MORNING" });
+  expect(chips).toEqual(["Times: 2 selected"]);
+});
+
+test("noSlotsSelected_sendsNoSlotsParam", () => {
+  expect(toSearchParams("", { ...EMPTY_FILTERS, slots: [] }).params).toEqual({});
+});

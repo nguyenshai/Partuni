@@ -207,6 +207,51 @@ class RecruiterJobControllerIT extends PostgresIT {
     }
 
     @Test
+    void slotsAreSavedDeduplicatedAndReturnedInDayOrder() throws Exception {
+        String body = validJobWith(future(7), "\"slots\":[\"SUN_MORNING\",\"MON_EVENING\",\"SUN_MORNING\"]");
+        String id = create(recruiter, body);
+
+        call(recruiter, get("/recruiter/jobs/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").value(org.hamcrest.Matchers.contains("MON_EVENING", "SUN_MORNING")));
+    }
+
+    @Test
+    void unknownSlotOnSave400AndNothingIsSaved() throws Exception {
+        int before = JsonPath.<java.util.List<Object>>read(
+                call(recruiter, get("/recruiter/jobs")).andReturn().getResponse().getContentAsString(), "$").size();
+
+        call(recruiter, post("/recruiter/jobs").contentType(MediaType.APPLICATION_JSON)
+                .content(validJobWith(future(7), "\"slots\":[\"SAT_NIGHT\"]")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.slots").isNotEmpty());
+
+        call(recruiter, get("/recruiter/jobs")).andExpect(jsonPath("$", hasSize(before)));
+    }
+
+    @Test
+    void putWithoutSlotsKeepsThemAndAnEmptyListClearsThem() throws Exception {
+        String id = create(recruiter, validJobWith(future(7), "\"slots\":[\"SAT_MORNING\"]"));
+
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON).content(validJob(future(7))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").value(org.hamcrest.Matchers.contains("SAT_MORNING")));
+        call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON)
+                .content(validJobWith(future(7), "\"slots\":[]")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").isEmpty());
+    }
+
+    @Test
+    void aJobWithoutSlotsStillPublishes() throws Exception {
+        String id = create(recruiter, validJob(future(7)));
+
+        call(recruiter, post("/recruiter/jobs/" + id + "/publish"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").isEmpty());
+    }
+
+    @Test
     void putPublishedRevalidates400() throws Exception {
         String id = createPublished(recruiter);
         call(recruiter, put("/recruiter/jobs/" + id).contentType(MediaType.APPLICATION_JSON).content(json("title", "Cashier")))

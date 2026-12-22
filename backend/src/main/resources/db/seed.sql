@@ -11,6 +11,7 @@
 --   suspended@partuni.test  STUDENT,   SUSPENDED password PartUniStudent!2026   (login returns 403)
 --   source-…@partuni.invalid RECRUITER accounts own the other listed companies; they cannot log in
 --   (password_hash '!' is not a BCrypt hash, so every password is rejected).
+-- Some jobs also list working slots (job_posting_slot) for the day and time filter.
 -- Jobs: 28 in total, with fixed deadlines (latest 31/12/2026):
 --   1 closed, 1 expired, 1 hidden, 25 open
 -- One application: the student applied to "Software Engineer Intern" (DIGI-TEXX), status PENDING.
@@ -289,6 +290,20 @@ INSERT INTO job_posting_skill (job_id, position, skill) VALUES
     ('00000000-0000-4000-8000-000000000302', 0, 'Testing'),
     ('00000000-0000-4000-8000-000000000304', 0, 'Communication'),
     ('00000000-0000-4000-8000-000000000305', 0, 'Customer Service')
+ON CONFLICT DO NOTHING;
+
+-- Working slots (DAY_PERIOD) of some open jobs, so the day and time filter has something to match.
+INSERT INTO job_posting_slot (job_id, slot) VALUES
+    ('00000000-0000-4000-8000-000000000301', 'SAT_MORNING'),
+    ('00000000-0000-4000-8000-000000000301', 'SAT_AFTERNOON'),
+    ('00000000-0000-4000-8000-000000000302', 'MON_EVENING'),
+    ('00000000-0000-4000-8000-000000000304', 'TUE_EVENING'),
+    ('00000000-0000-4000-8000-000000000304', 'THU_EVENING'),
+    ('00000000-0000-4000-8000-000000000305', 'SAT_MORNING'),
+    ('00000000-0000-4000-8000-000000000305', 'SUN_MORNING'),
+    ('4d0818b5-24e0-5689-aff2-54a3da406f28', 'MON_AFTERNOON'),
+    ('4d0818b5-24e0-5689-aff2-54a3da406f28', 'WED_AFTERNOON'),
+    ('4d0818b5-24e0-5689-aff2-54a3da406f28', 'FRI_AFTERNOON')
 ON CONFLICT DO NOTHING;
 
 -- Student 2's CV reuses the bytes of the first sample CV (any readable PDF will do).

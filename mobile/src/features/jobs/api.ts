@@ -12,6 +12,7 @@ export function searchJobs(params: JobSearchParams, page?: number): Promise<JobS
       salaryMin: params.salaryMin,
       salaryMax: params.salaryMax,
       payPeriod: params.payPeriod,
+      slots: params.slots,
       skills: params.skills,
       page,
       size: page === undefined ? undefined : PAGE_SIZE,

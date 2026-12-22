@@ -6,6 +6,7 @@ import { Card, InfoRow, Loading, Screen } from "@/shared/components/Screen";
 import { StateBadge } from "@/shared/components/StateBadge";
 import type { JobDetail } from "@/shared/types/api";
 import { ARRANGEMENT_LABELS, EMPLOYMENT_LABELS, formatDateTime } from "@/shared/lib/format";
+import { formatSlots } from "@/shared/lib/slots";
 import { useJobDetails } from "@/features/jobs/hooks/useJobDetails";
 
 /** Why Apply is not available, shown instead of the button (UC08 A2, A3). */
@@ -68,6 +69,8 @@ export default function JobDetailsScreen() {
         <InfoRow label="Salary" value={j.salary ?? "Not specified"} />
         <InfoRow label="Location" value={j.city} />
         <InfoRow label="Schedule" value={j.schedule} />
+        {/* A server older than this app does not send slots. */}
+        {(j.slots ?? []).length ? <InfoRow label="Working times" value={formatSlots(j.slots ?? [])} /> : null}
         {j.companyIndustry ? <InfoRow label="Industry" value={j.companyIndustry} /> : null}
       </Card>
 

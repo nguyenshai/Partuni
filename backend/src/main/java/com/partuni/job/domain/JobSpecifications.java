@@ -40,6 +40,7 @@ public final class JobSpecifications {
                 p.add(cb.exists(sq));
             }
             addSalary(p, root, cb, c.salaryMin(), c.salaryMax(), c.payPeriod());
+            addSlots(p, root, query, cb, c.slots());
             return cb.and(p.toArray(Predicate[]::new));
         };
     }
@@ -81,6 +82,26 @@ public final class JobSpecifications {
         if (max != null) {
             p.add(cb.lessThanOrEqualTo(jobLow, max));
         }
+    }
+
+    /**
+     * With slots selected, a job matches only when it has slots and every one of them is in the selection: the
+     * student can attend all of it. Jobs that give no slots never match; without a slot filter they are unaffected.
+     */
+    private static void addSlots(List<Predicate> p, Root<JobPosting> root, CriteriaQuery<?> query, CriteriaBuilder cb,
+                                 List<WorkSlot> selected) {
+        if (selected.isEmpty()) {
+            return;
+        }
+        Subquery<Integer> hasAny = query.subquery(Integer.class);
+        Join<JobPosting, String> any = hasAny.correlate(root).join("slots");
+        hasAny.select(cb.literal(1));
+        p.add(cb.exists(hasAny));
+
+        Subquery<Integer> outside = query.subquery(Integer.class);
+        Join<JobPosting, String> other = outside.correlate(root).join("slots");
+        outside.select(cb.literal(1)).where(cb.not(other.in(selected.stream().map(WorkSlot::value).toList())));
+        p.add(cb.not(cb.exists(outside)));
     }
 
     /** The keyword is matched literally: % and _ typed by the user are not wildcards. */

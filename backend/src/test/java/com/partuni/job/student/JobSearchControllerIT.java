@@ -59,6 +59,12 @@ class JobSearchControllerIT extends PostgresIT {
                 "deadline", deadline(7), "salaryMin", min, "salaryMax", max, "payPeriod", "HOUR");
     }
 
+    private String slotJob(String title, String slotsJson) {
+        return json("title", title, "description", "d", "skills", raw("[\"x\"]"), "city", city,
+                "employmentType", "PART_TIME", "workArrangement", "ON_SITE", "schedule", "Weekends",
+                "deadline", deadline(7), "slots", raw(slotsJson));
+    }
+
     private String publish(String body) throws Exception {
         String created = mvc.perform(post("/recruiter/jobs").header("Authorization", bearer(recruiter))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
@@ -252,6 +258,56 @@ class JobSearchControllerIT extends PostgresIT {
                 .andExpect(jsonPath("$.salary").value("30.000 - 50.000 VND/giờ"));
         search("city", city).andExpect(jsonPath("$[0].payPeriod").value("HOUR"))
                 .andExpect(jsonPath("$[0].salary").value("30.000 - 50.000 VND/giờ"));
+    }
+
+    @Test
+    void slotFilterMatchesJobsWhoseEverySlotIsInsideTheSelection() throws Exception {
+        String saturday = publish(slotJob("Saturday", "[\"SAT_MORNING\"]"));
+        String sundayToo = publish(slotJob("Both days", "[\"SAT_MORNING\",\"SUN_MORNING\"]"));
+        publish(slotJob("Saturday and Monday", "[\"SAT_MORNING\",\"MON_EVENING\"]"));
+        publish(slotJob("No slots", "[]"));
+
+        assertIds(idsFor("city", city, "slots", "SAT_MORNING,SUN_MORNING"), saturday, sundayToo);
+        assertIds(idsFor("city", city, "slots", "SAT_MORNING"), saturday);
+    }
+
+    @Test
+    void jobsWithoutSlotsMatchNoSlotFilterButEveryUnfilteredSearch() throws Exception {
+        publish(slotJob("No slots", "[]"));
+        publish(slotJob("Saturday", "[\"SAT_MORNING\"]"));
+
+        assertThat2(idsFor("city", city, "slots", "SAT_MORNING,SAT_AFTERNOON,SUN_MORNING"), 1);
+        assertThat2(idsFor("city", city), 2);
+    }
+
+    @Test
+    void slotFilterCombinesWithOtherFilters() throws Exception {
+        String match = publish(slotJob("Match", "[\"SAT_MORNING\"]"));
+        publish(json("title", "Other city", "description", "d", "skills", raw("[\"x\"]"), "city", city + "-other",
+                "employmentType", "PART_TIME", "workArrangement", "ON_SITE", "schedule", "Weekends",
+                "deadline", deadline(7), "slots", raw("[\"SAT_MORNING\"]")));
+
+        assertIds(idsFor("city", city, "slots", "SAT_MORNING"), match);
+    }
+
+    @Test
+    void unknownSlot400() throws Exception {
+        mvc.perform(get("/jobs").header("Authorization", bearer(student)).param("slots", "XXX"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.slots").isNotEmpty());
+    }
+
+    @Test
+    void detailShowsTheSlotsInDayOrder() throws Exception {
+        String id = publish(slotJob("With slots", "[\"SUN_MORNING\",\"MON_EVENING\"]"));
+        String none = publish(slotJob("Without slots", "[]"));
+
+        mvc.perform(get("/jobs/" + id).header("Authorization", bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").value(contains("MON_EVENING", "SUN_MORNING")));
+        mvc.perform(get("/jobs/" + none).header("Authorization", bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots").isEmpty());
     }
 
     @Test

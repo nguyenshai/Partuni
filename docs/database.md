@@ -11,7 +11,7 @@ Sources: *PartUni ER Model (Sprint 3)* and *SAD v0.4 §4.3–4.4*. The `JobPosti
 
 ## 2. ER model
 
-There are nine entities in the ER model, plus the storage table `cv_file_content` (§6) and the skill-tag table `job_posting_skill` that holds `JobPosting.skills`. The `StudentProfile` entity is the `CurrentProfile` class in the backend design.
+There are nine entities in the ER model, plus the storage table `cv_file_content` (§6), the skill-tag table `job_posting_skill` that holds `JobPosting.skills`, and the slot table `job_posting_slot` that holds `JobPosting.slots` (`job_id`, `slot` such as `SAT_MORNING`, primary key on both). The `StudentProfile` entity is the `CurrentProfile` class in the backend design.
 
 ### Accounts, profiles and job postings
 An Account has a role and an account state.

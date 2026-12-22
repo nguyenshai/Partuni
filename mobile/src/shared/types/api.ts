@@ -45,6 +45,8 @@ export interface JobDetail extends JobSummary {
   description: string | null;
   requirements: string | null;
   schedule: string | null;
+  /** Working slots (`SAT_MORNING`, ...), Monday first. Empty when the job did not say. */
+  slots: string[];
   state: JobState;
   visibility: Visibility;
   acceptingApplications: boolean;

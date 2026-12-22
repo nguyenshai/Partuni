@@ -61,6 +61,12 @@ public class JobPosting {
     @Column(name = "salary_max")
     private Long salaryMax;
 
+    /** Working slots as {@link WorkSlot#value()} strings; none means the job did not say. */
+    @ElementCollection
+    @CollectionTable(name = "job_posting_slot", joinColumns = @JoinColumn(name = "job_id"))
+    @Column(name = "slot", length = 16, nullable = false)
+    private Set<String> slots = new HashSet<>();
+
     /** What salaryMin/salaryMax are per; MONTH for jobs saved before the field existed. */
     @Enumerated(EnumType.STRING)
     @Column(name = "pay_period", nullable = false, length = 10)
@@ -100,6 +106,7 @@ public class JobPosting {
 
     /** Replaces every content field (PUT semantics). The state is not changed. */
     public void apply(JobInput in) {
+        List<WorkSlot> newSlots = in.slots() == null ? null : WorkSlot.parseAll(in.slots());
         title = blankToNull(in.title());
         description = blankToNull(in.description());
         requirements = blankToNull(in.requirements());
@@ -114,6 +121,11 @@ public class JobPosting {
         // Older app versions do not send the field: keep what is saved (MONTH for a new job).
         if (in.payPeriod() != null) {
             payPeriod = in.payPeriod();
+        }
+        // Same for slots: a missing list keeps them, an empty list clears them.
+        if (newSlots != null) {
+            slots.clear();
+            newSlots.forEach(s -> slots.add(s.value()));
         }
     }
 
@@ -283,6 +295,11 @@ public class JobPosting {
 
     public PayPeriod getPayPeriod() {
         return payPeriod;
+    }
+
+    /** The working slots, Monday first. */
+    public List<String> getSlots() {
+        return WorkSlot.parseAll(slots).stream().map(WorkSlot::value).toList();
     }
 
     public Instant getDeadline() {

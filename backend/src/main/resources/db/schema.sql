@@ -96,6 +96,13 @@ CREATE TABLE IF NOT EXISTS job_posting_skill (
     PRIMARY KEY (job_id, position)
 );
 
+-- Working slots of a job, written DAY_PERIOD (JobPosting.slots, e.g. SAT_MORNING). A job may have none.
+CREATE TABLE IF NOT EXISTS job_posting_slot (
+    job_id UUID        NOT NULL REFERENCES job_posting (job_id) ON DELETE CASCADE,
+    slot   VARCHAR(16) NOT NULL,
+    PRIMARY KEY (job_id, slot)
+);
+
 CREATE TABLE IF NOT EXISTS application (
     application_id          UUID PRIMARY KEY,
     student_account_id      UUID        NOT NULL REFERENCES student_profile (student_account_id),

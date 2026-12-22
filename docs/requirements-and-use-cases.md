@@ -241,7 +241,7 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 
 **Alternative flows:** A1 clears all filters but keeps the keyword. A2 cancels and leaves the previous filters unchanged. A3 handles an unavailable option or a minimum salary above the maximum: the system shows the problem and returns to step 3. A4 shows an empty result. A5 handles a refresh failure with a retry.
 
-> **Implementation (D7):** v0.1.0 filters by city, salary range in VND per month (min/max) and skill tags, together with the keyword. Day and time-slot filters and pay periods other than monthly are not implemented, and their test cases are marked *Not run*.
+> **Implementation (D7, updated 22 Dec 2026):** the filters are city, salary range in VND per month or per hour (min/max and pay period), working days and time slots, and skill tags, together with the keyword. A job matches the slot filter only when it lists slots and all of them are inside the student's selection. Originally, in v0.1.0, the day and time-slot filters and pay periods other than monthly were not implemented, and their test cases were marked *Not run*.
 
 ### UC08 View job details (P1)
 | | |
@@ -359,7 +359,7 @@ The states are Pending, Verified and Rejected. The manual review shows a badge o
 
 **Post-conditions:** Search availability follows the publication state, deadline and moderation. Editing or closing never deletes applications or changes their status.
 
-> **Implementation (D7, partly replaced):** salary is stored as `salaryMin`/`salaryMax` with a `payPeriod` of `MONTH` (default) or `HOUR`. The day and time-slot filter is still not built.
+> **Implementation (D7, replaced):** salary is stored as `salaryMin`/`salaryMax` with a `payPeriod` of `MONTH` (default) or `HOUR`. A job may also list working slots (`SAT_MORNING`, …), stored in `job_posting_slot`.
 
 ### UC13 View applications of a job (P1)
 **Actor:** Recruiter. **Pre-conditions:** the vacancy is the recruiter's own. Closed and expired vacancies stay accessible to the owner.
