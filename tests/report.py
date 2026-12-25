@@ -94,7 +94,8 @@ def main():
     lines = [
         "# PartUni PA5 Automated Testing Report", "",
         "| Revision | Date | Author | Change |", "| --- | --- | --- | --- |",
-        f"| 1.0 | {run_date.date()} | Nguyễn Sơn Hải | Unit agents, system scenarios and coverage results |", "",
+        "| 1.0 | 2026-12-13 | Nguyễn Sơn Hải | Unit agents, system scenarios and coverage results |",
+        f"| 1.1 | {run_date.date()} | Châu Vũ Trung | Measured again on the rewrite branch with the added tests |", "",
         "## Execution summary", "",
         f"- Backend unit agents passed **{unit_passed}/{unit_counts}** cases.",
         f"- Mobile unit tests passed **{mobile['numPassedTests']}/{mobile['numTotalTests']}** cases.",
@@ -107,7 +108,7 @@ def main():
         "", "## Code coverage", "",
         *table(["Execution", "Statements or Java instructions", "Lines", "Methods or functions", "Branches"], [
             ("Backend unit agents", *(percentage(coverage_unit[key]) for key in ("INSTRUCTION", "LINE", "METHOD", "BRANCH"))),
-            ("Mobile unit tests for src/api and src/lib", *(percentage(coverage_mobile[key]) for key in ("statements", "lines", "functions", "branches"))),
+            ("Mobile unit tests for src/shared, src/features and app", *(percentage(coverage_mobile[key]) for key in ("statements", "lines", "functions", "branches"))),
             ("Backend during system tests", *(percentage(coverage_system[key]) for key in ("INSTRUCTION", "LINE", "METHOD", "BRANCH"))),
         ]),
         "", "Java instruction and line percentages use all production classes in the measured build. "
@@ -138,7 +139,7 @@ def main():
             (sid, feature, name, f"tests/system/{file}:{line}", status) for sid, feature, name, file, line, status in rows
         ]),
         "", "## Backend component agents", "",
-        "The JUnit agents generate cases from parameterized inputs and exercise service and domain logic. "
+        "The JUnit agents generate cases from parameterized inputs and exercise controllers, services and domain logic. "
         "Mockito isolates repositories and transaction infrastructure; no PostgreSQL connection is used by these suites.", "",
         *table(["Agent", "Test case", "Script", "Result"], [
             (agent, case["name"], java_script(case["class"]), case["status"])

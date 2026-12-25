@@ -164,7 +164,7 @@ Run these commands from the repository checkout. The PA5 feature inventory is in
 
 ### Unit testing
 
-From the repository root, run `python tests/unit/run_agents.py` using Python 3, Java 21 or later, and the checked-in Maven wrapper. The command runs six component groups with JUnit and Mockito. JaCoCo writes HTML and XML to `backend/target/site/jacoco-unit/`. Test outcomes are written to `backend/target/surefire-unit/` and `backend/target/unit-agents.json`.
+From the repository root, run `python tests/unit/run_agents.py` using Python 3, Java 21 or later, and the checked-in Maven wrapper. The command runs every `*Test` class with JUnit and Mockito (not the `*IT` integration tests) and groups the results by component, taken from the package folder. JaCoCo writes HTML and XML to `backend/target/site/jacoco-unit/`. Test outcomes are written to `backend/target/surefire-unit/` and `backend/target/unit-agents.json`.
 
 For mobile logic, run `npm ci` in `mobile/`, then run `npm run test:coverage -- --runInBand --json --outputFile=coverage/jest-results.json`. Jest writes coverage to `mobile/coverage/`. Backend `mvnw verify` still runs the existing integration suite in addition to unit tests.
 
