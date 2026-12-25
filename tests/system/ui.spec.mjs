@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import {
   account, admin, api, company, createAccount, createCompany, createJob, jobData, login, password,
-  pendingVerification, registration, upload,
+  pendingVerification, registration, suspended, upload,
 } from './fixtures.mjs';
 
 const recruiter = { email: 'recruiter@partuni.test', password: 'PartUniRecruiter!2026' };
@@ -136,6 +136,143 @@ test('UC17-U01 [F-UC17-1] Find a suspended seed account in the admin UI', async 
   await page.getByTestId('adminUsers.search').fill('suspended@partuni.test');
   await page.getByTestId('adminUsers.searchButton').click();
   await expect(page.getByTestId('adminUsers.item.00000000-0000-4000-8000-000000000003')).toBeVisible();
+});
+
+// The six use cases below had API scenarios only. Closing a posting and deleting a draft ask for
+// confirmation through Alert.alert, which does nothing on Expo Web, so those two stay API-only.
+async function rejectedSignIn(page, request, user, status) {
+  const { message } = await api(request)('POST', '/auth/login', status, { data: user });
+  await signIn(page, user);
+  await expect(page.getByText(message)).toBeVisible();
+  await expect(page.getByTestId('signIn.submitButton')).toBeVisible();
+  await expect(page.getByTestId('jobs.searchButton')).toHaveCount(0);
+}
+
+async function submitted(request) {
+  const { recruiter: owner, call } = await createCompany(request);
+  const job = await createJob(call);
+  const student = await createAccount(request, 'STUDENT');
+  const studentApi = api(request, student.token);
+  const cv = await upload(studentApi);
+  const item = await studentApi('POST', '/jobs/' + job.id + '/applications', 201, { data: { cvVersionId: cv.id } });
+  return { owner, call, job, student, studentApi, id: item.applicationId };
+}
+
+async function openJob(page, job) {
+  await page.getByTestId('jobs.keyword').fill(job.title);
+  await page.getByTestId('jobs.searchButton').click();
+  await page.getByTestId('jobs.item.' + job.id).click();
+}
+
+async function decide(page, request, choice, message) {
+  const item = await submitted(request);
+  await signIn(page, item.owner);
+  await page.getByTestId('recruiterJobs.applicants.' + item.job.id).click();
+  await page.getByTestId('applicants.item.' + item.id).click();
+  await page.getByTestId('applicant.updateStatusButton').click();
+  await page.getByTestId('applicant.' + choice + 'Button').click();
+  await page.getByTestId('applicant.message').fill(message);
+  await page.getByTestId('applicant.continueButton').click();
+  await page.getByTestId('applicant.confirmButton').click();
+  await expect.poll(async () => (await item.studentApi('GET', '/applications/' + item.id, 200)).status)
+    .toBe(choice === 'accept' ? 'ACCEPTED' : 'REJECTED');
+  await expect(page.getByTestId('applicant.updateStatusButton')).toHaveCount(0);
+}
+
+const inDays = days => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+test('UC02-U01 [F-UC02-2] Show the server message for a wrong password and stay on sign-in', async ({ page, request }) => {
+  const user = await createAccount(request, 'STUDENT');
+  await rejectedSignIn(page, request, { email: user.email, password: 'WrongPassword!2026' }, 401);
+});
+
+test('UC02-U02 [F-UC02-3] Keep a suspended account out of the app', async ({ page, request }) => {
+  await rejectedSignIn(page, request, suspended, 403);
+});
+
+test('UC08-U01 [F-UC08-4] Replace Apply with a link to the existing application', async ({ page, request }) => {
+  const item = await submitted(request);
+  await signIn(page, item.student);
+  await openJob(page, item.job);
+  await expect(page.getByTestId('jobDetail.viewApplicationButton')).toBeVisible();
+  await expect(page.getByTestId('jobDetail.applyButton')).toHaveCount(0);
+});
+
+test('UC09-U01 [F-UC09-1] Apply with a selected CV and cover note, then open the application', async ({ page, request }) => {
+  const { call } = await createCompany(request);
+  const job = await createJob(call);
+  const student = await createAccount(request, 'STUDENT');
+  const studentApi = api(request, student.token);
+  const cv = await upload(studentApi);
+  await signIn(page, student);
+  await openJob(page, job);
+  await page.getByTestId('jobDetail.applyButton').click();
+  await page.getByTestId('apply.cv.' + cv.id).click();
+  await page.getByTestId('apply.coverNote').fill('Sent from the web system test');
+  await page.getByTestId('apply.reviewButton').click();
+  await page.getByTestId('apply.confirmButton').click();
+  await expect(page.getByText('Application received')).toBeVisible();
+  const id = (await studentApi('GET', '/jobs/' + job.id, 200)).myApplicationId;
+  expect(await studentApi('GET', '/applications/' + id, 200))
+    .toMatchObject({ status: 'PENDING', coverNote: 'Sent from the web system test' });
+  await page.getByTestId('apply.viewApplicationsButton').click();
+  await page.getByTestId('applications.item.' + id).click();
+  await expect(page.getByText('Sent from the web system test').filter({ visible: true })).toBeVisible();
+});
+
+test('UC11-U01 [F-UC11-2] Edit and save the company profile', async ({ page, request }) => {
+  const { recruiter: owner, call } = await createCompany(request);
+  await signIn(page, owner);
+  await page.getByTestId('tabs.company').click();
+  await expect(page.getByTestId('company.industry')).toHaveValue(company.industry);
+  await page.getByTestId('company.industry').fill('Education');
+  await page.getByTestId('company.saveButton').click();
+  await expect.poll(async () => (await call('GET', '/recruiter/company', 200)).industry).toBe('Education');
+});
+
+test('UC12-U01 [F-UC12-3] Save a draft, publish it and save a change', async ({ page, request }) => {
+  const { recruiter: owner, call } = await createCompany(request);
+  const title = 'Editor posting ' + randomUUID();
+  const posting = async () => (await call('GET', '/recruiter/jobs', 200)).find(job => job.title.startsWith(title));
+  await signIn(page, owner);
+  await page.getByTestId('recruiterJobs.createButton').click();
+  await page.getByTestId('jobEditor.title').fill(title);
+  await page.getByTestId('jobEditor.saveDraftButton').click();
+  await expect(page.getByText('Draft saved.')).toBeVisible();
+  expect((await posting()).state).toBe('DRAFT');
+  await page.getByTestId('jobEditor.description').fill('Written in the job editor');
+  await page.getByTestId('jobEditor.skills').fill('Automation, SQL');
+  await page.getByTestId('jobEditor.city').fill(company.city);
+  await page.getByTestId('jobEditor.employmentType.PART_TIME').click();
+  await page.getByTestId('jobEditor.workArrangement.REMOTE').click();
+  await page.getByTestId('jobEditor.schedule').fill('Weekends');
+  await page.getByTestId('jobEditor.deadline').fill(inDays(14));
+  await page.getByTestId('jobEditor.publishButton').click();
+  await expect(page.getByText('Job published. Students can now see it.')).toBeVisible();
+  expect((await posting()).state).toBe('PUBLISHED');
+  await page.getByTestId('jobEditor.title').fill(title + ' updated');
+  await page.getByTestId('jobEditor.saveButton').click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  expect((await posting()).title).toBe(title + ' updated');
+});
+
+test('UC12-U02 [F-UC12-4] Reopen a closed posting with a new deadline', async ({ page, request }) => {
+  const { recruiter: owner, call } = await createCompany(request);
+  const job = await createJob(call, { state: 'CLOSED' });
+  await signIn(page, owner);
+  await page.getByTestId('recruiterJobs.item.' + job.id).click();
+  await page.getByTestId('jobEditor.reopenDeadline').fill(inDays(21));
+  await page.getByTestId('jobEditor.reopenButton').click();
+  await expect(page.getByText('Job reopened.')).toBeVisible();
+  expect((await call('GET', '/recruiter/jobs/' + job.id, 200)).state).toBe('PUBLISHED');
+});
+
+test('UC15-U01 [F-UC15-1] Accept a candidate with a message', async ({ page, request }) => {
+  await decide(page, request, 'accept', 'Please come on Monday');
+});
+
+test('UC15-U02 [F-UC15-1] Reject a candidate with a message', async ({ page, request }) => {
+  await decide(page, request, 'reject', 'The position is filled');
 });
 
 // UC05 on Expo Web: the camera call opens a file chooser, so a test picture stands in for each photo.

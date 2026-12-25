@@ -85,6 +85,27 @@ function minimalPdf() {
     `trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n${pdf.length}\n%%EOF\n`);
 }
 
+/** A PDF that declares password protection, so the server cannot open it without one. */
+export function lockedPdf() {
+  const key = '0'.repeat(64);
+  const body = '%PDF-1.4\n';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [] /Count 0 >>',
+    `<< /Filter /Standard /V 1 /R 2 /O <${key}> /U <${key}> /P -4 >>`,
+  ];
+  let pdf = body;
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const id = '0'.repeat(32);
+  return Buffer.from(pdf + `xref\n0 4\n0000000000 65535 f \n` +
+    offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('') +
+    `trailer\n<< /Size 4 /Root 1 0 R /Encrypt 3 0 R /ID [<${id}> <${id}>] >>\nstartxref\n${pdf.length}\n%%EOF\n`);
+}
+
 /** A valid PDF with one raw RGB picture per page, the shape of a scanned paper CV (UC05). */
 export function scanPdf(colors = ['\xff\x00\x00', '\x00\x00\xff']) {
   const kids = colors.map((_, i) => `${3 + i * 3} 0 R`).join(' ');

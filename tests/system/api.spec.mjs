@@ -2,7 +2,7 @@ import { expect, test as base, request } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import {
   account, admin, api, company, createAccount, createCompany, createJob, jobData, login, missing, password,
-  pendingVerification, registration, scanPdf, suspended, upload, uploadFile,
+  lockedPdf, pendingVerification, registration, scanPdf, suspended, upload, uploadFile,
 } from './fixtures.mjs';
 
 const test = base.extend({
@@ -132,6 +132,8 @@ cases('UC04', [
     expect((await get(call, '/applications/' + item.applicationId)).cvDisplayName).toBe('System CV');
     expect((await get(env.recruiterApi, applicantPath(item))).cv.displayName).toBe('System CV');
   }],
+  [2, 'Reject a password-protected PDF', async ({ studentApi }) =>
+    expect((await uploadFile(studentApi, lockedPdf(), 400)).fields.file).toBe('The PDF is password-protected')],
 ]);
 
 cases('UC06', [
@@ -237,6 +239,21 @@ cases('UC09', [
     await studentApi('DELETE', '/cvs/' + cv.id, 204);
     await post(studentApi, applicationPath(open), cvData(cv), 400);
   }],
+  [4, 'Refuse an application without a chosen CV', async ({ studentApi, open }) =>
+    expect((await post(studentApi, applicationPath(open), { coverNote: 'No CV' }, 400)).fields).toHaveProperty('cvVersionId')],
+  [3, 'Refuse an application to a hidden job', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    await hide(adminApi, job, version);
+    await post(env.studentApi, applicationPath(job), cvData(env.cv), 409);
+  }],
+  [3, 'Refuse an application after the deadline has passed', async env => {
+    // Deadlines are cut to the minute, so publish a posting that ends soon and wait for it.
+    test.setTimeout(150_000);
+    const soon = new Date(Date.now() + 75_000).toISOString();
+    const job = await createJob(env.recruiterApi, { data: { ...jobData(), deadline: soon } });
+    await new Promise(done => setTimeout(done, Math.max(0, Date.parse(job.deadline) - Date.now() + 2000)));
+    await post(env.studentApi, applicationPath(job), cvData(env.cv), 409);
+  }],
 ]);
 
 cases('UC10', [
@@ -330,6 +347,12 @@ cases('UC12', [
   [6, 'Block editing another recruiter posting', async ({ http, open }) => {
     const other = await createAccount(http, 'RECRUITER');
     await put(api(http, other.token), postingPath(open), jobData(), 403);
+  }],
+  [2, 'Keep a published posting unchanged when an edit breaks the publish rules', async ({ recruiterApi }) => {
+    const job = await createJob(recruiterApi);
+    const error = await put(recruiterApi, postingPath(job), { ...jobData(job.title), description: '' }, 400);
+    expect(error.fields).toHaveProperty('description');
+    expect(await get(recruiterApi, postingPath(job))).toMatchObject({ state: 'PUBLISHED', description: job.description });
   }],
 ]);
 
@@ -475,6 +498,25 @@ cases('UC17', [
     await post(adminApi, '/admin/users/' + recruiter.userId + '/suspend', {});
     expect(await get(api(env.http, student.token), '/jobs', 200, { keyword: job.title })).toEqual([]);
     expect((await get(api(env.http, student.token), '/applications/' + submitted.applicationId)).jobAvailability).toBe('UNAVAILABLE');
+  }],
+  [3, 'Refuse to suspend an account that is already suspended', async ({ http }) => {
+    const call = api(http, (await login(http, admin)).token);
+    const path = '/admin/users/' + (await createAccount(http, 'STUDENT')).userId;
+    await post(call, path + '/suspend', {});
+    await post(call, path + '/suspend', {}, 409);
+    expect((await get(call, path)).stateHistory).toHaveLength(1);
+  }],
+  [4, 'Refuse to reactivate an account that is already active', async ({ http }) => {
+    const call = api(http, (await login(http, admin)).token);
+    const path = '/admin/users/' + (await createAccount(http, 'STUDENT')).userId;
+    await post(call, path + '/reactivate', {}, 409);
+    expect((await get(call, path)).stateHistory).toHaveLength(0);
+  }],
+  [3, 'Reject a suspension reason over 500 characters', async ({ http }) => {
+    const call = api(http, (await login(http, admin)).token);
+    const path = '/admin/users/' + (await createAccount(http, 'STUDENT')).userId;
+    expect((await post(call, path + '/suspend', { reason: 'x'.repeat(501) }, 400)).fields).toHaveProperty('reason');
+    expect((await get(call, path)).state).toBe('ACTIVE');
   }],
 ]);
 
