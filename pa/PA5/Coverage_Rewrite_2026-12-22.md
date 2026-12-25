@@ -50,6 +50,8 @@ Newer figures than the table under "Results". Measured on the working tree of `r
 
 Ported from Hải's tests: `RecruiterJobServiceTest` (4) and `StudentJobServiceTest` (4) replace `JobServiceTest`, because `JobService` became two services.
 
+System tests were run again on 25 Dec 2026 after merging the last scenarios: 144/144 passed (110 API, 34 Chromium). Backend coverage during that run: lines 92.01% (1370/1489), branches 72.67% (428/589, below 80%), methods 92.29% (479/519). These replace the Playwright figures above; the full tables are in `Automated_Testing_Report.md`.
+
 ## Hard to test, to be done later (25 Dec 2026)
 
 | Part | Why it is hard | Covered today by | What to do later |
