@@ -186,6 +186,8 @@ For mobile logic, run `npm ci` in `mobile/`, then run `npm run test:coverage -- 
    java '-javaagent:target/org.jacoco.agent-0.8.16-runtime.jar=output=tcpserver,address=127.0.0.1,port=16300' -jar target/partuni-backend-0.0.1-SNAPSHOT.jar
    ```
 
+   If the backend stops with `Unable to establish loopback connection` (seen on 25 Dec 2026 with JDK 27 on Windows), add `'-Djdk.net.unixdomain.tmpdir=C:\Users\Public'` before `-javaagent` in the `java` command.
+
 3. After `http://127.0.0.1:18080/health` responds, seed the database from the repository root.
 
    ```powershell

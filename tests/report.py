@@ -85,7 +85,6 @@ def main():
         raise ValueError("Scenario IDs must be unique and every feature ID must exist in the inventory.")
     mapped = {feature: [sid for sid, f, _, _, _, outcome in rows if f == feature and outcome == "Passed"]
               for feature in features}
-    in_scope = [f for f in features if f.split("-")[1] not in {"UC05", "UC18", "UC19"}]
     passed = sum(row[-1] == "Passed" for row in rows)
     unit_counts = sum(len(cases) for cases in unit.values())
     unit_passed = sum(case["status"] == "Passed" for cases in unit.values() for case in cases)
@@ -101,11 +100,10 @@ def main():
         f"- Mobile unit tests passed **{mobile['numPassedTests']}/{mobile['numTotalTests']}** cases.",
         f"- System tests passed **{passed}/{len(rows)}** scenarios.",
         f"- Functional coverage across all modeled features is **{percentage((sum(bool(x) for x in mapped.values()), len(features)))}**.",
-        f"- Functional coverage for Sprint 5 scope is **{percentage((sum(bool(mapped[f]) for f in in_scope), len(in_scope)))}**.",
-        "- Each feature counts once when at least one mapped scenario passed. UC05, UC18 and UC19 are deferred and stay in the full denominator.",
+        "- Each feature counts once when at least one mapped scenario passed.",
         f"- Application checkout before report generation was `{revision}`. The system environment uses "
         "Spring Boot, a disposable PostgreSQL 16 database, and the Expo Web client. "
-        "Native Android flows require APK verification. UC16-U05 uses a legacy snapshot response fixture to exercise the missing-contact UI.",
+        "Native Android flows, including the UC05 camera and on-device PDF build, require APK verification. UC16-U05 uses a legacy snapshot response fixture to exercise the missing-contact UI.",
         "", "## Code coverage", "",
         *table(["Execution", "Statements or Java instructions", "Lines", "Methods or functions", "Branches"], [
             ("Backend unit agents", *(percentage(coverage_unit[key]) for key in ("INSTRUCTION", "LINE", "METHOD", "BRANCH"))),
@@ -129,7 +127,7 @@ def main():
         "", "## Scenario counts per use case", "",
         *table(["Use case", "Executed", "Passed"], [
             (uc, sum(row[0].startswith(uc) for row in rows), sum(row[0].startswith(uc) and row[-1] == "Passed" for row in rows))
-            for uc in sorted({f.split("-")[1] for f in in_scope})
+            for uc in sorted({f.split("-")[1] for f in features})
         ]),
         "", "## Feature inventory", "",
         *table(["Feature", "Behavior", "Passing scenarios"], [

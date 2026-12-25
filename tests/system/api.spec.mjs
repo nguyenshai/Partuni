@@ -1,5 +1,8 @@
 import { expect, test as base, request } from '@playwright/test';
-import { account, admin, api, company, createAccount, createJob, jobData, login, missing, password, suspended, upload } from './fixtures.mjs';
+import {
+  account, admin, api, company, createAccount, createCompany, createJob, jobData, login, missing, password,
+  pendingVerification, registration, scanPdf, suspended, upload, uploadFile,
+} from './fixtures.mjs';
 
 const test = base.extend({
   env: [async ({}, use) => {
@@ -418,5 +421,201 @@ cases('UC17', [
     await post(adminApi, '/admin/users/' + recruiter.userId + '/suspend', {});
     expect(await get(api(env.http, student.token), '/jobs', 200, { keyword: job.title })).toEqual([]);
     expect((await get(api(env.http, student.token), '/applications/' + submitted.applicationId)).jobAvailability).toBe('UNAVAILABLE');
+  }],
+]);
+
+// UC05 runs on the device up to the PDF; the server side of it is the normal CV upload (step 6).
+const newStudent = async env => api(env.http, (await createAccount(env.http, 'STUDENT')).token);
+
+cases('UC05', [
+  [3, 'Accept a multi-page picture PDF and return the same bytes', async env => {
+    const call = await newStudent(env);
+    const scan = scanPdf();
+    const cv = await uploadFile(call, scan, 201);
+    expect(await get(call, '/cvs')).toEqual([expect.objectContaining({ id: cv.id, displayName: 'Scanned CV' })]);
+    expect((await get(call, '/cvs/' + cv.id + '/download')).equals(scan)).toBe(true);
+  }],
+  [4, 'Reject a scan over 10 MB and keep no CV', async env => {
+    const call = await newStudent(env);
+    const large = Buffer.concat([scanPdf(), Buffer.alloc(10 * 1024 * 1024, 0x20)]);
+    expect((await uploadFile(call, large, 400)).fields.file).toBeTruthy();
+    expect(await get(call, '/cvs')).toEqual([]);
+  }],
+  [4, 'Reject a captured picture that was not turned into a PDF', async env => {
+    const call = await newStudent(env);
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
+    expect((await uploadFile(call, jpeg, 400)).fields.file).toBeTruthy();
+    expect(await get(call, '/cvs')).toEqual([]);
+  }],
+  [3, 'Retry after a rejected upload and create exactly one CV', async env => {
+    const call = await newStudent(env);
+    await uploadFile(call, scanPdf().subarray(0, 40), 400);
+    const cv = await uploadFile(call, scanPdf(), 201);
+    expect((await get(call, '/cvs')).map(item => item.id)).toEqual([cv.id]);
+  }],
+  [5, 'Refuse a scan upload from a recruiter or a signed-out caller', async env => {
+    await uploadFile(env.recruiterApi, scanPdf(), 403);
+    await uploadFile(api(env.http), scanPdf(), 401);
+  }],
+]);
+
+const adminOf = async env => api(env.http, (await login(env.http, admin)).token);
+const moderationPath = job => '/admin/jobs/' + job.id;
+const feed = async (call, job) => (await get(call, '/jobs', 200, { keyword: job.title })).map(item => item.id);
+
+async function moderated(env) {
+  const job = await createJob(env.recruiterApi);
+  const adminApi = await adminOf(env);
+  const { version } = await get(adminApi, moderationPath(job));
+  return { job, adminApi, version };
+}
+
+const hide = (adminApi, job, version, status = 200, body = { category: 'FRAUD', note: 'Asks for a deposit' }) =>
+  post(adminApi, moderationPath(job) + '/hide', { ...body, version }, status);
+
+cases('UC18', [
+  [1, 'Find a published posting and open it with an empty history', async env => {
+    const { job, adminApi } = await moderated(env);
+    expect(await get(adminApi, '/admin/jobs', 200, { keyword: job.title.toUpperCase(), visibility: 'VISIBLE' }))
+      .toEqual([expect.objectContaining({ id: job.id, visibility: 'VISIBLE' })]);
+    expect(await get(adminApi, moderationPath(job))).toMatchObject({ title: job.title, history: [] });
+  }],
+  [2, 'Hide a posting with a reason, remove it from students and tell the owner', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    expect(await hide(adminApi, job, version)).toMatchObject({
+      visibility: 'HIDDEN', state: 'PUBLISHED',
+      history: [{ action: 'HIDE', reason: 'Suspected fraud: Asks for a deposit', adminEmail: admin.email }],
+    });
+    expect(await feed(env.studentApi, job)).toEqual([]);
+    await get(env.studentApi, '/jobs/' + job.id, 404);
+    await post(env.studentApi, applicationPath(job), cvData(env.cv), 409);
+    expect(await get(env.recruiterApi, '/recruiter/jobs'))
+      .toContainEqual(expect.objectContaining({ id: job.id, moderationReason: 'Suspected fraud: Asks for a deposit' }));
+  }],
+  [3, 'Keep the existing application and its status when a posting is hidden', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    const user = await createAccount(env.http, 'STUDENT');
+    const item = await pending(env, user, job);
+    await hide(adminApi, job, version);
+    const call = api(env.http, user.token);
+    expect(await get(call, '/applications/' + item.applicationId))
+      .toMatchObject({ status: 'PENDING', jobAvailability: 'UNAVAILABLE' });
+    expect((await get(call, '/jobs/' + job.id)).acceptingApplications).toBe(false);
+  }],
+  [4, 'Restore a hidden posting with a reason and keep both history entries', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    const hidden = await hide(adminApi, job, version);
+    const restored = await post(adminApi, moderationPath(job) + '/restore', { reason: 'Appeal accepted', version: hidden.version });
+    expect(restored).toMatchObject({ visibility: 'VISIBLE',
+      history: [{ action: 'RESTORE', reason: 'Appeal accepted' }, { action: 'HIDE' }] });
+    expect(await feed(env.studentApi, job)).toEqual([job.id]);
+  }],
+  [4, 'Restore visibility without reopening a closed posting', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    await hide(adminApi, job, version);
+    await post(env.recruiterApi, postingPath(job) + '/close');
+    const closed = await get(adminApi, moderationPath(job));
+    const restored = await post(adminApi, moderationPath(job) + '/restore', { reason: 'Reviewed', version: closed.version });
+    expect(restored).toMatchObject({ visibility: 'VISIBLE', state: 'CLOSED' });
+    expect(await feed(env.studentApi, job)).toEqual([]);
+  }],
+  [5, 'Require a reason to hide and to restore', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    expect((await hide(adminApi, job, version, 400, {})).fields.category).toBeTruthy();
+    expect((await get(adminApi, moderationPath(job))).visibility).toBe('VISIBLE');
+    const hidden = await hide(adminApi, job, version);
+    expect((await post(adminApi, moderationPath(job) + '/restore', { reason: '  ', version: hidden.version }, 400))
+      .fields.reason).toBeTruthy();
+    expect((await get(adminApi, moderationPath(job))).visibility).toBe('HIDDEN');
+  }],
+  [6, 'Refuse a decision on a posting the recruiter changed during review', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    await put(env.recruiterApi, postingPath(job), { ...jobData(job.title), description: 'Changed during review' });
+    await hide(adminApi, job, version, 409);
+    expect(await get(adminApi, moderationPath(job))).toMatchObject({ visibility: 'VISIBLE', history: [] });
+  }],
+  [7, 'Refuse moderation by a student, a recruiter or a signed-out caller', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    for (const [call, status] of [[env.studentApi, 403], [env.recruiterApi, 403], [api(env.http), 401]]) {
+      await get(call, '/admin/jobs', status);
+      await hide(call, job, version, status);
+    }
+    expect((await get(adminApi, moderationPath(job))).visibility).toBe('VISIBLE');
+  }],
+]);
+
+const verificationPath = id => '/admin/verifications/' + id;
+const requestPath = '/recruiter/company/verification';
+
+async function decide(review, decision, note = 'Checked against the register', status = 200) {
+  const { version } = await get(review.adminApi, verificationPath(review.id));
+  return post(review.adminApi, verificationPath(review.id) + '/decision', { decision, note, version }, status);
+}
+
+cases('UC19', [
+  [1, 'Create a pending request with the business identity', async ({ http }) => {
+    const owner = await createCompany(http);
+    expect(await post(owner.call, requestPath, registration, 201)).toMatchObject({ status: 'PENDING', ...registration });
+    expect(await get(owner.call, '/recruiter/company')).toMatchObject({ verificationStatus: 'PENDING' });
+  }],
+  [2, 'Reject a request with an incomplete profile and blank identity', async ({ http }) => {
+    const user = await createAccount(http, 'RECRUITER');
+    const error = await post(api(http, user.token), requestPath, { businessName: '', businessReference: '' }, 400);
+    expect(Object.keys(error.fields)).toEqual(expect.arrayContaining(['company', 'businessName', 'businessReference']));
+  }],
+  [2, 'Refuse a second request while one is pending', async ({ http }) => {
+    const owner = await createCompany(http);
+    await post(owner.call, requestPath, registration, 201);
+    await post(owner.call, requestPath, registration, 409);
+  }],
+  [3, 'Verify a company and show the badge on its jobs', async env => {
+    const review = await pendingVerification(env.http);
+    const job = await createJob(review.call);
+    expect((await get(env.studentApi, '/jobs/' + job.id)).companyVerified).toBe(false);
+    expect(await decide(review, 'VERIFIED')).toMatchObject({
+      status: 'VERIFIED', reviewerEmail: admin.email, reviewNote: 'Checked against the register' });
+    expect((await get(env.studentApi, '/jobs/' + job.id)).companyVerified).toBe(true);
+    expect(await get(env.studentApi, '/jobs', 200, { keyword: job.title }))
+      .toEqual([expect.objectContaining({ id: job.id, companyVerified: true })]);
+  }],
+  [4, 'Reject with a reason, then accept a resubmission and keep the history', async env => {
+    const review = await pendingVerification(env.http);
+    await decide(review, 'REJECTED', 'Registration number not found');
+    expect(await get(review.call, '/recruiter/company'))
+      .toMatchObject({ verificationStatus: 'REJECTED', verificationNote: 'Registration number not found' });
+    const again = await post(review.call, requestPath, registration, 201);
+    expect((await get(review.adminApi, verificationPath(again.id))).history.map(item => item.status))
+      .toEqual(['PENDING', 'REJECTED']);
+  }],
+  [5, 'Require a review note and refuse a second decision', async env => {
+    const review = await pendingVerification(env.http);
+    expect((await decide(review, 'VERIFIED', ' ', 400)).fields.note).toBeTruthy();
+    expect((await get(review.adminApi, verificationPath(review.id))).status).toBe('PENDING');
+    await decide(review, 'VERIFIED');
+    await decide(review, 'REJECTED', 'Too late', 409);
+  }],
+  [6, 'Refuse a decision on a request changed by a company rename', async env => {
+    const review = await pendingVerification(env.http);
+    const { version } = await get(review.adminApi, verificationPath(review.id));
+    await put(review.call, '/recruiter/company', { ...company, name: review.name + ' Renamed' });
+    await post(review.adminApi, verificationPath(review.id) + '/decision', { decision: 'VERIFIED', note: 'Old data', version }, 409);
+    expect((await get(review.adminApi, verificationPath(review.id))).status).toBe('PENDING');
+  }],
+  [7, 'Remove the badge and open a new review when a verified company is renamed', async env => {
+    const review = await pendingVerification(env.http);
+    const job = await createJob(review.call);
+    await decide(review, 'VERIFIED');
+    await put(review.call, '/recruiter/company', { ...company, name: review.name + ' Renamed' });
+    expect(await get(review.call, '/recruiter/company')).toMatchObject({ verificationStatus: 'PENDING' });
+    expect((await get(env.studentApi, '/jobs/' + job.id)).companyVerified).toBe(false);
+  }],
+  [8, 'Refuse review by anyone but an administrator', async env => {
+    const review = await pendingVerification(env.http);
+    for (const [call, status] of [[env.studentApi, 403], [review.call, 403], [api(env.http), 401]]) {
+      await get(call, '/admin/verifications', status);
+      await post(call, verificationPath(review.id) + '/decision', { decision: 'VERIFIED', note: 'Self', version: 0 }, status);
+    }
+    await post(env.studentApi, requestPath, registration, 403);
+    expect((await get(review.adminApi, verificationPath(review.id))).status).toBe('PENDING');
   }],
 ]);
