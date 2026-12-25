@@ -120,7 +120,6 @@ Packages, routes and conventions are described in [docs/repository-structure.md]
 | [Cách từng phần hoạt động](docs/giai-thich/02-ban-do-thu-muc.md) | Vietnamese explanations of each feature (`docs/giai-thich/`) |
 | [Restructure notes](docs/superpowers/rewrite-progress.md) | Results of the 17 Dec restructure and items still open |
 | [PA5 report](pa/PA5/Automated_Testing_Report.md) (`main`) and [coverage on `rewrite`](pa/PA5/Coverage_Rewrite_2026-12-22.md) | Test results |
-| [Tracking tool](tracking/README.md) | Jira and GitHub evidence helper (Vietnamese) |
 | `docs/archive/` | Plans and specs of finished work |
 
 The original course deliverables (.docx / .pdf) are not stored in this repository. These Markdown files are the consolidated version.
