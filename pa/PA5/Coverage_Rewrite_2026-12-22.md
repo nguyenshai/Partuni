@@ -2,6 +2,21 @@
 
 Measured after porting Nguyễn Sơn Hải's PA5 automated tests (commit `63ede99`) to the `rewrite` package layout and adding unit tests for the largest untested services. This file does not replace `Automated_Testing_Report.md`, whose figures were measured on `main` at `55d2272`.
 
+## Update 25 Dec 2026
+
+Newer figures than the table under "Results". Measured on the working tree of `rewrite` with JDK 27; the new tests are not committed yet.
+
+| Execution | Lines | Branches | Methods |
+| --- | --- | --- | --- |
+| Backend unit tests only (`*Test`) | **88.58%** (1319/1489) | 81.83% (482/589) | 86.51% (449/519) |
+| Backend all tests (`mvnw verify`) | **98.79%** (1471/1489) | 92.53% (545/589) | 97.50% (506/519) |
+| Mobile, every file in `src/shared`, `src/features` and `app` | **98.65%** (1761/1785) | 87.59% (1441/1645) | 97.44% (534/548) |
+
+- Mobile: 362 tests passed (46 suites), statements 96.93%. Backend: 390 tests in `mvnw verify`, no failures. `collectCoverageFrom` now also counts screens (`.tsx`) and `app/`.
+- Mobile screen tests replace the hook or API with fake data. They check what a screen shows and which function a press calls; they do not replace checks on a device (camera, file picker, keyboard).
+- Added backend unit tests: `ControllerDelegationTest`, `ProfileValidationTest`.
+- On Windows with JDK 27, set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Users\Public` before Maven (see `docs/TEST.md`).
+
 ## Results
 
 | Execution | Lines | Branches | Methods | Threshold 80% (lines) |
@@ -35,11 +50,16 @@ Measured after porting Nguyễn Sơn Hải's PA5 automated tests (commit `63ede9
 
 Ported from Hải's tests: `RecruiterJobServiceTest` (4) and `StudentJobServiceTest` (4) replace `JobServiceTest`, because `JobService` became two services.
 
-## Still not unit-tested
+## Hard to test, to be done later (25 Dec 2026)
 
-- `JobSpecifications` (search query building, 56 lines) and `SecurityConfig` (37 lines) are only covered by integration tests.
-- Controllers have no unit tests; integration tests cover them.
-- Mobile screens (`*.tsx`) have no automated UI tests. Android flows still need device checks.
+| Part | Why it is hard | Covered today by | What to do later |
+| --- | --- | --- | --- |
+| Camera scan (UC05-01, 02, 04, 05) | Needs a real camera and the permission dialog | Web system tests with a fake picture; Jest with a mocked camera | Run by hand on an Android phone |
+| File picker, opening a PDF, mail and phone apps (UC04, UC10, UC14, UC16) | Depends on other apps on the device | Jest with the device libraries mocked | Run by hand on a phone, including the earlier "cannot open CV" defect (B005) |
+| On-screen keyboard over bottom sheets | Layout only shows on a device | Jest with mocked keyboard events | Check by eye on a phone |
+| Saving while offline (UC18-06, UC19-07) | The web test fakes the network loss | System tests | Repeat in airplane mode on a phone |
+| `JobSpecifications`, `SecurityConfig` | A unit test would have to mock much of Spring and JPA | Integration tests | Keep them as integration tests |
+| Fake-data mode `mobile/src/shared/api/mocks` (16 lines) | Not part of the release app | Partly by Jest | Leave as is |
 
 ## How to reproduce
 

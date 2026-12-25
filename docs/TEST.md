@@ -154,6 +154,8 @@ The versioned test plan v4, cases v5, report and `results_A15.csv` are in the te
 
 Existing device evidence refers to APK v0.1.0 / commit `281d75a`, not automatically to this branch. Backend tests, Expo Doctor and bundle export do not replace a phone/emulator retest of CV upload (DEF-01). Record the tested SHA/tag, API URL, device and date for each manual run.
 
+Coverage thresholds (80%): `./mvnw verify` fails when lines, branches or methods of the whole backend test run drop below it (JaCoCo `check`), and `npm run test:coverage` fails when lines, statements, branches or functions of the mobile app do (Jest `coverageThreshold`). To run only some mobile tests, use `npx jest <name>` without `--coverage`.
+
 `Verify PartUni` runs backend verification and mobile typecheck/Expo Doctor/export. The separate `PA4 Android APK` workflow can check out tag `v0.1.0` for `preview`; that build does not validate the latest branch. Its push trigger is limited to `trung`, so pushing `thai/pa4-tracking` does not produce a new APK.
 
 ## PA5 automated testing
