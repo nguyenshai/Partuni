@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import {
   account, admin, api, company, createAccount, createCompany, createJob, jobData, login, password,
@@ -375,4 +376,189 @@ test('UC19-U04 [F-UC19-5] Keep the request pending when the review note is blank
   await page.getByTestId('adminVerification.confirmButton').click();
   await expect(page.getByText('Write a short review note')).toBeVisible();
   expect((await review.adminApi('GET', '/admin/verifications/' + review.id, 200)).status).toBe('PENDING');
+});
+
+test('UC04-U01 [F-UC04-5] Rename a CV in My CVs; the earlier application keeps its name', async ({ page, request }) => {
+  const user = await createAccount(request, 'STUDENT');
+  const call = api(request, user.token);
+  const cv = await upload(call);
+  const job = await createJob((await createCompany(request)).call);
+  const item = await call('POST', '/jobs/' + job.id + '/applications', 201, { data: { cvVersionId: cv.id } });
+  await signIn(page, user);
+  await page.getByTestId('jobs.cvsButton').click();
+  await page.getByTestId('cvs.renameButton.' + cv.id).click();
+  await page.getByTestId('cvs.renameInput').fill('CV An 2026 (English)');
+  await page.getByTestId('cvs.renameSaveButton').click();
+  await expect(page.getByTestId('cvs.item.' + cv.id)).toContainText('CV An 2026 (English)');
+  expect((await call('GET', '/applications/' + item.applicationId, 200)).cvDisplayName).toBe('System CV');
+});
+
+const rowIds = (page, prefix) => page.locator(`[data-testid^="${prefix}"]`)
+  .evaluateAll((rows, start) => rows.map(row => row.dataset.testid.slice(start)), prefix.length);
+
+test('UC06-U01 [F-UC06-4] Load the next page of search results', async ({ page, request }) => {
+  const owner = await createCompany(request);
+  const word = 'helper' + randomUUID().slice(0, 8);
+  const newest = [];
+  for (let i = 0; i < 25; i++) newest.unshift((await createJob(owner.call, { data: jobData(word + ' ' + i) })).id);
+  await signIn(page, await createAccount(request, 'STUDENT'));
+  await page.getByTestId('jobs.filtersToggle').click();
+  await page.getByTestId('jobs.city').fill(company.city);
+  await page.getByTestId('jobs.applyFiltersButton').click();
+  await page.getByTestId('jobs.keyword').fill(word);
+  await page.getByTestId('jobs.searchButton').click();
+  await expect.poll(() => rowIds(page, 'jobs.item.')).toEqual(newest.slice(0, 20));
+  await page.getByTestId('jobs.loadMoreButton').click();
+  await expect.poll(() => rowIds(page, 'jobs.item.')).toEqual(newest);
+  await expect(page.getByTestId('jobs.keyword')).toHaveValue(word);
+  await expect(page.getByText('City: ' + company.city, { exact: true })).toBeVisible();
+  await expect(page.getByTestId('jobs.loadMoreButton')).toHaveCount(0);
+});
+
+test('UC07-U01 [F-UC07-6] Choose working slots and an hourly salary range in the filter sheet', async ({ page, request }) => {
+  const owner = await createCompany(request);
+  const word = 'shift' + randomUUID().slice(0, 8);
+  const make = async (name, slots, payPeriod) => (await createJob(owner.call,
+    { data: { ...jobData(word + ' ' + name), slots, payPeriod, salaryMin: 30000, salaryMax: 40000 } })).id;
+  const hourly = await make('hourly', ['SAT_MORNING', 'SUN_MORNING'], 'HOUR');
+  const monthly = await make('monthly', ['SAT_MORNING'], 'MONTH');
+  await make('afternoon', ['SAT_AFTERNOON'], 'HOUR');
+  await signIn(page, await createAccount(request, 'STUDENT'));
+  await page.getByTestId('jobs.keyword').fill(word);
+  await page.getByTestId('jobs.filtersToggle').click();
+  await page.getByTestId('jobs.filterSlots.SAT_MORNING').click();
+  await page.getByTestId('jobs.filterSlots.SUN_MORNING').click();
+  await page.getByTestId('jobs.applyFiltersButton').click();
+  await expect.poll(() => rowIds(page, 'jobs.item.')).toEqual([monthly, hourly]);
+  await page.getByTestId('jobs.filtersToggle').click();
+  await page.getByTestId('jobs.filterPayPeriod.HOUR').click();
+  await page.getByTestId('jobs.salaryMin').fill('30000');
+  await page.getByTestId('jobs.salaryMax').fill('45000');
+  await page.getByTestId('jobs.applyFiltersButton').click();
+  await expect.poll(() => rowIds(page, 'jobs.item.')).toEqual([hourly]);
+});
+
+test('UC13-U01 [F-UC13-4] Load more applicants while Pending stays selected', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const owner = await createCompany(request);
+  const job = await createJob(owner.call);
+  const apply = async () => {
+    const call = api(request, (await createAccount(request, 'STUDENT')).token);
+    const cv = await upload(call);
+    return (await call('POST', '/jobs/' + job.id + '/applications', 201, { data: { cvVersionId: cv.id } })).applicationId;
+  };
+  const accepted = await apply();
+  await owner.call('POST', '/recruiter/applications/' + accepted + '/decision', 200, { data: { decision: 'ACCEPTED' } });
+  const newest = [];
+  for (let i = 0; i < 25; i++) newest.unshift(await apply());
+  await signIn(page, owner.recruiter);
+  await page.getByTestId('recruiterJobs.applicants.' + job.id).click();
+  await page.getByTestId('applicants.statusFilter.PENDING').click();
+  await expect.poll(() => rowIds(page, 'applicants.item.')).toEqual(newest.slice(0, 20));
+  await page.getByTestId('applicants.loadMoreButton').click();
+  await expect.poll(() => rowIds(page, 'applicants.item.')).toEqual(newest);
+  await expect(page.getByText(job.title).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByTestId('applicants.loadMoreButton')).toHaveCount(0);
+});
+
+test('UC18-U06 [F-UC18-8] Report a hide that fails offline and change nothing', async ({ page, request, context }) => {
+  const { job, read } = await postedJob(request);
+  await openModeration(page, job);
+  await page.getByTestId('adminJob.hideButton').click();
+  await page.getByTestId('adminJob.category.FRAUD').click();
+  await context.setOffline(true);
+  await page.getByTestId('adminJob.confirmButton').click();
+  await expect(page.getByText(/Cannot reach the server/)).toBeVisible();
+  await context.setOffline(false);
+  expect(await read()).toMatchObject({ visibility: 'VISIBLE', history: [] });
+  await page.goBack();
+  await page.getByTestId('adminJobs.item.' + job.id).click();
+  await expect(page.getByTestId('adminJob.hideButton').filter({ visible: true })).toBeVisible();
+  await expect(page.getByText('No moderation yet.').filter({ visible: true })).toBeVisible();
+});
+
+test('UC18-U07 [F-UC18-3] Edit a hidden posting as its recruiter', async ({ page, request }) => {
+  const { job, recruiter, call, adminApi, read } = await postedJob(request);
+  const applicants = [];
+  for (let i = 0; i < 2; i++) {
+    const student = api(request, (await createAccount(request, 'STUDENT')).token);
+    const cv = await upload(student);
+    applicants.push((await student('POST', '/jobs/' + job.id + '/applications', 201, { data: { cvVersionId: cv.id } })).applicationId);
+  }
+  await call('POST', '/recruiter/applications/' + applicants[1] + '/decision', 200, { data: { decision: 'ACCEPTED' } });
+  await adminApi('POST', '/admin/jobs/' + job.id + '/hide', 200, { data: { category: 'FRAUD', version: (await read()).version } });
+  await signIn(page, recruiter);
+  await page.getByTestId('recruiterJobs.applicants.' + job.id).click();
+  await expect(page.getByTestId('applicants.item.' + applicants[0])).toContainText('Pending');
+  await expect(page.getByTestId('applicants.item.' + applicants[1])).toContainText('Accepted');
+  await page.goBack();
+  await page.getByTestId('recruiterJobs.item.' + job.id).click();
+  await page.getByTestId('jobEditor.description').fill('Edited while hidden');
+  const saved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(job.id));
+  await page.getByTestId('jobEditor.saveButton').click();
+  expect((await saved).status()).toBe(200);
+  expect(await read()).toMatchObject({ visibility: 'HIDDEN', description: 'Edited while hidden' });
+  const rows = await call('GET', '/recruiter/jobs/' + job.id + '/applications', 200);
+  expect(rows.map(row => row.status)).toEqual(['ACCEPTED', 'PENDING']);
+});
+
+test('UC19-U05 [F-UC19-4] After a rejection show no badge and publish from the editor', async ({ page, request, browser }) => {
+  const review = await pendingVerification(request);
+  const { version } = await review.adminApi('GET', '/admin/verifications/' + review.id, 200);
+  await review.adminApi('POST', '/admin/verifications/' + review.id + '/decision', 200,
+    { data: { decision: 'REJECTED', note: 'Reference number does not match', version } });
+  const draft = await createJob(review.call, { state: 'DRAFT' });
+  await signIn(page, review.recruiter);
+  await page.getByTestId('recruiterJobs.item.' + draft.id).click();
+  await page.getByTestId('jobEditor.publishButton').click();
+  await expect.poll(async () => (await review.call('GET', '/recruiter/jobs/' + draft.id, 200)).state).toBe('PUBLISHED');
+  const context = await browser.newContext();
+  try {
+    const student = await context.newPage();
+    await signIn(student, await createAccount(request, 'STUDENT'));
+    await student.getByTestId('jobs.keyword').fill(draft.title);
+    await student.getByTestId('jobs.searchButton').click();
+    await expect(student.getByTestId('jobs.item.' + draft.id)).toContainText(review.name);
+    await expect(student.getByTestId('jobs.item.' + draft.id)).not.toContainText('Verified company');
+    await student.getByTestId('jobs.item.' + draft.id).click();
+    await expect(student.getByText('Requirements', { exact: false }).filter({ visible: true }).first()).toBeVisible();
+    await expect(student.getByText('Verified company')).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+async function expectStillPending(page, request, review, job) {
+  await page.goBack();
+  const row = page.getByTestId('adminVerifications.item.' + review.id);
+  await expect(row).toContainText('Verification pending');
+  await row.click();
+  await expect(page.getByTestId('adminVerification.verifyButton').filter({ visible: true })).toBeVisible();
+  expect((await review.adminApi('GET', '/admin/verifications/' + review.id, 200)).status).toBe('PENDING');
+  const student = api(request, (await createAccount(request, 'STUDENT')).token);
+  expect((await student('GET', '/jobs/' + job.id, 200)).companyVerified).toBe(false);
+}
+
+test('UC19-U06 [F-UC19-5] Leave a request undecided for more review', async ({ page, request }) => {
+  const review = await pendingVerification(request);
+  const job = await createJob(review.call);
+  await openVerification(page, review);
+  await page.getByTestId('adminVerification.verifyButton').click();
+  await page.getByTestId('adminVerification.cancelButton').click();
+  await expect(page.getByTestId('adminVerification.confirmButton')).toHaveCount(0);
+  await expectStillPending(page, request, review, job);
+});
+
+test('UC19-U07 [F-UC19-9] Report a verification that fails offline and keep it pending', async ({ page, request, context }) => {
+  const review = await pendingVerification(request);
+  const job = await createJob(review.call);
+  await openVerification(page, review);
+  await page.getByTestId('adminVerification.verifyButton').click();
+  await page.getByTestId('adminVerification.note').fill('Matches the business register');
+  await context.setOffline(true);
+  await page.getByTestId('adminVerification.confirmButton').click();
+  await expect(page.getByText(/Cannot reach the server/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByTestId('adminVerification.confirmButton')).toHaveCount(0);
+  await expectStillPending(page, request, review, job);
 });

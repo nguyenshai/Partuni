@@ -1,4 +1,5 @@
 import { expect, test as base, request } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import {
   account, admin, api, company, createAccount, createCompany, createJob, jobData, login, missing, password,
   pendingVerification, registration, scanPdf, suspended, upload, uploadFile,
@@ -122,6 +123,15 @@ cases('UC04', [
     const other = await createAccount(http, 'STUDENT');
     await get(api(http, other.token), '/cvs/' + cv.id + '/download', 404);
   }],
+  [5, 'Rename a CV while an earlier application keeps the submitted name', async env => {
+    const call = api(env.http, (await createAccount(env.http, 'STUDENT')).token);
+    const cv = await upload(call);
+    const item = await post(call, applicationPath(env.open), cvData(cv), 201);
+    await call('PATCH', '/cvs/' + cv.id, 200, { data: { displayName: 'CV An 2026 (English)' } });
+    expect(await get(call, '/cvs')).toEqual([expect.objectContaining({ id: cv.id, displayName: 'CV An 2026 (English)' })]);
+    expect((await get(call, '/applications/' + item.applicationId)).cvDisplayName).toBe('System CV');
+    expect((await get(env.recruiterApi, applicantPath(item))).cv.displayName).toBe('System CV');
+  }],
 ]);
 
 cases('UC06', [
@@ -139,6 +149,18 @@ cases('UC06', [
     expect(ids).not.toContain(closed.id);
     expect(ids).not.toContain(draft.id);
   }],
+  [4, 'Load the next page with the same keyword and filter, newest first', async env => {
+    const word = 'helper' + randomUUID().slice(0, 8);
+    const jobs = [];
+    for (let i = 0; i < 25; i++) {
+      jobs.push(await createJob(env.recruiterApi, { data: jobData(word + ' ' + i) }));
+    }
+    const search = { keyword: word, city: company.city };
+    const first = await get(env.studentApi, '/jobs', 200, { ...search, page: 0, size: 20 });
+    const second = await get(env.studentApi, '/jobs', 200, { ...search, page: 1, size: 20 });
+    expect([first.length, second.length]).toEqual([20, 5]);
+    expect([...first, ...second].map(job => job.id)).toEqual(jobs.map(job => job.id).reverse());
+  }],
 ]);
 
 cases('UC07', [
@@ -154,6 +176,23 @@ cases('UC07', [
     get(studentApi, '/jobs', 400, { salaryMin: 2, salaryMax: 1 })],
   [5, 'Combine criteria using AND', async ({ studentApi, open }) =>
     expect(await get(studentApi, '/jobs', 200, { keyword: open.title, city: 'Nonexistent Test City' })).toEqual([])],
+  [6, 'Filter by working day and time slots, then by hourly salary', async env => {
+    const word = 'shift' + randomUUID().slice(0, 8);
+    const make = async (name, slots, payPeriod, salaryMin, salaryMax) => (await createJob(env.recruiterApi,
+      { data: { ...jobData(word + ' ' + name), slots, payPeriod, salaryMin, salaryMax } })).id;
+    const saturday = await make('saturday', ['SAT_MORNING'], 'HOUR', 30000, 40000);
+    const weekend = await make('weekend', ['SAT_MORNING', 'SUN_MORNING'], 'HOUR', 35000, 45000);
+    const monthly = await make('monthly', ['SUN_MORNING'], 'MONTH', 30000, 40000);
+    await make('afternoon', ['SAT_AFTERNOON'], 'HOUR', 30000, 40000);
+    await make('monday', ['SAT_MORNING', 'MON_EVENING'], 'HOUR', 30000, 40000);
+    await make('unlisted', [], 'HOUR', 30000, 40000);
+    const found = async params => (await get(env.studentApi, '/jobs', 200, { keyword: word, ...params }))
+      .map(job => job.id).sort();
+    const slots = 'SAT_MORNING,SUN_MORNING';
+    expect(await found({ slots })).toEqual([saturday, weekend, monthly].sort());
+    expect(await found({ slots, payPeriod: 'HOUR', salaryMin: 30000, salaryMax: 45000 }))
+      .toEqual([saturday, weekend].sort());
+  }],
 ]);
 
 cases('UC08', [
@@ -316,6 +355,21 @@ cases('UC13', [
   [3, 'Restrict list access to the posting owner', async ({ http, open }) => {
     const other = await createAccount(http, 'RECRUITER');
     await get(api(http, other.token), applicationList(open), 403);
+  }],
+  [4, 'Load more applications with the Pending filter kept', async env => {
+    test.setTimeout(150_000);
+    const job = await createJob(env.recruiterApi);
+    const waiting = [];
+    for (let i = 0; i < 25; i++) {
+      waiting.push((await pending(env, await createAccount(env.http, 'STUDENT'), job)).applicationId);
+    }
+    const accepted = await pending(env, await createAccount(env.http, 'STUDENT'), job);
+    await post(env.recruiterApi, applicantPath(accepted) + '/decision', { decision: 'ACCEPTED' });
+    const page = number => get(env.recruiterApi, applicationList(job), 200, { status: 'PENDING', page: number, size: 20 });
+    const rows = [...await page(0), ...await page(1)];
+    expect([(await page(0)).length, (await page(1)).length]).toEqual([20, 5]);
+    expect(rows.map(row => row.applicationId)).toEqual(waiting.reverse());
+    expect(rows.every(row => row.status === 'PENDING')).toBe(true);
   }],
 ]);
 
@@ -542,6 +596,45 @@ cases('UC18', [
     }
     expect((await get(adminApi, moderationPath(job))).visibility).toBe('VISIBLE');
   }],
+  [4, 'Restore published, closed and expired postings without reopening or extending them', async env => {
+    // Deadlines are cut to the minute, so an expired posting is made by publishing one that ends soon and waiting.
+    test.setTimeout(150_000);
+    const adminApi = await adminOf(env);
+    const word = 'restore' + randomUUID().slice(0, 8);
+    const soon = new Date(Date.now() + 75_000).toISOString();
+    const expired = await createJob(env.recruiterApi, { data: { ...jobData(word + ' expired'), deadline: soon } });
+    const open = await createJob(env.recruiterApi, { data: jobData(word + ' open') });
+    const closed = await createJob(env.recruiterApi, { data: jobData(word + ' closed'), state: 'CLOSED' });
+    const all = [open, closed, expired];
+    for (const job of all) await hide(adminApi, job, (await get(adminApi, moderationPath(job))).version);
+    await new Promise(done => setTimeout(done, Math.max(0, Date.parse(expired.deadline) - Date.now() + 2000)));
+    for (const job of all) {
+      const { version } = await get(adminApi, moderationPath(job));
+      const restored = await post(adminApi, moderationPath(job) + '/restore', { reason: 'Report checked, not fraud', version });
+      expect(restored.visibility).toBe('VISIBLE');
+      expect(restored.history[0]).toMatchObject({ action: 'RESTORE', reason: 'Report checked, not fraud', adminEmail: admin.email });
+      expect(Date.parse(restored.history[0].changedAt)).not.toBeNaN();
+    }
+    expect((await get(env.studentApi, '/jobs', 200, { keyword: word })).map(job => job.id)).toEqual([open.id]);
+    expect((await get(adminApi, moderationPath(closed))).state).toBe('CLOSED');
+    expect((await get(env.recruiterApi, '/recruiter/jobs'))
+      .find(job => job.id === expired.id)).toMatchObject({ expired: true, deadline: expired.deadline });
+  }],
+  [3, 'Let the recruiter edit a hidden posting that stays hidden with unchanged applications', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    const first = await pending(env, await createAccount(env.http, 'STUDENT'), job);
+    const second = await pending(env, await createAccount(env.http, 'STUDENT'), job);
+    await post(env.recruiterApi, applicantPath(second) + '/decision', { decision: 'ACCEPTED' });
+    await hide(adminApi, job, version);
+    const statuses = async () => (await get(env.recruiterApi, applicationList(job))).map(row => [row.applicationId, row.status]);
+    const before = [[second.applicationId, 'ACCEPTED'], [first.applicationId, 'PENDING']];
+    expect(await statuses()).toEqual(before);
+    expect(await put(env.recruiterApi, postingPath(job), { ...jobData(job.title), description: 'Edited while hidden' }))
+      .toMatchObject({ description: 'Edited while hidden', state: 'PUBLISHED' });
+    expect((await get(adminApi, moderationPath(job))).visibility).toBe('HIDDEN');
+    expect(await feed(env.studentApi, job)).toEqual([]);
+    expect(await statuses()).toEqual(before);
+  }],
 ]);
 
 const verificationPath = id => '/admin/verifications/' + id;
@@ -617,5 +710,14 @@ cases('UC19', [
     }
     await post(env.studentApi, requestPath, registration, 403);
     expect((await get(review.adminApi, verificationPath(review.id))).status).toBe('PENDING');
+  }],
+  [4, 'Let a rejected company publish a complete posting without a badge', async env => {
+    const review = await pendingVerification(env.http);
+    const decided = await decide(review, 'REJECTED', 'Reference number does not match');
+    expect(decided).toMatchObject({ status: 'REJECTED', reviewerEmail: admin.email,
+      reviewNote: 'Reference number does not match', reviewedAt: expect.any(String) });
+    const job = await createJob(review.call);
+    expect(job.state).toBe('PUBLISHED');
+    expect(await get(env.studentApi, '/jobs/' + job.id)).toMatchObject({ companyVerified: false, acceptingApplications: true });
   }],
 ]);
