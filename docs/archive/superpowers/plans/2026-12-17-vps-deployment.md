@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 21, systemd, PostgreSQL, Caddy, Cloudflare DNS, EAS Build.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-vps-deployment-design.md`
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-vps-deployment-design.md`
 
 ## Global Constraints
 

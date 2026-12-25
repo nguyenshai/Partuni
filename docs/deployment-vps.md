@@ -1,6 +1,6 @@
 # Running PartUni on the VPS
 
-The backend and PostgreSQL run on a VPS shared with a Minecraft server. Caddy serves `https://partuni.werfish.site` (decision D21). Design: [superpowers/specs/2026-12-17-vps-deployment-design.md](superpowers/specs/2026-12-17-vps-deployment-design.md).
+The backend and PostgreSQL run on a VPS shared with a Minecraft server. Caddy serves `https://partuni.werfish.site` (decision D21). Design: [archive/superpowers/specs/2026-12-17-vps-deployment-design.md](archive/superpowers/specs/2026-12-17-vps-deployment-design.md).
 
 ```
 App -> https://partuni.werfish.site (Caddy, 443) -> 127.0.0.1:8080 (backend) -> localhost:5432 (PostgreSQL)

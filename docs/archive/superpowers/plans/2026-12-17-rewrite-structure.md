@@ -8,12 +8,12 @@
 
 **Tech Stack:** Java 21, Spring Boot 3.5, Maven; Expo SDK 58, TypeScript, Jest.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-rewrite-design.md`, sections 5 and 6. This plan changes the order in section 7: all moves first, fixes later.
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-rewrite-design.md`, sections 5 and 6. This plan changes the order in section 7: all moves first, fixes later.
 
 ## Global Constraints
 
 - No behaviour change. Same API paths, status codes, texts, testIDs, database schema. No new dependencies.
-- Defects seen on the way go into the "Defects found" table of `docs/superpowers/rewrite-progress.md`; they are not fixed here.
+- Defects seen on the way go into the "Defects found" table of `docs/archive/superpowers/rewrite-progress.md`; they are not fixed here.
 - Test logic is not edited, only package names, import paths and class names of the services that are split. Counts stay at mobile ≥ 96 and backend 203.
 - `shared/` never imports from `features/` (existing exception: fake data imports types).
 - Work on `rewrite`, one commit per task, no push. Stage files by name; never `mobile/.env.example` or `backend/package-lock.json`.
@@ -122,7 +122,7 @@ For a screen `X`: `screens/XScreen.tsx` renders; `hooks/useX.ts` holds state, ef
 
 ### Task 8: Folder map and manual check
 
-**Files:** Create `docs/giai-thich/02-ban-do-thu-muc.md`; modify `docs/repository-structure.md`, `docs/superpowers/rewrite-progress.md`, the spec (section 7).
+**Files:** Create `docs/giai-thich/02-ban-do-thu-muc.md`; modify `docs/repository-structure.md`, `docs/archive/superpowers/rewrite-progress.md`, the spec (section 7).
 
 - [ ] **Step 1:** Write the folder map in Vietnamese: for each feature, its mobile folder, backend package and endpoints.
 - [ ] **Step 2:** Update the tree in `repository-structure.md` and the order in the spec.

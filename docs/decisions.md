@@ -170,13 +170,14 @@ The class diagrams and the ER figure were drawn before API contract v1.0. This t
 
 | ID | Decision | Reason |
 | --- | --- | --- |
-| D21 | Use Playwright for HTTP tests against the Spring Boot application and browser tests against Expo Web. Run both against disposable PostgreSQL data and collect the backend execution with JaCoCo. | The application already has a web target and stable testIDs. One runner exports scenario results, traces, and the feature mapping for PA5. |
+| D22 | Use Playwright for HTTP tests against the Spring Boot application and browser tests against Expo Web. Run both against disposable PostgreSQL data and collect the backend execution with JaCoCo. | The application already has a web target and stable testIDs. One runner exports scenario results, traces, and the feature mapping for PA5. |
 
 ## Change history
 Newest first. Each entry says what changed in these docs and why.
 
 | Date | Change | By |
 |---|---|---|
+| 25 Dec 2026 | Renumbered the PA5 Playwright decision from D21 to D22, because D21 was already the VPS hosting decision. | Trung |
 | 17 Dec 2026 | Added D21: hosting moves from Render and Neon to a VPS. README, backend README, architecture, mobile README and TEST.md updated; added deployment-vps.md. | Trung |
 | 26 Nov 2026 | Added D20: the seed is Minh's Neon data converted to the backend schema, with his passwords. Database §7 and the backend README seed section rewritten. | Trung |
 | 26 Nov 2026 | Added PA4 implementation decisions D16–D19 (real data only, branch `trung`, mobile stack, device testing postponed) and implementation notes. D10 mock fallback and the D14 mock switch struck out. Resolved "Unassigned PA4 screens". Docs updated to match: project plan, mobile design, repository structure, database seed, API phone rule. Discord link added. | Trung |

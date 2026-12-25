@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 21, Spring Boot 3.5, Maven; Expo SDK 58, TypeScript, Jest.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-rewrite-design.md`. Steps 2-6 of the spec get their own plans after this one is done.
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-rewrite-design.md`. Steps 2-6 of the spec get their own plans after this one is done.
 
 ## Global Constraints
 
@@ -31,7 +31,7 @@
 ### Task 1: Baseline and CI
 
 **Files:**
-- Create: `docs/superpowers/rewrite-progress.md`
+- Create: `docs/archive/superpowers/rewrite-progress.md`
 - Modify: `.github/workflows/ci.yml`
 
 **Interfaces:**
@@ -110,7 +110,7 @@
 
 **Files:**
 - Create: `docs/giai-thich/01-phan-chung-va-dang-nhap.md`
-- Modify: `docs/superpowers/rewrite-progress.md`
+- Modify: `docs/archive/superpowers/rewrite-progress.md`
 
 - [ ] **Step 1:** Start the local backend (`docs/TEST.md`) and `npx expo start -c`. On a phone or emulator: register, sign in, wrong password, register an existing email, restart the app (still signed in), sign out. Record pass or fail. If no device is available, say so; do not mark it passed.
 - [ ] **Step 2:** Write the explanation in Vietnamese, at most one page: how a sign-in travels from the screen to the database and back, naming the files; how the token is stored and checked.

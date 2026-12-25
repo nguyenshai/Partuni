@@ -134,6 +134,6 @@ Work is estimated per sprint output with relative points (1, 2, 3, 5, 8). These 
 | Owner | Responsibility |
 | --- | --- |
 | Hải | Team coordination, automated unit and system testing, coverage evidence, submission documents |
-| Minh | Test case design and execution, defects and test report, Render/Neon deployment, APK and release |
+| Minh | Test case design and execution, defects and test report, VPS deployment (Render/Neon until D21), APK and release |
 | Thái | Mobile implementation and test IDs, Sprint 5 execution and tracking |
 | Trung | Backend and API contract, seed data, weekly reports |

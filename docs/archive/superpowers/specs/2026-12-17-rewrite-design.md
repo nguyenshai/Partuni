@@ -64,7 +64,7 @@ Quy tắc:
 - Giữ tên và chữ ký các hàm `api` và `lib` mà test đang dùng; đổi thì sửa test trong cùng commit và báo nhóm.
 
 ## 7. Thứ tự chuyển
-Đổi ngày 2026-12-17: **dời hết mọi tính năng sang bố cục mới trước** (kế hoạch `docs/superpowers/plans/2026-12-17-rewrite-structure.md`, đã xong). Các bước 2–5 dưới đây giờ là sửa lỗi và hoàn thiện từng phần ngay tại chỗ mới.
+Đổi ngày 2026-12-17: **dời hết mọi tính năng sang bố cục mới trước** (kế hoạch `docs/archive/superpowers/plans/2026-12-17-rewrite-structure.md`, đã xong). Các bước 2–5 dưới đây giờ là sửa lỗi và hoàn thiện từng phần ngay tại chỗ mới.
 
 | Bước | Nội dung |
 |---|---|

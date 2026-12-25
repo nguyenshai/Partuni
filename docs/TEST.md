@@ -52,7 +52,7 @@ scripts/smoke.sh http://localhost:8080      # or https://partuni.werfish.site
 It registers a new recruiter and student, publishes a job, uploads a CV and applies, and stops at the first wrong status code. Run it in Git Bash on Windows.
 
 ### Mobile
-There are no automated UI tests; `structure.test.ts` checks that route files only re-export a screen and that no `testID` changed. These checks must pass before a release (from `mobile/`):
+The mobile Jest suite does not drive the UI (browser tests are in [PA5 automated testing](#pa5-automated-testing)); `structure.test.ts` checks that route files only re-export a screen and that no `testID` changed. These checks must pass before a release (from `mobile/`):
 ```bash
 npm run typecheck                    # npx tsc --noEmit, expect 0 errors
 npm test -- --runInBand              # Sprint 5 mobile unit tests

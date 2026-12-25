@@ -14,7 +14,7 @@ PartUni is an Android recruitment app. It helps university students find part-ti
 
 | Item | State |
 |---|---|
-| Phase | Construction (Sprint 4: 16–29 Nov 2026, PA4) |
+| Phase | Construction (Sprint 5: 30 Nov–13 Dec 2026, PA5) |
 | First release | `v0.1.0`: GitHub tag + APK, released. It was tested against a backend on the team laptop over Wi-Fi. The hosted backend is now a VPS ([deployment-vps.md](docs/deployment-vps.md)). |
 | PA4 focus | Two main use cases, **UC12 Manage job postings** and **UC09 Apply for job**, plus the supporting UC01, UC02, UC04 and UC06–UC08 |
 | PA4 schedule | Integration done before 25/11 → release 25/11 → tests 26–27/11 → packaging 28/11 → submission 29/11 |
@@ -108,15 +108,22 @@ Packages, routes and conventions are described in [docs/repository-structure.md]
 | [Backend design](docs/backend-design.md) | Modules, domain model, business workflows, authorization, persistence, error handling, test scenarios |
 | [Mobile design](docs/mobile-design.md) | App structure and class diagrams |
 | [Database](docs/database.md) | ER model, entities, relationships, constraints, CV file storage |
-| [API contract](docs/api.md) | REST endpoints, payloads and error codes (PA4 contract v1.1, 25 Nov) |
+| [API contract](docs/api.md) | REST endpoints, payloads and error codes (contract v1.2 and later additions) |
 | [UI design](docs/ui-design.md) | Screen designs and the chosen visual option |
 | [Project plan](docs/project-plan.md) | Phases, sprints, roles, tasks, risks, resources |
 | [Decision log](docs/decisions.md) | Agreed decisions, resolved conflicts and open questions |
 | [Repository structure](docs/repository-structure.md) | Monorepo layout and coding conventions |
+| [Testing](docs/TEST.md) | How to run automated tests, test on your own laptop, and the PA5 runs |
+| [VPS deployment](docs/deployment-vps.md) | Server setup, updates and rollback |
+| [Backend](backend/README.md) and [mobile](mobile/README.md) guides | Setup, settings and code map of each part |
+| [Seed data](docs/test/test-data.md), [test IDs](docs/test/test-ids.md), [manual checks](docs/test/mobile-sprint5-manual-checks.md) | Reference material for testing |
+| [Cách từng phần hoạt động](docs/giai-thich/02-ban-do-thu-muc.md) | Vietnamese explanations of each feature (`docs/giai-thich/`) |
+| [Restructure notes](docs/superpowers/rewrite-progress.md) | Results of the 17 Dec restructure and items still open |
+| [PA5 report](pa/PA5/Automated_Testing_Report.md) (`main`) and [coverage on `rewrite`](pa/PA5/Coverage_Rewrite_2026-12-22.md) | Test results |
+| [Tracking tool](tracking/README.md) | Jira and GitHub evidence helper (Vietnamese) |
+| `docs/archive/` | Plans and specs of finished work |
 
 The original course deliverables (.docx / .pdf) are not stored in this repository. These Markdown files are the consolidated version.
-
-The [PA5 automated testing instructions](docs/TEST.md#pa5-automated-testing) cover the unit agents, Playwright suite and coverage reports.
 
 ## Team
 

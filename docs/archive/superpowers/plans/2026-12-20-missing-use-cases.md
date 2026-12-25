@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 21, Spring Boot 3.5, PostgreSQL 16, JUnit + Testcontainers; Expo SDK 58, Expo Router, NativeWind, Jest.
 
-**Spec:** [docs/requirements-and-use-cases.md](../../requirements-and-use-cases.md), [docs/api.md](../../api.md), [docs/decisions.md](../../decisions.md)
+**Spec:** [docs/requirements-and-use-cases.md](../../../requirements-and-use-cases.md), [docs/api.md](../../../api.md), [docs/decisions.md](../../../decisions.md)
 
 ## Phases and tasks
 

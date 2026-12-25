@@ -3,7 +3,7 @@
 > Executed with superpowers:executing-plans (Native), on branch `rewrite`.
 
 **Goal:** fix the recorded defects feature by feature, then make the docs match the code.
-**Spec:** docs/superpowers/specs/2026-12-17-rewrite-design.md
+**Spec:** docs/archive/superpowers/specs/2026-12-17-rewrite-design.md
 
 ## Global Constraints
 - No new features or dependencies. API paths, status codes, JSON shapes, DB schema and testIDs stay.
