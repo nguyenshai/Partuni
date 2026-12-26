@@ -1,0 +1,3050 @@
+{
+ "total": {
+  "lines": {
+   "total": 1578,
+   "covered": 1394,
+   "skipped": 0,
+   "pct": 88.33
+  },
+  "statements": {
+   "total": 1802,
+   "covered": 1562,
+   "skipped": 0,
+   "pct": 86.68
+  },
+  "functions": {
+   "total": 484,
+   "covered": 419,
+   "skipped": 0,
+   "pct": 86.57
+  },
+  "branches": {
+   "total": 1463,
+   "covered": 1208,
+   "skipped": 0,
+   "pct": 82.57
+  },
+  "branchesTrue": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "app/_layout.tsx": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "app/index.tsx": {
+  "lines": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "app/(admin)/_layout.tsx": {
+  "lines": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  }
+ },
+ "app/(admin)/jobs/[id].tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(admin)/jobs/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(admin)/users/[id].tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(admin)/users/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(admin)/verifications/[id].tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(admin)/verifications/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(auth)/_layout.tsx": {
+  "lines": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "branches": {
+   "total": 4,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 75
+  }
+ },
+ "app/(auth)/register.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(auth)/sign-in.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(recruiter)/_layout.tsx": {
+  "lines": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  }
+ },
+ "app/(recruiter)/(tabs)/_layout.tsx": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "app/(recruiter)/(tabs)/company.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(recruiter)/(tabs)/jobs/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(recruiter)/applicants/[id].tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(recruiter)/applicants/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(recruiter)/jobs/editor.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/_layout.tsx": {
+  "lines": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  }
+ },
+ "app/(student)/cvs.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/scan-cv.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/(tabs)/_layout.tsx": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "app/(student)/(tabs)/profile.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/(tabs)/applications/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/(tabs)/jobs/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/applications/[id].tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/jobs/[id]/apply.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "app/(student)/jobs/[id]/index.tsx": {
+  "lines": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "src/features/admin/api.ts": {
+  "lines": {
+   "total": 17,
+   "covered": 17,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 15,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 20,
+   "covered": 20,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/admin/moderation.ts": {
+  "lines": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/admin/hooks/useAdminJobList.ts": {
+  "lines": {
+   "total": 11,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 11,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/admin/hooks/useJobModeration.ts": {
+  "lines": {
+   "total": 46,
+   "covered": 46,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 48,
+   "covered": 47,
+   "skipped": 0,
+   "pct": 97.91
+  },
+  "branches": {
+   "total": 18,
+   "covered": 17,
+   "skipped": 0,
+   "pct": 94.44
+  }
+ },
+ "src/features/admin/hooks/useUserDetails.ts": {
+  "lines": {
+   "total": 36,
+   "covered": 36,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 39,
+   "covered": 38,
+   "skipped": 0,
+   "pct": 97.43
+  },
+  "branches": {
+   "total": 22,
+   "covered": 20,
+   "skipped": 0,
+   "pct": 90.9
+  }
+ },
+ "src/features/admin/hooks/useUserList.ts": {
+  "lines": {
+   "total": 16,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 16,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/admin/hooks/useVerificationDetails.ts": {
+  "lines": {
+   "total": 42,
+   "covered": 42,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 44,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 97.72
+  },
+  "branches": {
+   "total": 15,
+   "covered": 14,
+   "skipped": 0,
+   "pct": 93.33
+  }
+ },
+ "src/features/admin/hooks/useVerificationList.ts": {
+  "lines": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/admin/screens/JobListScreen.tsx": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 17,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 88.23
+  }
+ },
+ "src/features/admin/screens/JobModerationScreen.tsx": {
+  "lines": {
+   "total": 10,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 80
+  },
+  "functions": {
+   "total": 4,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 75
+  },
+  "statements": {
+   "total": 11,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 81.81
+  },
+  "branches": {
+   "total": 46,
+   "covered": 35,
+   "skipped": 0,
+   "pct": 76.08
+  }
+ },
+ "src/features/admin/screens/UserDetailsScreen.tsx": {
+  "lines": {
+   "total": 15,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 86.66
+  },
+  "functions": {
+   "total": 7,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 85.71
+  },
+  "statements": {
+   "total": 16,
+   "covered": 14,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 38,
+   "covered": 31,
+   "skipped": 0,
+   "pct": 81.57
+  }
+ },
+ "src/features/admin/screens/UserListScreen.tsx": {
+  "lines": {
+   "total": 12,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 12,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 15,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 86.66
+  }
+ },
+ "src/features/admin/screens/VerificationDetailsScreen.tsx": {
+  "lines": {
+   "total": 14,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 85.71
+  },
+  "functions": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "statements": {
+   "total": 15,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 86.66
+  },
+  "branches": {
+   "total": 52,
+   "covered": 40,
+   "skipped": 0,
+   "pct": 76.92
+  }
+ },
+ "src/features/admin/screens/VerificationListScreen.tsx": {
+  "lines": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 15,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 86.66
+  }
+ },
+ "src/features/applicants/api.ts": {
+  "lines": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  },
+  "functions": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  },
+  "statements": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "branches": {
+   "total": 2,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 50
+  }
+ },
+ "src/features/applicants/contact.ts": {
+  "lines": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 50
+  }
+ },
+ "src/features/applicants/hooks/useApplicantDetails.ts": {
+  "lines": {
+   "total": 55,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 78.18
+  },
+  "functions": {
+   "total": 6,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "statements": {
+   "total": 58,
+   "covered": 44,
+   "skipped": 0,
+   "pct": 75.86
+  },
+  "branches": {
+   "total": 29,
+   "covered": 23,
+   "skipped": 0,
+   "pct": 79.31
+  }
+ },
+ "src/features/applicants/hooks/useApplicantsList.ts": {
+  "lines": {
+   "total": 15,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 16,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/applicants/screens/ApplicantDetailsScreen.tsx": {
+  "lines": {
+   "total": 25,
+   "covered": 24,
+   "skipped": 0,
+   "pct": 96
+  },
+  "functions": {
+   "total": 14,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 85.71
+  },
+  "statements": {
+   "total": 27,
+   "covered": 25,
+   "skipped": 0,
+   "pct": 92.59
+  },
+  "branches": {
+   "total": 49,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 87.75
+  }
+ },
+ "src/features/applicants/screens/ApplicantsListScreen.tsx": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 22,
+   "covered": 20,
+   "skipped": 0,
+   "pct": 90.9
+  }
+ },
+ "src/features/applications/api.ts": {
+  "lines": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  },
+  "functions": {
+   "total": 4,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 75
+  },
+  "statements": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/applications/hooks/useApplicationDetails.ts": {
+  "lines": {
+   "total": 15,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 40
+  },
+  "functions": {
+   "total": 3,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "statements": {
+   "total": 17,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 41.17
+  },
+  "branches": {
+   "total": 2,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "src/features/applications/hooks/useApplicationsList.ts": {
+  "lines": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/applications/hooks/useApply.ts": {
+  "lines": {
+   "total": 43,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 50,
+   "covered": 48,
+   "skipped": 0,
+   "pct": 96
+  },
+  "branches": {
+   "total": 27,
+   "covered": 25,
+   "skipped": 0,
+   "pct": 92.59
+  }
+ },
+ "src/features/applications/screens/ApplicationDetailsScreen.tsx": {
+  "lines": {
+   "total": 10,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 70
+  },
+  "functions": {
+   "total": 5,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 40
+  },
+  "statements": {
+   "total": 11,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 72.72
+  },
+  "branches": {
+   "total": 28,
+   "covered": 20,
+   "skipped": 0,
+   "pct": 71.42
+  }
+ },
+ "src/features/applications/screens/ApplicationsListScreen.tsx": {
+  "lines": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 17,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 76.47
+  }
+ },
+ "src/features/applications/screens/ApplyScreen.tsx": {
+  "lines": {
+   "total": 29,
+   "covered": 23,
+   "skipped": 0,
+   "pct": 79.31
+  },
+  "functions": {
+   "total": 12,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 75
+  },
+  "statements": {
+   "total": 30,
+   "covered": 24,
+   "skipped": 0,
+   "pct": 80
+  },
+  "branches": {
+   "total": 40,
+   "covered": 32,
+   "skipped": 0,
+   "pct": 80
+  }
+ },
+ "src/features/auth/api.ts": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/session.ts": {
+  "lines": {
+   "total": 13,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 61.53
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 14,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 57.14
+  },
+  "branches": {
+   "total": 9,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "src/features/auth/validation.ts": {
+  "lines": {
+   "total": 13,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 21,
+   "covered": 21,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 16,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/components/BrandMark.tsx": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/components/SignOutButton.tsx": {
+  "lines": {
+   "total": 4,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 50
+  },
+  "functions": {
+   "total": 4,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 25
+  },
+  "statements": {
+   "total": 4,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 50
+  },
+  "branches": {
+   "total": 1,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "src/features/auth/context/AuthContext.tsx": {
+  "lines": {
+   "total": 37,
+   "covered": 36,
+   "skipped": 0,
+   "pct": 97.29
+  },
+  "functions": {
+   "total": 15,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 73.33
+  },
+  "statements": {
+   "total": 41,
+   "covered": 37,
+   "skipped": 0,
+   "pct": 90.24
+  },
+  "branches": {
+   "total": 8,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 62.5
+  }
+ },
+ "src/features/auth/hooks/useRegisterForm.ts": {
+  "lines": {
+   "total": 22,
+   "covered": 22,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 23,
+   "covered": 23,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/hooks/useSignInForm.ts": {
+  "lines": {
+   "total": 19,
+   "covered": 19,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 20,
+   "covered": 20,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/screens/RegisterScreen.tsx": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/auth/screens/SignInScreen.tsx": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/company/api.ts": {
+  "lines": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/company/verification.ts": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/company/hooks/useCompanyProfile.ts": {
+  "lines": {
+   "total": 63,
+   "covered": 63,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 9,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 75,
+   "covered": 75,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 44,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 97.72
+  }
+ },
+ "src/features/company/screens/CompanyProfileScreen.tsx": {
+  "lines": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "functions": {
+   "total": 3,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "statements": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 37,
+   "covered": 35,
+   "skipped": 0,
+   "pct": 94.59
+  }
+ },
+ "src/features/cvs/api.ts": {
+  "lines": {
+   "total": 8,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 75
+  },
+  "functions": {
+   "total": 5,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 60
+  },
+  "statements": {
+   "total": 9,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 77.77
+  },
+  "branches": {
+   "total": 6,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 66.66
+  }
+ },
+ "src/features/cvs/scan.ts": {
+  "lines": {
+   "total": 27,
+   "covered": 21,
+   "skipped": 0,
+   "pct": 77.77
+  },
+  "functions": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 32,
+   "covered": 23,
+   "skipped": 0,
+   "pct": 71.87
+  },
+  "branches": {
+   "total": 23,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 65.21
+  }
+ },
+ "src/features/cvs/hooks/useCvList.ts": {
+  "lines": {
+   "total": 90,
+   "covered": 63,
+   "skipped": 0,
+   "pct": 70
+  },
+  "functions": {
+   "total": 9,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 55.55
+  },
+  "statements": {
+   "total": 96,
+   "covered": 64,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "branches": {
+   "total": 37,
+   "covered": 25,
+   "skipped": 0,
+   "pct": 67.56
+  }
+ },
+ "src/features/cvs/hooks/useScanCv.ts": {
+  "lines": {
+   "total": 44,
+   "covered": 35,
+   "skipped": 0,
+   "pct": 79.54
+  },
+  "functions": {
+   "total": 12,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "statements": {
+   "total": 53,
+   "covered": 41,
+   "skipped": 0,
+   "pct": 77.35
+  },
+  "branches": {
+   "total": 26,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 61.53
+  }
+ },
+ "src/features/cvs/screens/CvListScreen.tsx": {
+  "lines": {
+   "total": 9,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "functions": {
+   "total": 8,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 62.5
+  },
+  "statements": {
+   "total": 9,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "branches": {
+   "total": 17,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 94.11
+  }
+ },
+ "src/features/cvs/screens/ScanCvScreen.tsx": {
+  "lines": {
+   "total": 9,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 9,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 18,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 83.33
+  }
+ },
+ "src/features/jobs/api.ts": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 2,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 50
+  }
+ },
+ "src/features/jobs/filterForm.ts": {
+  "lines": {
+   "total": 32,
+   "covered": 32,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 37,
+   "covered": 37,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 36,
+   "covered": 36,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/jobs/hooks/useJobDetails.ts": {
+  "lines": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/jobs/hooks/useJobsList.ts": {
+  "lines": {
+   "total": 29,
+   "covered": 29,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 12,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 91.66
+  },
+  "statements": {
+   "total": 36,
+   "covered": 35,
+   "skipped": 0,
+   "pct": 97.22
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/jobs/screens/JobDetailsScreen.tsx": {
+  "lines": {
+   "total": 15,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 86.66
+  },
+  "functions": {
+   "total": 6,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "statements": {
+   "total": 19,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 84.21
+  },
+  "branches": {
+   "total": 58,
+   "covered": 45,
+   "skipped": 0,
+   "pct": 77.58
+  }
+ },
+ "src/features/jobs/screens/JobsListScreen.tsx": {
+  "lines": {
+   "total": 11,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 90.9
+  },
+  "functions": {
+   "total": 10,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 90
+  },
+  "statements": {
+   "total": 11,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 90.9
+  },
+  "branches": {
+   "total": 28,
+   "covered": 24,
+   "skipped": 0,
+   "pct": 85.71
+  }
+ },
+ "src/features/postings/api.ts": {
+  "lines": {
+   "total": 10,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 80
+  },
+  "functions": {
+   "total": 9,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 77.77
+  },
+  "statements": {
+   "total": 11,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 81.81
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/postings/jobForm.ts": {
+  "lines": {
+   "total": 29,
+   "covered": 29,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 42,
+   "covered": 42,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 67,
+   "covered": 65,
+   "skipped": 0,
+   "pct": 97.01
+  }
+ },
+ "src/features/postings/types.ts": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/postings/components/JobActions.tsx": {
+  "lines": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 14,
+   "covered": 14,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/postings/components/JobForm.tsx": {
+  "lines": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 12,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 12,
+   "covered": 12,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/postings/hooks/useJobEditor.ts": {
+  "lines": {
+   "total": 101,
+   "covered": 83,
+   "skipped": 0,
+   "pct": 82.17
+  },
+  "functions": {
+   "total": 22,
+   "covered": 16,
+   "skipped": 0,
+   "pct": 72.72
+  },
+  "statements": {
+   "total": 113,
+   "covered": 90,
+   "skipped": 0,
+   "pct": 79.64
+  },
+  "branches": {
+   "total": 41,
+   "covered": 31,
+   "skipped": 0,
+   "pct": 75.6
+  }
+ },
+ "src/features/postings/hooks/useMyPostings.ts": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/postings/screens/JobEditorScreen.tsx": {
+  "lines": {
+   "total": 12,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 91.66
+  },
+  "functions": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  },
+  "statements": {
+   "total": 14,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 92.85
+  },
+  "branches": {
+   "total": 28,
+   "covered": 26,
+   "skipped": 0,
+   "pct": 92.85
+  }
+ },
+ "src/features/postings/screens/MyPostingsScreen.tsx": {
+  "lines": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 28,
+   "covered": 26,
+   "skipped": 0,
+   "pct": 92.85
+  }
+ },
+ "src/features/profile/api.ts": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/features/profile/profileForm.ts": {
+  "lines": {
+   "total": 27,
+   "covered": 27,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 39,
+   "covered": 37,
+   "skipped": 0,
+   "pct": 94.87
+  },
+  "branches": {
+   "total": 48,
+   "covered": 43,
+   "skipped": 0,
+   "pct": 89.58
+  }
+ },
+ "src/features/profile/hooks/useProfile.ts": {
+  "lines": {
+   "total": 50,
+   "covered": 47,
+   "skipped": 0,
+   "pct": 94
+  },
+  "functions": {
+   "total": 19,
+   "covered": 17,
+   "skipped": 0,
+   "pct": 89.47
+  },
+  "statements": {
+   "total": 62,
+   "covered": 59,
+   "skipped": 0,
+   "pct": 95.16
+  },
+  "branches": {
+   "total": 14,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 92.85
+  }
+ },
+ "src/features/profile/screens/ProfileScreen.tsx": {
+  "lines": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 10,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 70
+  }
+ },
+ "src/shared/theme.ts": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/api/client.ts": {
+  "lines": {
+   "total": 109,
+   "covered": 91,
+   "skipped": 0,
+   "pct": 83.48
+  },
+  "functions": {
+   "total": 24,
+   "covered": 18,
+   "skipped": 0,
+   "pct": 75
+  },
+  "statements": {
+   "total": 124,
+   "covered": 100,
+   "skipped": 0,
+   "pct": 80.64
+  },
+  "branches": {
+   "total": 107,
+   "covered": 79,
+   "skipped": 0,
+   "pct": 73.83
+  }
+ },
+ "src/shared/components/BottomSheet.tsx": {
+  "lines": {
+   "total": 13,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 61.53
+  },
+  "functions": {
+   "total": 6,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 50
+  },
+  "statements": {
+   "total": 15,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 53.33
+  },
+  "branches": {
+   "total": 6,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 50
+  }
+ },
+ "src/shared/components/Button.tsx": {
+  "lines": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 10,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/components/Choice.tsx": {
+  "lines": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 10,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 90
+  }
+ },
+ "src/shared/components/ErrorBanner.tsx": {
+  "lines": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/components/HeaderButton.tsx": {
+  "lines": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/components/History.tsx": {
+  "lines": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 5,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 80
+  }
+ },
+ "src/shared/components/Screen.tsx": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 14,
+   "covered": 13,
+   "skipped": 0,
+   "pct": 92.85
+  }
+ },
+ "src/shared/components/ServerWakingBanner.tsx": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 66.66
+  },
+  "statements": {
+   "total": 8,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 87.5
+  },
+  "branches": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/components/SlotPicker.tsx": {
+  "lines": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 5,
+   "covered": 5,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 10,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 80
+  }
+ },
+ "src/shared/components/StateBadge.tsx": {
+  "lines": {
+   "total": 11,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 90.9
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 11,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 90.9
+  },
+  "branches": {
+   "total": 13,
+   "covered": 11,
+   "skipped": 0,
+   "pct": 84.61
+  }
+ },
+ "src/shared/components/TextField.tsx": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 7,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 22,
+   "covered": 21,
+   "skipped": 0,
+   "pct": 95.45
+  }
+ },
+ "src/shared/lib/format.ts": {
+  "lines": {
+   "total": 27,
+   "covered": 27,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 35,
+   "covered": 33,
+   "skipped": 0,
+   "pct": 94.28
+  },
+  "branches": {
+   "total": 16,
+   "covered": 14,
+   "skipped": 0,
+   "pct": 87.5
+  }
+ },
+ "src/shared/lib/pages.ts": {
+  "lines": {
+   "total": 3,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 2,
+   "covered": 2,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/lib/pdf.ts": {
+  "lines": {
+   "total": 34,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "functions": {
+   "total": 4,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "statements": {
+   "total": 36,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  },
+  "branches": {
+   "total": 25,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 0
+  }
+ },
+ "src/shared/lib/routes.ts": {
+  "lines": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 1,
+   "covered": 1,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 9,
+   "covered": 9,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 6,
+   "covered": 6,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "src/shared/lib/slots.ts": {
+  "lines": {
+   "total": 17,
+   "covered": 14,
+   "skipped": 0,
+   "pct": 82.35
+  },
+  "functions": {
+   "total": 12,
+   "covered": 10,
+   "skipped": 0,
+   "pct": 83.33
+  },
+  "statements": {
+   "total": 23,
+   "covered": 19,
+   "skipped": 0,
+   "pct": 82.6
+  },
+  "branches": {
+   "total": 10,
+   "covered": 7,
+   "skipped": 0,
+   "pct": 70
+  }
+ },
+ "src/shared/lib/useLoad.ts": {
+  "lines": {
+   "total": 22,
+   "covered": 22,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 25,
+   "covered": 23,
+   "skipped": 0,
+   "pct": 92
+  },
+  "branches": {
+   "total": 6,
+   "covered": 3,
+   "skipped": 0,
+   "pct": 50
+  }
+ },
+ "src/shared/lib/usePagedLoad.ts": {
+  "lines": {
+   "total": 34,
+   "covered": 33,
+   "skipped": 0,
+   "pct": 97.05
+  },
+  "functions": {
+   "total": 4,
+   "covered": 4,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 39,
+   "covered": 35,
+   "skipped": 0,
+   "pct": 89.74
+  },
+  "branches": {
+   "total": 19,
+   "covered": 15,
+   "skipped": 0,
+   "pct": 78.94
+  }
+ },
+ "src/shared/lib/validation.ts": {
+  "lines": {
+   "total": 29,
+   "covered": 29,
+   "skipped": 0,
+   "pct": 100
+  },
+  "functions": {
+   "total": 8,
+   "covered": 8,
+   "skipped": 0,
+   "pct": 100
+  },
+  "statements": {
+   "total": 34,
+   "covered": 34,
+   "skipped": 0,
+   "pct": 100
+  },
+  "branches": {
+   "total": 25,
+   "covered": 25,
+   "skipped": 0,
+   "pct": 100
+  }
+ }
+}

@@ -4,7 +4,7 @@ Sources: *UI Design.pdf (PA3, SCRUM-29)* and the PA4 decision D3.
 
 - **Figma design and clickable prototype:** <https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1>
 - **Chosen style (D3): Option 1, Classic (blue).** The mobile code follows this style.
-- Status wording: the UI uses **Pending** (not "Submitted") for a new application. Minh updates the UI documents to match.
+- Status wording: the UI uses **Pending** (not "Submitted") for a new application. Older UI documents (PA3) may still say "Submitted".
 
 ## Key use cases
 The use cases the UI focuses on are **UC09 Apply for job**, **UC12 Manage job postings** and **UC15 Update application status** (Plan v0.3). PA4 builds UC09 and UC12 end to end (D1). PA3 compared two options for the main screen and the UC09 flow:

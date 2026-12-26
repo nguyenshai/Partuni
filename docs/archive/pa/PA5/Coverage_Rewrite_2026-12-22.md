@@ -1,6 +1,18 @@
 # Code coverage on the `rewrite` branch (22 Dec 2026)
 
-Measured after porting Nguyễn Sơn Hải's PA5 automated tests (commit `63ede99`) to the `rewrite` package layout and adding unit tests for the largest untested services. This file does not replace `Automated_Testing_Report.md`, whose figures were measured on `main` at `55d2272`.
+Measured after porting Nguyễn Sơn Hải's PA5 automated tests (commit `63ede99`) to the `rewrite` package layout and adding unit tests for the largest untested services. This file does not replace `pa/PA5/Automated_Testing_Report.md`, whose figures were measured on `main` at `55d2272`.
+
+## Update 26 Dec 2026
+
+The current figures, with the unit testing agent's tests and the version-check fix. They are the ones in `pa/PA5/Automated_Testing_Report.md`.
+
+| Execution | Tests passed | Lines | Branches | Methods |
+| --- | --- | --- | --- | --- |
+| Backend unit tests only (`*Test`) | 837/837 | **99.26%** (1481/1492) | 99.49% (584/587) | 98.65% (512/519) |
+| Mobile unit tests | 1190/1190 | **99.66%** (1779/1785) | 96.78% (1592/1645) | 99.27% (544/548) |
+| Backend during system tests | 179/179 | **95.84%** (1430/1492) | 86.54% (508/587) | 93.26% (484/519) |
+
+`mvnw verify` (unit and integration tests together) was not measured again on this date.
 
 ## Update 25 Dec 2026
 
@@ -50,7 +62,7 @@ Newer figures than the table under "Results". Measured on the working tree of `r
 
 Ported from Hải's tests: `RecruiterJobServiceTest` (4) and `StudentJobServiceTest` (4) replace `JobServiceTest`, because `JobService` became two services.
 
-System tests were run again on 25 Dec 2026 after adding the last scenarios: 161/161 passed (118 API, 43 Chromium). Backend coverage during that run: lines 92.48% (1377/1489), branches 73.85% (435/589, below 80%), methods 92.29% (479/519). Closing a posting and deleting a draft are tested through the API only: their confirmation uses `Alert.alert`, which does nothing on Expo Web. These replace the Playwright figures above; the full tables are in `Automated_Testing_Report.md`.
+System tests were run again on 25 Dec 2026 after adding the last scenarios: 161/161 passed (118 API, 43 Chromium). Backend coverage during that run: lines 92.48% (1377/1489), branches 73.85% (435/589, below 80%), methods 92.29% (479/519). Closing a posting and deleting a draft are tested through the API only: their confirmation uses `Alert.alert`, which does nothing on Expo Web. These replace the Playwright figures above; the full tables are in `pa/PA5/Automated_Testing_Report.md`.
 
 ## Hard to test, to be done later (25 Dec 2026)
 

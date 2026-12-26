@@ -1,0 +1,7 @@
+App (mobile) coverage from the Playwright system tests, Expo Web, 26 Dec 2026.
+241 tests passed; 116 source files measured.
+
+Statements : 86.68% ( 1562/1802 )
+Branches   : 82.57% ( 1208/1463 )
+Functions  : 86.57% ( 419/484 )
+Lines      : 88.33% ( 1394/1578 )

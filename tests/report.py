@@ -104,7 +104,7 @@ def main():
         "# PartUni PA5 Automated Testing Report", "",
         "| Revision | Date | Author | Change |", "| --- | --- | --- | --- |",
         "| 1.0 | 2026-12-13 | Nguyễn Sơn Hải | Unit agents, system scenarios and coverage results |",
-        f"| 1.1 | {run_date.date()} | Châu Vũ Trung | Measured again on the rewrite branch with the added tests |", "",
+        f"| 1.1 | {run_date.date()} | Châu Vũ Trung | Measured again on the rewrite branch with the added tests and the test generator agent |", "",
         "## Execution summary", "",
         f"- Backend unit agents passed **{unit_passed}/{unit_counts}** cases.",
         f"- Mobile unit tests passed **{mobile['numPassedTests']}/{mobile['numTotalTests']}** cases.",

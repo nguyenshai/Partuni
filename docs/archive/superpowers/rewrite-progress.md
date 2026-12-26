@@ -33,10 +33,10 @@
 | Backend `./mvnw -B verify` | 203 passed (baseline 203) |
 | Endpoint mappings | identical to before the move |
 | Android bundle | builds; no fake-data password in it |
-| `docs/test/mobile-sprint5-manual-checks.md` | **not run**: no device connected |
+| `docs/archive/test/mobile-sprint5-manual-checks.md` | **not run**: no device connected |
 
 ### Manual checks still to do
-- [ ] `docs/test/mobile-sprint5-manual-checks.md` on a phone or emulator
+- [ ] `docs/archive/test/mobile-sprint5-manual-checks.md` on a phone or emulator
 - [ ] Register a new account
 - [ ] Sign in, then sign in with a wrong password
 - [ ] Register with an email that already exists

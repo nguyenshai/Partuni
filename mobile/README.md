@@ -2,7 +2,7 @@
 
 Android app built with TypeScript, React Native, Expo (SDK 58), Expo Router and NativeWind 4 (Tailwind CSS 3.4). The minimum is Android 10 (API 29), and the app is delivered as an APK. See [docs/mobile-design.md](../docs/mobile-design.md) and [docs/ui-design.md](../docs/ui-design.md). The UI style is Option 1 Classic (blue).
 
-> **Status (25 Dec 2026, branch `rewrite`):** UC01–UC19 are implemented against [docs/api.md](../docs/api.md); only AI matching is not built. The last use cases were checked on an Android emulator on 22 Dec and are not deployed. Run `npm run typecheck` and `npm test` for the current results. The manual checklist is in [docs/test/mobile-sprint5-manual-checks.md](../docs/test/mobile-sprint5-manual-checks.md).
+> **Status (25 Dec 2026, branch `rewrite`):** UC01–UC19 are implemented against [docs/api.md](../docs/api.md); only AI matching is not built. The last use cases were checked on an Android emulator on 22 Dec and are not deployed. Run `npm run typecheck` and `npm test` for the current results. The manual checklist is in [docs/archive/test/mobile-sprint5-manual-checks.md](../docs/archive/test/mobile-sprint5-manual-checks.md).
 
 ## Setup and commands
 ```bash

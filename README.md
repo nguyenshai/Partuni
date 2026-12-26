@@ -1,143 +1,276 @@
 # PartUni
 
-PartUni is an Android recruitment app. It helps university students find part-time jobs, internships and graduate work that fit their skills, experience and study schedule. It also helps recruiters reach suitable student candidates.
-
-- **Students** keep a profile and a library of PDF CVs, search and filter open jobs, apply with one selected CV, and track each application's status.
-- **Recruiters** keep one company profile, create and publish job postings, review applicants and accept or reject applications.
-- **Administrators** (P2, optional) manage users, moderate postings and verify companies.
+PartUni is an Android recruitment app. It helps university students find part-time jobs, internships and graduate work that fit their skills, experience and study schedule, and helps recruiters reach suitable student candidates.
 
 > Course project for CSC13002 Introduction to Software Engineering (class 24C01), Group 01. It follows a RUP + Scrum process: 3 phases and 5 two-week sprints.
 
----
+**Contents:** [Features](#features-by-role) · [Requirements](#requirements) · [Install and run](#install-and-run) · [Environment variables](#environment-variables) · [Tests](#tests-and-coverage) · [Documentation](#documentation) · [Team](#team)
 
-## Status
+## Features by role
 
-| Item | State |
-|---|---|
-| Phase | Construction (Sprint 5: 30 Nov–13 Dec 2026, PA5) |
-| First release | `v0.1.0`: GitHub tag + APK, released. It was tested against a backend on the team laptop over Wi-Fi. The hosted backend is now a VPS ([deployment-vps.md](docs/deployment-vps.md)). |
-| PA4 focus | Two main use cases, **UC12 Manage job postings** and **UC09 Apply for job**, plus the supporting UC01, UC02, UC04 and UC06–UC08 |
-| PA4 schedule | Integration done before 25/11 → release 25/11 → tests 26–27/11 → packaging 28/11 → submission 29/11 |
+| Role | What they can do | Use cases |
+|---|---|---|
+| Guest | Register as a student or a recruiter | UC01 |
+| Any account | Log in; suspended accounts are refused | UC02 |
+| Student | Edit a profile with portfolio links; keep a library of PDF CVs (up to 10 MB each); scan a paper CV with the camera into a PDF; search and filter jobs; view job details; apply with one chosen CV; follow application status | UC03–UC10 |
+| Recruiter | Keep a company profile; draft, publish, close and reopen job postings; review applicants and their CVs; accept or reject; contact a candidate by email or phone | UC11–UC16 |
+| Administrator | Search, suspend and reactivate users; hide or restore job postings; verify companies | UC17–UC19 |
 
-See [docs/decisions.md](docs/decisions.md) for the decisions behind this scope.
+Product rules:
 
-## Features
+- A student applies to each job only once. A retry returns the existing application.
+- An application keeps a snapshot of the profile, portfolio links, cover note and the exact CV version at the time of applying.
+- Application status goes from **Pending** to **Accepted** or **Rejected**, and both are final.
+- Each company has one recruiter account. It does not need to be verified to publish a job.
 
-Priority **P1** is the core MVP and is built first. **P2** is built after P1 if time allows.
+Not included: iOS, in-app chat, push notifications, external recruitment platforms and AI job matching.
 
-| UC | Use case | Actor | Priority |
-|---|---|---|---|
-| UC01 | Register account | Guest | P1 |
-| UC02 | Log in | Registered user | P1 |
-| UC03 | Manage student profile | Student | P1 |
-| UC04 | Manage CV & portfolio | Student | P1 |
-| UC05 | Scan CV (photo capture → PDF) | Student | P2 |
-| UC06 | Search jobs | Student | P1 |
-| UC07 | Filter jobs | Student | P1 |
-| UC08 | View job details | Student | P1 |
-| UC09 | Apply for job | Student | P1 |
-| UC10 | View application status | Student | P1 |
-| UC11 | Manage company profile | Recruiter | P1 |
-| UC12 | Manage job postings | Recruiter | P1 |
-| UC13 | View applications of a job | Recruiter | P1 |
-| UC14 | Review candidate profile & CV | Recruiter | P1 |
-| UC15 | Update application status | Recruiter | P1 |
-| UC16 | Contact candidate (external email / phone) | Recruiter | P2 |
-| UC17 | Manage users | Administrator | P2 |
-| UC18 | Moderate job postings | Administrator | P2 |
-| UC19 | Verify company account | Administrator | P2 |
-
-**Key product rules**
-- A student may store several PDF CVs, each up to 10 MB, and picks exactly one when applying.
-- A student can apply to each job only once. A retry returns the existing application.
-- An application keeps a snapshot of the submitted profile, portfolio links, cover note and the exact CV version. Later edits by the student do not change it.
-- Application status is **Pending → Accepted** or **Pending → Rejected**. Accepted and Rejected are final.
-- Each company has one recruiter account. A company does not need to be verified to publish a valid job.
-
-**Out of scope:** iOS, in-app chat, push notifications and external recruitment-platform integration. **Future extensions:** AI job matching and CV analysis.
-
-## Tech stack
+## Tech stack and layout
 
 | Layer | Technology |
 |---|---|
-| Mobile app | TypeScript, React Native, Expo, Expo Router, NativeWind. Target is an Android APK with a minimum of Android 10 (API 29). |
-| Backend | Java 21, Spring Boot 3.5 (REST), Spring Security (JWT), Spring Data JPA |
-| Database | PostgreSQL (on the project VPS) |
-| CV file storage | PostgreSQL (table `cv_file_content`), served only through the backend (D5) |
-| Backend hosting | A **VPS** (Caddy + systemd), see [docs/deployment-vps.md](docs/deployment-vps.md) |
-| Testing | JUnit 5, Mockito, Jest, Playwright, JaCoCo |
+| Mobile app (`mobile/`) | TypeScript, React Native 0.88, Expo SDK 58, Expo Router, NativeWind 4. Minimum Android 10 (API 29) |
+| Backend (`backend/`) | Java 21, Spring Boot 3.5.16 REST API, Spring Security with JWT (a signed login token), Spring Data JPA |
+| Database | PostgreSQL 16. CV files are stored in it and served only through the backend |
+| Hosting (`deploy/`) | A VPS with Caddy and systemd |
+| Tests (`tests/`, and next to the code) | JUnit 5, Mockito, Jest, Playwright, JaCoCo, Istanbul |
 
-## Architecture
+The app talks to the backend over HTTP(S) and never reaches the database directly. See [docs/architecture.md](docs/architecture.md).
 
-The system uses a three-tier client–server architecture. Inside the backend, the code is layered as Controller → Service → Repository.
+## Requirements
 
-```mermaid
-flowchart TB
-  subgraph P[Presentation tier - Android 10+]
-    M[Mobile App<br/>React Native + Expo + NativeWind]
-  end
-  subgraph A[Application tier - VPS]
-    B[Backend REST API<br/>Java + Spring Boot]
-  end
-  subgraph D[Data tier]
-    DB[(PostgreSQL - VPS<br/>data + CV PDF bytes)]
-  end
-  M -- HTTPS REST/JSON, Bearer JWT --> B
-  B -- JDBC/JPA over TLS --> DB
-```
-
-The app never accesses the database or file storage directly. Details are in [docs/architecture.md](docs/architecture.md).
-
-## Repository layout
-
-```
-partuni/
-├── backend/   # Spring Boot REST API (Maven)
-├── mobile/    # Expo Router app (TypeScript, NativeWind → APK)
-└── docs/      # documentation
-```
-
-Packages, routes and conventions are described in [docs/repository-structure.md](docs/repository-structure.md).
-
-## Running the tests
-
-Commands are PowerShell, run from the repository root. They need JDK 21 or newer, Python 3 and Node.js; run `npm ci` once in `mobile/` and in `tests/system/`.
-
-| Tests | Command | Coverage report |
+| Tool | Version | Used for |
 |---|---|---|
-| All backend unit tests, grouped by component | `python tests/unit/run_agents.py` | `backend/target/site/jacoco-unit/` |
-| All backend unit and integration tests, with the 80% check | `cd backend; .\mvnw.cmd verify` (needs Docker) | pass/fail check only |
-| All mobile unit tests | `cd mobile; npm test` | none |
-| All mobile unit tests with coverage and the 80% check | `cd mobile; npm run test:coverage` | `mobile/coverage/` |
-| Generate, run and report unit tests (testing agent, needs the `claude` CLI) | `python tests/agents/unit_agent.py --all` or with unit names such as `cv features/profile` | `tests/agents/reports/` |
-| System tests (API and web UI) | `cd tests/system; npm test` | see below |
+| JDK | 21 or newer | Backend. Maven is not needed: use the included wrapper `mvnw.cmd` |
+| Node.js with npm | `^22.13.0`, `^24.3.0` or 26 and newer | Mobile app and system tests |
+| Docker Desktop, running | any recent version | PostgreSQL, backend integration tests |
+| Git | any recent version | Getting the source |
+| Expo Go on a phone or Android emulator | a version that supports Expo SDK 58 | Running the app on Android (not needed for the web version) |
+| Python | 3 | Test runner scripts |
+| Claude Code CLI (`claude`), signed in | any recent version | Only for the testing agent |
 
-The system tests need a disposable database, the backend and the Expo web app running first. The full steps, including backend coverage while they run, are in [docs/TEST.md](docs/TEST.md#system-testing-and-coverage).
+## Install and run
+
+Commands are **PowerShell on Windows**, and each block starts from the repository root. On macOS or Linux, use `sh mvnw` instead of `.\mvnw.cmd` and set variables with `export`.
+
+```powershell
+git clone https://github.com/nguyenshai/Partuni.git
+```
+
+### 1. Start the database
+
+```powershell
+docker run -d --name partuni-db -e POSTGRES_DB=partuni -e POSTGRES_USER=partuni -e POSTGRES_PASSWORD=partuni -p 5432:5432 postgres:16-alpine
+```
+
+Next time, start the same container with `docker start partuni-db`.
+
+### 2. Start the backend
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+It serves `http://localhost:8080`, creates the tables on start and needs no settings for local use. Leave this terminal open. To check it, open <http://localhost:8080/health>, which shows `{"status":"ok"}`.
+
+If it stops with `Unable to establish loopback connection` (JDK 27 on Windows), run this first in the same terminal and start it again:
+
+```powershell
+$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\Users\Public'
+```
+
+### 3. Load the demo data
+
+Run once, after the backend has started, in a second terminal:
+
+```powershell
+docker cp backend/src/main/resources/db/seed.sql partuni-db:/tmp/seed.sql
+```
+
+```powershell
+docker exec partuni-db psql -X -v ON_ERROR_STOP=1 -U partuni -d partuni -f /tmp/seed.sql
+```
+
+| Demo account | Password | Role |
+|---|---|---|
+| `student@partuni.test` | `PartUniStudent!2026` | Student with 2 CVs and 1 application |
+| `recruiter@partuni.test` | `PartUniRecruiter!2026` | Recruiter with a company and one job |
+| `admin@partuni.test` | `PartUniAdmin!2026` | Administrator |
+| `suspended@partuni.test` | `PartUniStudent!2026` | Suspended student (login is refused) |
+
+These are for local testing only.
+
+**Job deadlines in the demo data are fixed, and the last one is 31 December 2026.** After that the student job list is empty: sign in as the recruiter and publish a job, or reopen one with a new deadline.
+
+### 4. Run the app
+
+Install once:
+
+```powershell
+cd mobile
+npm ci
+Copy-Item .env.example .env
+```
+
+Set `EXPO_PUBLIC_API_URL` in `mobile/.env` for where the app will run:
+
+| Where the app runs | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Web browser on this computer | `http://localhost:8080` |
+| Android emulator | `http://10.0.2.2:8080` |
+| Expo Go on a phone on the same Wi-Fi | `http://<computer-IP>:8080` (the Wi-Fi IPv4 address shown by `ipconfig`) |
+
+Start the app from `mobile/`:
+
+```powershell
+npx expo start --clear
+```
+
+- **Web:** press `w`, or open <http://localhost:8081>. The first load takes longer while the bundle is built.
+- **Android emulator:** start the emulator, then press `a`.
+- **Phone:** install Expo Go and scan the QR code.
+
+Restart with `--clear` after changing `.env`. If the phone cannot open `http://<computer-IP>:8080/health` in its browser, set the Wi-Fi network to **Private** or allow TCP port 8080 in Windows Firewall. More fixes are in [docs/TEST.md](docs/TEST.md#5-troubleshooting).
+
+### Released APK and hosted backend
+
+- [Release v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0) is an earlier build with fewer features. It expects a backend at `http://192.168.1.10:8080` on the same Wi-Fi.
+- The team's server is `https://partuni.werfish.site` ([setup guide](docs/deployment-vps.md)). It may run an older version than this source, so use a local backend to try everything above.
+
+## Environment variables
+
+Local development needs only the two mobile variables. Never commit real values.
+
+| Variable | Used by | Sample value | Required |
+|---|---|---|---|
+| `EXPO_PUBLIC_API_URL` | app (`mobile/.env`) | `http://10.0.2.2:8080` | yes |
+| `EXPO_PUBLIC_USE_MOCKS` | app | `false` (`true` answers login and some endpoints from sample data) | no |
+| `DATABASE_URL` | backend | `jdbc:postgresql://localhost:5432/partuni` | production only |
+| `DATABASE_USERNAME` | backend | `partuni` | production only |
+| `DATABASE_PASSWORD` | backend | `change-me` | production only |
+| `JWT_SECRET` | backend | a random text of at least 32 characters | production only |
+| `SPRING_PROFILES_ACTIVE` | backend | `local` (default) or `prod` | no |
+| `PORT` | backend | `8080` | no |
+| `SERVER_ADDRESS` | backend | `127.0.0.1` | no |
+| `CORS_ALLOWED_ORIGINS` | backend | `http://localhost:*` (web browsers allowed to call the API) | no |
+
+## Tests and coverage
+
+Run `npm ci` once in `mobile/` and in `tests/system/`. Stop a running backend before `mvnw verify` or `mvnw package`, because Windows locks its `jar` file.
+
+### Unit tests
+
+| What | Command | Coverage report |
+|---|---|---|
+| Backend unit tests, grouped by component | `python tests/unit/run_agents.py` | `backend/target/site/jacoco-unit/` |
+| Backend unit and integration tests with the 80% check (needs Docker) | `cd backend; .\mvnw.cmd verify` | pass or fail |
+| Mobile unit tests with the 80% check | `cd mobile; npm run test:coverage -- --runInBand --json --outputFile=coverage/jest-results.json` | `mobile/coverage/` |
+
+`--runInBand` runs one test file at a time. Without it, some screen tests can time out on a busy computer.
+
+### Testing agent (generates unit tests)
+
+[tests/agents/unit_agent.py](tests/agents/unit_agent.py) asks the Claude Code CLI to write a test file for one source folder, runs it, and sends errors back for at most two repairs.
+
+```powershell
+python tests/agents/unit_agent.py cv features/profile --model sonnet
+```
+
+```powershell
+python tests/agents/unit_agent.py --all --model sonnet
+```
+
+`--all` skips folders whose report already says Passed. Reports are in `tests/agents/reports/`.
+
+### System tests
+
+These drive the real backend over HTTP and the app in its web version. Use a throwaway database, because the tests create many records.
+
+1. Start a test database:
+
+   ```powershell
+   docker run --rm -d --name partuni-pa5-system -e POSTGRES_PASSWORD=partuni -e POSTGRES_USER=partuni -e POSTGRES_DB=partuni -p 127.0.0.1:55432:5432 postgres:16-alpine
+   ```
+
+2. In a new terminal, build and start the backend with JaCoCo (the Java coverage tool), from `backend/`:
+
+   ```powershell
+   .\mvnw.cmd -B '-Dmaven.test.skip=true' package dependency:copy '-Dartifact=org.jacoco:org.jacoco.agent:0.8.16:jar:runtime' '-DoutputDirectory=target'
+   ```
+
+   ```powershell
+   $env:DATABASE_URL='jdbc:postgresql://127.0.0.1:55432/partuni'; $env:PORT='18080'; java '-javaagent:target/org.jacoco.agent-0.8.16-runtime.jar=output=tcpserver,address=127.0.0.1,port=16300' -jar target/partuni-backend-0.0.1-SNAPSHOT.jar
+   ```
+
+3. Load the demo data, from the root:
+
+   ```powershell
+   docker cp backend/src/main/resources/db/seed.sql partuni-pa5-system:/tmp/seed.sql
+   ```
+
+   ```powershell
+   docker exec partuni-pa5-system psql -X -v ON_ERROR_STOP=1 -U partuni -d partuni -f /tmp/seed.sql
+   ```
+
+4. In a new terminal, start the web app from `mobile/`:
+
+   ```powershell
+   $env:EXPO_PUBLIC_API_URL='http://127.0.0.1:18080'; $env:EXPO_PUBLIC_USE_MOCKS='false'; npm run start -- --web --port 18081
+   ```
+
+   Open <http://127.0.0.1:18081> once and wait for the sign-in screen. Otherwise the first browser test can time out while the bundle is built.
+
+5. Run the tests from `tests/system/`:
+
+   ```powershell
+   npx playwright install chromium
+   ```
+
+   ```powershell
+   npm test
+   ```
+
+   To use an installed browser instead, skip the install and set `$env:PARTUNI_BROWSER_CHANNEL='msedge'` (or `'chrome'`). For other ports, set `PARTUNI_API_URL` and `PARTUNI_WEB_URL`. Results are in `tests/system/playwright-report/`.
+
+6. While the backend still runs, export its coverage from `backend/`:
+
+   ```powershell
+   .\mvnw.cmd -B jacoco:dump '-Djacoco.port=16300' '-Djacoco.destFile=target/jacoco-system.exec' '-Djacoco.append=false' jacoco:report '-Djacoco.dataFile=target/jacoco-system.exec' '-Djacoco.outputDirectory=target/site/jacoco-system'
+   ```
+
+7. Stop the backend and Expo with `Ctrl+C`, then `docker stop partuni-pa5-system`.
+
+To measure how much of the **app** code the system tests run, set `$env:COVERAGE='1'` before steps 4 and 5 and add `--clear` to step 4. The report goes to `tests/system/coverage/`. See [docs/TEST.md](docs/TEST.md#app-mobile-coverage-from-the-system-tests).
+
+`python tests/report.py` combines the results into `pa/PA5/`. It overwrites the report there, and needs the unit, mobile and system results from the commands above.
+
+### Latest recorded results (26 December 2026)
+
+| Run | Passed | Line coverage |
+|---|---|---|
+| Backend unit tests | 837/837 | 99.26% |
+| Mobile unit tests | 1190/1190 | 99.66% |
+| System tests, app code | 241/241 scenarios | 88.33% (statements 86.68%, branches 82.57%) |
+| System tests, backend code | earlier run, 179/179 scenarios | 95.84% |
+
+The results come from the [PA5 report](pa/PA5/Automated_Testing_Report.md), which also lists functional coverage (85/85 features). Backend coverage was not measured again after the 62 browser scenarios were added. Android-only code cannot run on the web; Android features such as the camera scan need checking on an emulator or phone.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [Requirements & use cases](docs/requirements-and-use-cases.md) | Business rules BR01–BR12, application and vacancy states, use-case diagrams, full UC01–UC19 specifications |
-| [Architecture](docs/architecture.md) | Goals, constraints, architectural style, components, connections, security, deployment |
-| [Backend design](docs/backend-design.md) | Modules, domain model, business workflows, authorization, persistence, error handling, test scenarios |
-| [Mobile design](docs/mobile-design.md) | App structure and class diagrams |
-| [Database](docs/database.md) | ER model, entities, relationships, constraints, CV file storage |
-| [API contract](docs/api.md) | REST endpoints, payloads and error codes (contract v1.2 and later additions) |
-| [UI design](docs/ui-design.md) | Screen designs and the chosen visual option |
-| [Project plan](docs/project-plan.md) | Phases, sprints, roles, tasks, risks, resources |
-| [Decision log](docs/decisions.md) | Agreed decisions, resolved conflicts and open questions |
-| [Repository structure](docs/repository-structure.md) | Monorepo layout and coding conventions |
-| [Testing](docs/TEST.md) | How to run automated tests, test on your own laptop, and the PA5 runs |
+| [Requirements and use cases](docs/requirements-and-use-cases.md) | Business rules, states, diagrams, UC01–UC19 |
+| [Architecture](docs/architecture.md) | Style, components, security, deployment |
+| [Backend design](docs/backend-design.md), [mobile design](docs/mobile-design.md), [UI design](docs/ui-design.md) | Design of each part |
+| [Database](docs/database.md), [API contract](docs/api.md) | Data model and REST endpoints |
+| [Project plan](docs/project-plan.md), [decision log](docs/decisions.md) | Sprints, roles, risks and agreed decisions |
+| [Repository structure](docs/repository-structure.md) | Layout and coding conventions |
+| [Backend guide](backend/README.md), [mobile guide](mobile/README.md) | Settings and code map |
+| [Testing](docs/TEST.md) | Automated and manual testing, troubleshooting |
 | [VPS deployment](docs/deployment-vps.md) | Server setup, updates and rollback |
-| [Backend](backend/README.md) and [mobile](mobile/README.md) guides | Setup, settings and code map of each part |
-| [Seed data](docs/test/test-data.md), [test IDs](docs/test/test-ids.md), [manual checks](docs/test/mobile-sprint5-manual-checks.md) | Reference material for testing |
-| [Cách từng phần hoạt động](docs/giai-thich/02-ban-do-thu-muc.md) | Vietnamese explanations of each feature (`docs/giai-thich/`) |
-| [Restructure notes](docs/superpowers/rewrite-progress.md) | Results of the 17 Dec restructure and items still open |
-| [PA5 report](pa/PA5/Automated_Testing_Report.md) (`main`) and [coverage on `rewrite`](pa/PA5/Coverage_Rewrite_2026-12-22.md) | Test results |
-| `docs/archive/` | Plans and specs of finished work |
-
-The original course deliverables (.docx / .pdf) are not stored in this repository. These Markdown files are the consolidated version.
+| [PA5 report](pa/PA5/Automated_Testing_Report.md) | Test results and coverage |
+| [Vietnamese explanations](docs/giai-thich/02-ban-do-thu-muc.md) | How each part works |
 
 ## Team
 
@@ -145,12 +278,11 @@ The original course deliverables (.docx / .pdf) are not stored in this repositor
 |---|---|---|
 | Nguyễn Sơn Hải (Team Leader) | 24127163 | Coordination, automated testing and coverage, submission documents |
 | Tôn Thất Nhật Minh | 24127083 | Test case execution and defect reporting, deployment and release |
-| Châu Vũ Trung | 24127256 | Requirements analyst, Backend, Testing, coordination support |
+| Châu Vũ Trung | 24127256 | Requirements analyst, backend, testing, coordination support |
 | Trương Minh Quốc Thái | 24127537 | Mobile implementation, execution and tracking |
 
 ## Project links
 
-- Figma design and prototype: <https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1>
-- Jira board (SCRUM): <https://vutrung2903.atlassian.net/jira/software/projects/SCRUM/boards/1>
-- Shared Google Drive: <https://drive.google.com/drive/folders/1FvV2kLILqUUZQE-0bFy_SnDQ8cigt8PO?usp=sharing>
-- Backend base URL: `https://partuni.werfish.site`
+- [Figma design and prototype](https://www.figma.com/design/lBDwPh0CZblXHSsXxXLQ0N/PartUni?node-id=0-1)
+- [Jira board (SCRUM)](https://vutrung2903.atlassian.net/jira/software/projects/SCRUM/boards/1)
+- [Shared Google Drive](https://drive.google.com/drive/folders/1FvV2kLILqUUZQE-0bFy_SnDQ8cigt8PO?usp=sharing)
