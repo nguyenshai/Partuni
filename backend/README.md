@@ -77,9 +77,9 @@ Seed data (`seed.sql`, SCRUM-46) is loaded separately once the tables exist (see
 
 The other 25 companies come from public job listings. Each is owned by a `source-…@partuni.invalid` RECRUITER account that cannot log in (its password hash is `!`, so every password is rejected; the backend logs "Encoded password does not look like BCrypt" when someone tries).
 
-Jobs: 28 in total, in Hồ Chí Minh, Hà Nội, Đà Nẵng, Hải Phòng, Huế, Cần Thơ and Nha Trang, with fixed deadlines between 30 Nov and 31 Dec 2026.
-- 25 open (`PUBLISHED` + `VISIBLE`, future deadline), listed by `GET /jobs`.
-- 1 `CLOSED`, 1 expired (deadline 12 Nov 2026) and 1 `HIDDEN`. `GET /jobs/{id}` still returns them, with `acceptingApplications: false`.
+Jobs: 45 in total, in Hồ Chí Minh, Hà Nội, Đà Nẵng, Hải Phòng, Huế, Cần Thơ and Nha Trang, with fixed deadlines; open jobs close between 17 and 31 Jan 2027.
+- 37 open (`PUBLISHED` + `VISIBLE`, future deadline, active owner), listed by `GET /jobs`. 12 of them are extra demo jobs, 6 paid by the hour.
+- 2 `CLOSED`, 2 expired (deadlines 12 and 30 Nov 2026) and 2 `HIDDEN`; 1 more is a `DRAFT`. `GET /jobs/{id}` still returns them, with `acceptingApplications: false`.
 - Most listings have no schedule and no salary (shown as negotiable).
 - The recruiter's own job has its deadline on **30 Nov 2026**; after that date, reopen it with a new deadline (UC12) before testing UC09 on it.
 

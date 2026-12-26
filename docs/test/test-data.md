@@ -21,16 +21,16 @@ Fixed IDs added in Sprint 5 all look like `00000000-0000-4000-8000-000000000NNN`
 
 ## 2. Jobs used by the Sprint 5 flows
 
-All other seeded jobs (25 open, 1 closed, 1 expired, 1 hidden from other companies) are unchanged from PA4.
+The other seeded jobs come from public listings (PA4) plus 12 extra open jobs (IDs `…801`–`…812`, some paid by the hour). Their open deadlines are in January 2027; one listing stays expired (`4a01f53b-…`).
 
 | ID | Title | Owner | State | Visibility | Deadline (UTC) | Student sees `jobAvailability` |
 |---|---|---|---|---|---|---|
 | `4d0818b5-24e0-5689-aff2-54a3da406f28` | Software Engineer Intern | recruiter@ | PUBLISHED | VISIBLE | 2026-11-30 16:59 (passed) | EXPIRED |
-| `…301` | Nhân viên nhập liệu bán thời gian | recruiter@ | PUBLISHED | VISIBLE | 2026-12-31 16:59 | OPEN |
+| `…301` | Nhân viên nhập liệu bán thời gian | recruiter@ | PUBLISHED | VISIBLE | 2027-01-29 16:59 | OPEN |
 | `…302` | QA Tester Intern | recruiter@ | CLOSED | VISIBLE | 2026-12-20 16:59 | CLOSED |
 | `…303` | Marketing Intern (nháp) | recruiter@ | DRAFT | VISIBLE | — | (not visible to students) |
-| `…304` | Customer Support Part-time | recruiter@ | PUBLISHED | HIDDEN | 2026-12-31 16:59 | UNAVAILABLE |
-| `…305` | Phục vụ quán cà phê | recruiter-suspended@ | PUBLISHED | VISIBLE | 2026-12-31 16:59 | UNAVAILABLE (owner suspended) |
+| `…304` | Customer Support Part-time | recruiter@ | PUBLISHED | HIDDEN | 2027-01-29 16:59 | UNAVAILABLE |
+| `…305` | Phục vụ quán cà phê | recruiter-suspended@ | PUBLISHED | VISIBLE | 2027-01-29 16:59 | UNAVAILABLE (owner suspended) |
 
 Use `…303` (draft) for UC12 publish/delete tests and B004 (salary min > max is rejected even on a draft).
 
@@ -67,4 +67,4 @@ Recruiter view (`recruiter@partuni.test`): Software Engineer Intern has 2 applic
 
 - **Tests that change data** (accept/reject, suspend/reactivate, profile save) change the shared database. Prefer creating your own accounts through `/auth/register` for destructive tests, or note which seed record you used so it can be reset.
 - **Reset:** re-running `seed.sql` does **not** undo changes (`ON CONFLICT DO NOTHING`). To reset, recreate the database (local Docker) or recreate it on the VPS ([deployment-vps.md](../deployment-vps.md), step 7).
-- **Dates:** open jobs close on 31/12/2026. After that every job shows EXPIRED and the seed needs new deadlines.
+- **Dates:** open jobs close between 17/01/2027 and 31/01/2027. After that every job shows EXPIRED and the seed needs new deadlines. A database seeded earlier keeps its old dates until it is recreated.

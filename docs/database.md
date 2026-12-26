@@ -116,9 +116,9 @@ Accounts:
 | `suspended@partuni.test` | `PartUniStudent!2026` | STUDENT | SUSPENDED | Login returns 403 (not in Minh's data; added) |
 | `source-…@partuni.invalid` (25) | none | RECRUITER | ACTIVE | Own the listed companies; cannot log in (hash `!`) |
 
-Jobs: 28, in seven cities, with fixed deadlines up to 31 Dec 2026.
-- 25 open (PUBLISHED + VISIBLE). The recruiter's own job "Software Engineer Intern" closes on 30 Nov 2026.
-- 1 closed, 1 expired (deadline 12 Nov 2026) and 1 hidden.
+Jobs: 45, in seven cities, with fixed deadlines up to 31 Jan 2027.
+- 37 listed as open by `GET /jobs`. One more published job belongs to the suspended recruiter and is not listed.
+- 2 closed, 1 draft, 2 expired (deadlines 12 and 30 Nov 2026; the second is the recruiter's "Software Engineer Intern") and 2 hidden.
 - Listing-only companies have no description in the source; the column is NOT NULL, so it is `''` and the contact email is the owner's `@partuni.invalid` address (neither is shown to students).
 
 Other rows: 2 CV versions with their PDF bytes, and 1 PENDING application from the student to the recruiter's job, with its submitted information and status history.

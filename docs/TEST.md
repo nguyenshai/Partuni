@@ -124,7 +124,9 @@ npx expo export --platform android   # the Android bundle builds
 | `suspended@partuni.test` | `PartUniStudent!2026` | STUDENT (SUSPENDED) | Login returns `403`. |
 | `source-…@partuni.invalid` | – | RECRUITER | Own the other 25 listed companies. Cannot log in with any password. |
 
-The seed has 28 jobs: 25 open (listed by `GET /jobs`), 1 closed, 1 expired and 1 hidden. You can also register new accounts in the app; the test cases use their own (`@pu.test`, `Valid@123`).
+The seed has 45 jobs: 37 open (listed by `GET /jobs`), 2 closed, 2 expired, 2 hidden, 1 draft and 1 owned by a suspended recruiter. You can also register new accounts in the app; the test cases use their own (`@pu.test`, `Valid@123`).
+
+All seed accounts and fixed record IDs are listed in [test/test-data.md](test/test-data.md), and the mobile testIDs in [test/test-ids.md](test/test-ids.md).
 
 These accounts are for local and test environments only. Never put database hosts, users or passwords in this repository.
 
@@ -229,3 +231,25 @@ python tests/agents/unit_agent.py --all --model sonnet
    ```
 
 7. Generate the combined report from the root with `python tests/report.py`. Stop the backend and Expo servers after exporting the evidence. Stop the disposable database with `docker stop partuni-pa5-system`.
+
+#### App (mobile) coverage from the system tests
+
+PA5 also asks for coverage of the app under system testing. Set `COVERAGE=1` to instrument `mobile/app` and `mobile/src` with Istanbul; without it, builds and Metro behave as before. Tests, mocks (`src/shared/api/mocks`) and `.d.ts` files are not measured. Steps 1-3 above stay the same.
+
+1. In `mobile/`, start Expo Web with coverage. `--clear` is needed the first time; the instrumented transform cache is separate from the normal one.
+
+   ```powershell
+   $env:COVERAGE='1'
+   $env:EXPO_PUBLIC_API_URL='http://127.0.0.1:18080'
+   $env:EXPO_PUBLIC_USE_MOCKS='false'
+   npx expo start --web --port 18081 --clear
+   ```
+
+2. In `tests/system/`, run the whole suite with the same variable.
+
+   ```powershell
+   $env:COVERAGE='1'
+   npm test
+   ```
+
+The run prints the totals and writes `tests/system/coverage/`: `index.html`, `coverage-summary.json` and the raw per-page files in `raw/`. Files the app never loaded count as 0%. Android-only code (opening or sharing a PDF, printing a scanned CV) cannot run on Web and stays in the total. Result on 26 December 2026 (241/241 passed): statements 86.68%, branches 82.57%, functions 86.57%, lines 88.33%, saved as `pa/PA5/evidence/istanbul-system-app*`.
