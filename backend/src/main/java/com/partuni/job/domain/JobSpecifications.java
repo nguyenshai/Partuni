@@ -5,6 +5,7 @@ import com.partuni.auth.AccountState;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,10 @@ import java.util.Locale;
 
 /** Filter rules for GET /jobs (api.md, A14). All criteria are combined with AND. */
 public final class JobSpecifications {
+
+    /** Every accented Vietnamese letter in lower case, and at the same position in PLAIN the letter without marks. */
+    private static final String ACCENTED = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ";
+    private static final String PLAIN = fold(ACCENTED);
 
     private JobSpecifications() {
     }
@@ -22,15 +27,15 @@ public final class JobSpecifications {
             p.add(isOpen(root, query, cb, now));
 
             if (c.keyword() != null) {
-                String pattern = "%" + escapeLike(c.keyword().toLowerCase(Locale.ROOT)) + "%";
+                String pattern = "%" + escapeLike(fold(c.keyword())) + "%";
                 Join<Object, Object> company = root.join("company");
                 p.add(cb.or(
-                        cb.like(cb.lower(root.get("title")), pattern, '\\'),
-                        cb.like(cb.lower(company.get("name")), pattern, '\\'),
-                        cb.like(cb.lower(root.get("description")), pattern, '\\')));
+                        cb.like(folded(cb, root.get("title")), pattern, '\\'),
+                        cb.like(folded(cb, company.get("name")), pattern, '\\'),
+                        cb.like(folded(cb, root.get("description")), pattern, '\\')));
             }
             if (c.city() != null) {
-                p.add(cb.equal(cb.lower(root.get("city")), c.city().toLowerCase(Locale.ROOT)));
+                p.add(cb.equal(folded(cb, root.get("city")), fold(c.city())));
             }
             for (String skill : c.skills()) {
                 Subquery<Integer> sq = query.subquery(Integer.class);
@@ -43,6 +48,18 @@ public final class JobSpecifications {
             addSlots(p, root, query, cb, c.slots());
             return cb.and(p.toArray(Predicate[]::new));
         };
+    }
+
+    /** Lower case without Vietnamese marks, so "Ho Chi Minh" and "Hồ Chí Minh" compare equal. */
+    private static String fold(String s) {
+        return Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replace('đ', 'd');
+    }
+
+    /** The same folding on the database side, with PostgreSQL's built-in translate(). */
+    private static Expression<String> folded(CriteriaBuilder cb, Expression<String> column) {
+        return cb.function("translate", String.class, cb.lower(column), cb.literal(ACCENTED), cb.literal(PLAIN));
     }
 
     /** PUBLISHED, VISIBLE, deadline after now, and the owning recruiter is ACTIVE. */

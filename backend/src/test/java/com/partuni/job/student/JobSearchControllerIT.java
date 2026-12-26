@@ -15,6 +15,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -89,6 +90,17 @@ class JobSearchControllerIT extends PostgresIT {
 
     private List<String> idsFor(String... params) throws Exception {
         return JsonPath.read(search(params).andReturn().getResponse().getContentAsString(), "$[*].id");
+    }
+
+    @Test
+    void cityAndKeywordIgnoreVietnameseDiacritics() throws Exception {
+        String tag = city.substring(5);
+        String id = publish(job("Gia sư Tiếng Anh " + tag, "Đà Lạt " + tag, "[\"x\"]", null, null, "d"));
+
+        assertThat(idsFor("city", "Da Lat " + tag)).containsExactly(id);
+        assertThat(idsFor("city", "đà lạt " + tag)).containsExactly(id);
+        assertThat(idsFor("keyword", "gia su tieng anh " + tag)).containsExactly(id);
+        assertThat(idsFor("city", "Da Nang " + tag)).isEmpty();
     }
 
     @Test

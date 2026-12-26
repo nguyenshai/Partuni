@@ -615,6 +615,11 @@ class JobDomainGeneratedTest {
 
         private final Trace trace = new Trace();
 
+        /** Start of the call that lower-cases a column and strips its Vietnamese marks. */
+        private static String folded(String column) {
+            return "function(translate,class java.lang.String,lower(" + column + "),";
+        }
+
         @SuppressWarnings("unchecked")
         private Predicate run(JobSearchCriteria criteria) {
             Root<JobPosting> root = trace.named(Root.class, "root");
@@ -641,10 +646,11 @@ class JobDomainGeneratedTest {
             run(JobSearchCriteria.of("50%_A\\", null, null, null, null, null, null));
 
             String tail = ",%50\\%\\_a\\\\%,\\)";
-            assertThat(trace.calls).contains(
-                    "like(lower(root.get(title))" + tail,
-                    "like(lower(root.join(company).get(name))" + tail,
-                    "like(lower(root.get(description))" + tail);
+            for (String column : new String[]{"root.get(title)", "root.join(company).get(name)",
+                    "root.get(description)"}) {
+                assertThat(trace.calls).anyMatch(call -> call.startsWith("like(" + folded(column))
+                        && call.endsWith(tail));
+            }
         }
 
         @Test
@@ -652,7 +658,9 @@ class JobDomainGeneratedTest {
             run(JobSearchCriteria.of(null, "Ha Noi", null, null, null, "Java,SQL", null));
 
             String skill = SELECTED + ".where(equal(lower(" + SUB + ".correlate(root).join(skills)),";
-            assertThat(trace.calls).contains("equal(lower(root.get(city)),ha noi)", skill + "java))", skill + "sql))");
+            assertThat(trace.calls).contains(skill + "java))", skill + "sql))");
+            assertThat(trace.calls).anyMatch(call -> call.startsWith("equal(" + folded("root.get(city)"))
+                    && call.endsWith(",ha noi)"));
         }
 
         @Test
