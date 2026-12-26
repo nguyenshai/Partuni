@@ -168,6 +168,24 @@ From the repository root, run `python tests/unit/run_agents.py` using Python 3, 
 
 For mobile logic, run `npm ci` in `mobile/`, then run `npm run test:coverage -- --runInBand --json --outputFile=coverage/jest-results.json`. Jest writes coverage to `mobile/coverage/`. Backend `mvnw verify` still runs the existing integration suite in addition to unit tests.
 
+### Testing agent (generates unit tests)
+
+`tests/agents/unit_agent.py` writes, runs and reports unit tests one folder at a time, without manual steps. It needs the Claude Code CLI (`claude`), signed in, on `PATH`.
+
+```powershell
+python tests/agents/unit_agent.py cv features/profile --model sonnet
+python tests/agents/unit_agent.py --all --model sonnet
+```
+
+- Units: 12 backend folders under `com/partuni` and 13 mobile folders under `mobile/src`, listed at the top of the script. A feature folder over about 30 KB of source is split into its subfolders. `mobile/app` (route files), type declarations and mock data are not units.
+- Flow per unit: send the folder's sources and the project classes they import to the CLI, save the returned test file, run it (Maven, or Jest followed by `tsc`), and send any error back for at most two repairs.
+- Output: `<Folder>GeneratedTest.java` in the unit's test package, `mobile/src/__tests__/generated/<folder>.generated.test.tsx`, and one report per unit in `tests/agents/reports/`.
+- A test file that still fails is moved to `tests/agents/reports/failed/`, so the build keeps working, and the command exits with code 1.
+- `--all` skips units whose report already says Passed. Name a unit to generate it again.
+- The agent writes only its own test files. The CLI is started with no tools, so it cannot read or change the repository itself.
+- A passing generated test shows what the code does now, not that the behaviour is right. Comments that start with "Possible defect", "Likely defect" or "DEFECT" mark behaviour to check.
+- In the run of 26 Dec 2026 a unit took 1 to 6 minutes.
+
 ### System testing and coverage
 
 1. Start a disposable PostgreSQL instance from the repo root.

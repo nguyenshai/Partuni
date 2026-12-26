@@ -71,6 +71,15 @@ def java_script(name):
     return "backend/src/test/java/" + name.replace(".", "/") + ".java"
 
 
+def generator_agents():
+    """One row per unit from the reports of tests/agents/unit_agent.py."""
+    for path in sorted((ROOT / "tests" / "agents" / "reports").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        field = lambda pattern: re.search(pattern, text).group(1)
+        yield (field(r"# Unit testing agent: (\S+)"), field(r"(\d+) source files"), field(r"Cases: (\S+) passed"),
+               field(r"Test script: `([^`]+)`"), field(r"Result: \*\*(\w+)\*\*"))
+
+
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     evidence = OUTPUT / "evidence"
@@ -145,6 +154,10 @@ def main():
             (agent, case["name"], java_script(case["class"]), case["status"])
             for agent, cases in unit.items() for case in cases
         ]),
+        "", "## Test generator agents", "",
+        "`tests/agents/unit_agent.py` generates, runs and reports the unit tests of one source folder. "
+        "Its test cases are included in the backend and mobile results of this report.", "",
+        *table(["Component folder", "Source files", "Cases passed", "Test script", "Result"], generator_agents()),
         "", "## Mobile unit results", "",
         *table(["Test case", "Script", "Result"], [
             (case["fullName"], Path(result["name"]).relative_to(ROOT).as_posix(), case["status"].capitalize())

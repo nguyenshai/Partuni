@@ -65,7 +65,7 @@ Priority **P1** is the core MVP and is built first. **P2** is built after P1 if 
 | Database | PostgreSQL (on the project VPS) |
 | CV file storage | PostgreSQL (table `cv_file_content`), served only through the backend (D5) |
 | Backend hosting | A **VPS** (Caddy + systemd), see [docs/deployment-vps.md](docs/deployment-vps.md) |
-| Testing | JUnit 5, Mockito, API checks against the deployed backend |
+| Testing | JUnit 5, Mockito, Jest, Playwright, JaCoCo |
 
 ## Architecture
 
@@ -98,6 +98,21 @@ partuni/
 ```
 
 Packages, routes and conventions are described in [docs/repository-structure.md](docs/repository-structure.md).
+
+## Running the tests
+
+Commands are PowerShell, run from the repository root. They need JDK 21 or newer, Python 3 and Node.js; run `npm ci` once in `mobile/` and in `tests/system/`.
+
+| Tests | Command | Coverage report |
+|---|---|---|
+| All backend unit tests, grouped by component | `python tests/unit/run_agents.py` | `backend/target/site/jacoco-unit/` |
+| All backend unit and integration tests, with the 80% check | `cd backend; .\mvnw.cmd verify` (needs Docker) | pass/fail check only |
+| All mobile unit tests | `cd mobile; npm test` | none |
+| All mobile unit tests with coverage and the 80% check | `cd mobile; npm run test:coverage` | `mobile/coverage/` |
+| Generate, run and report unit tests (testing agent, needs the `claude` CLI) | `python tests/agents/unit_agent.py --all` or with unit names such as `cv features/profile` | `tests/agents/reports/` |
+| System tests (API and web UI) | `cd tests/system; npm test` | see below |
+
+The system tests need a disposable database, the backend and the Expo web app running first. The full steps, including backend coverage while they run, are in [docs/TEST.md](docs/TEST.md#system-testing-and-coverage).
 
 ## Documentation
 
