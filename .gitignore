@@ -37,3 +37,6 @@ __pycache__/
 
 # Real server settings with secrets (the .example file is the template)
 deploy/partuni.env
+
+# App coverage from the system tests (COVERAGE=1)
+tests/system/coverage/

@@ -1,20 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './coverage.mjs';
 import {
   account, admin, api, company, createAccount, createCompany, createJob, jobData, login, password,
   pendingVerification, registration, suspended, upload,
 } from './fixtures.mjs';
+import { inDays, recruiter, signIn } from './ui-helpers.mjs';
 
-const recruiter = { email: 'recruiter@partuni.test', password: 'PartUniRecruiter!2026' };
 const jobId = '4d0818b5-24e0-5689-aff2-54a3da406f28';
 const candidateId = '00000000-0000-4000-8000-000000000503';
-
-async function signIn(page, user) {
-  await page.goto('/');
-  await page.getByTestId('signIn.email').fill(user.email);
-  await page.getByTestId('signIn.password').fill(user.password);
-  await page.getByTestId('signIn.submitButton').click();
-}
 
 async function openCandidate(page) {
   await signIn(page, recruiter);
@@ -178,8 +171,6 @@ async function decide(page, request, choice, message) {
     .toBe(choice === 'accept' ? 'ACCEPTED' : 'REJECTED');
   await expect(page.getByTestId('applicant.updateStatusButton')).toHaveCount(0);
 }
-
-const inDays = days => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
 test('UC02-U01 [F-UC02-2] Show the server message for a wrong password and stay on sign-in', async ({ page, request }) => {
   const user = await createAccount(request, 'STUDENT');
