@@ -68,6 +68,11 @@ cases('UC01', [
     await register(http, { ...account(), email: student.email.toUpperCase() }, 409);
   }],
   [2, 'Reject public admin registration', async ({ http }) => register(http, account('ADMINISTRATOR'), 400)],
+  [2, 'Refuse a password longer than it can store, on register and sign-in', async ({ http, student }) => {
+    const long = 'p'.repeat(73);
+    expect((await register(http, { ...account(), password: long }, 400)).fields).toHaveProperty('password');
+    await logIn(http, { email: student.email, password: long }, 401);
+  }],
 ]);
 
 cases('UC02', [
@@ -81,6 +86,10 @@ cases('UC02', [
   [2, 'Reject malformed credentials', async ({ http }) => logIn(http, { email: 'invalid', password }, 400)],
   [3, 'Block suspended account with correct password', async ({ http }) => logIn(http, suspended, 403)],
   [1, 'Issue an admin token', async ({ http }) => expect((await login(http, admin)).role).toBe('ADMINISTRATOR')],
+  [2, 'Refuse a request sent with the wrong method or format', async ({ http, studentApi }) => {
+    await studentApi('DELETE', '/profile', 405);
+    await api(http)('POST', '/auth/login', 400, { multipart: { email: 'a@partuni.test' } });
+  }],
 ]);
 
 cases('UC03', [
@@ -104,6 +113,30 @@ cases('UC03', [
   [3, 'Reject an eleventh portfolio link', async ({ studentApi, student }) =>
     put(studentApi, '/profile', { fullName: student.fullName, contactEmail: student.email,
       portfolioLinks: Array.from({ length: 11 }, (_, i) => ({ label: 'Link ' + i, url: 'https://example.org/' + i })) }, 400)],
+  [3, 'Report every profile field that breaks a rule', async ({ studentApi }) => {
+    const error = await put(studentApi, '/profile', { fullName: 'x'.repeat(201), contactEmail: 'not-an-email',
+      phone: '12', education: 'x'.repeat(2001) }, 400);
+    expect(Object.keys(error.fields)).toEqual(expect.arrayContaining(['fullName', 'contactEmail', 'phone', 'education']));
+    await studentApi('PUT', '/profile', 400);
+  }],
+  [3, 'Report each broken portfolio link', async ({ studentApi, student }) => {
+    const urls = ['mailto:a@partuni.test', 'relative/path', 'http:///no-host', 'bad url',
+      'https://example.org/' + 'x'.repeat(2050)];
+    const portfolioLinks = [null, { label: ' ', url: ' ' }, { label: 'x'.repeat(101), url: 'https://example.org' },
+      ...urls.map(url => ({ label: 'Link', url }))];
+    const error = await put(studentApi, '/profile',
+      { fullName: student.fullName, contactEmail: student.email, portfolioLinks }, 400);
+    expect(Object.keys(error.fields)).toEqual(expect.arrayContaining([0, 1].flatMap(i =>
+      [`portfolioLinks[${i}].label`, `portfolioLinks[${i}].url`]).concat('portfolioLinks[2].label',
+      urls.map((_, i) => `portfolioLinks[${i + 3}].url`))));
+  }],
+  [2, 'Save a profile with blank optional fields and both link schemes', async ({ http }) => {
+    const user = await createAccount(http, 'STUDENT');
+    const saved = await put(api(http, user.token), '/profile', { fullName: user.fullName, contactEmail: user.email,
+      phone: '  ', skills: ' ', portfolioLinks: [{ label: 'A', url: 'http://example.org' },
+        { label: 'B', url: 'HTTPS://example.org' }] });
+    expect(saved).toMatchObject({ complete: true, portfolioLinks: [{ label: 'A' }, { label: 'B' }] });
+  }],
 ]);
 
 cases('UC04', [
@@ -134,6 +167,21 @@ cases('UC04', [
   }],
   [2, 'Reject a password-protected PDF', async ({ studentApi }) =>
     expect((await uploadFile(studentApi, lockedPdf(), 400)).fields.file).toBe('The PDF is password-protected')],
+  [5, 'Refuse a blank, missing or over-long CV name', async ({ studentApi, cv }) => {
+    for (const data of [{ displayName: '  ' }, {}, { displayName: 'x'.repeat(256) }]) {
+      expect((await studentApi('PATCH', '/cvs/' + cv.id, 400, { data })).fields).toHaveProperty('displayName');
+    }
+    expect((await uploadFile(studentApi, scanPdf(), 400, 'x'.repeat(256))).fields).toHaveProperty('displayName');
+  }],
+  [1, 'Name an upload after its file when no name is given', async ({ http }) => {
+    const call = api(http, (await createAccount(http, 'STUDENT')).token);
+    const send = name => call('POST', '/cvs', 201,
+      { multipart: { file: { name, mimeType: 'application/pdf', buffer: scanPdf() } } });
+    expect((await send('My resume.PDF')).displayName).toBe('My resume');
+    expect((await send('.pdf')).displayName).toBe('CV');
+    expect((await send('portrait')).displayName).toBe('portrait');
+    expect((await send('\u{1F600}' + 'a'.repeat(250) + '.pdf')).displayName.length).toBeLessThanOrEqual(255);
+  }],
 ]);
 
 cases('UC06', [
@@ -195,6 +243,14 @@ cases('UC07', [
     expect(await found({ slots, payPeriod: 'HOUR', salaryMin: 30000, salaryMax: 45000 }))
       .toEqual([saturday, weekend].sort());
   }],
+  [4, 'Refuse negative salaries, an unknown pay period and an unknown slot', async ({ studentApi }) => {
+    for (const params of [{ salaryMin: -1 }, { salaryMax: -1 }, { payPeriod: 'WEEK' }, { slots: 'NEVER' },
+      { slots: 'XXX_MORNING' }]) {
+      await get(studentApi, '/jobs', 400, params);
+    }
+    await get(studentApi, '/jobs', 200, { keyword: ' ', city: ' ', skills: ' , ', payPeriod: ' ',
+      salaryMin: 5, salaryMax: 5 });
+  }],
 ]);
 
 cases('UC08', [
@@ -254,6 +310,8 @@ cases('UC09', [
     await new Promise(done => setTimeout(done, Math.max(0, Date.parse(job.deadline) - Date.now() + 2000)));
     await post(env.studentApi, applicationPath(job), cvData(env.cv), 409);
   }],
+  [4, 'Refuse an application with no body', async ({ studentApi, open }) =>
+    studentApi('POST', applicationPath(open), 400)],
 ]);
 
 cases('UC10', [
@@ -354,6 +412,24 @@ cases('UC12', [
     expect(error.fields).toHaveProperty('description');
     expect(await get(recruiterApi, postingPath(job))).toMatchObject({ state: 'PUBLISHED', description: job.description });
   }],
+  [2, 'Name every missing field when an empty or expired draft is published', async ({ recruiterApi }) => {
+    const empty = await createJob(recruiterApi, { state: 'DRAFT', data: { skills: [' ', 'SQL', 'sql'] } });
+    expect(empty.skills).toEqual(['SQL']);
+    const error = await post(recruiterApi, postingPath(empty) + '/publish', undefined, 400);
+    expect(Object.keys(error.fields)).toEqual(expect.arrayContaining(['title', 'description', 'city',
+      'employmentType', 'workArrangement', 'schedule', 'deadline']));
+    const late = await createJob(recruiterApi,
+      { state: 'DRAFT', data: { ...jobData(), deadline: new Date(Date.now() - 86400000).toISOString() } });
+    expect((await post(recruiterApi, postingPath(late) + '/publish', undefined, 400)).fields).toHaveProperty('deadline');
+  }],
+  [4, 'Require a future deadline to reopen and a complete posting to edit', async ({ recruiterApi }) => {
+    const job = await createJob(recruiterApi, { state: 'CLOSED' });
+    const past = new Date(Date.now() - 86400000).toISOString();
+    for (const data of [{}, { deadline: past }]) await post(recruiterApi, postingPath(job) + '/reopen', data, 400);
+    await post(recruiterApi, postingPath(job) + '/close', undefined, 409);
+    await put(recruiterApi, postingPath(job), { ...jobData(job.title), description: '' }, 400);
+    await put(recruiterApi, postingPath(job), { ...jobData(job.title), deadline: past });
+  }],
 ]);
 
 cases('UC13', [
@@ -393,6 +469,13 @@ cases('UC13', [
     expect([(await page(0)).length, (await page(1)).length]).toEqual([20, 5]);
     expect(rows.map(row => row.applicationId)).toEqual(waiting.reverse());
     expect(rows.every(row => row.status === 'PENDING')).toBe(true);
+  }],
+  [4, 'Refuse a page or size outside the limits', async ({ recruiterApi, open }) => {
+    for (const params of [{ page: -1 }, { size: 0 }, { size: 1000 }]) {
+      await get(recruiterApi, applicationList(open), 400, params);
+    }
+    await get(recruiterApi, applicationList(open), 200, { size: 5 });
+    await get(recruiterApi, applicationList(open), 200, { page: 0 });
   }],
 ]);
 
@@ -449,6 +532,10 @@ cases('UC15', [
     const path = applicantPath(item) + '/decision';
     await post(env.recruiterApi, path, { decision: 'ACCEPTED' });
     await post(env.recruiterApi, path, { decision: 'REJECTED' }, 409);
+  }],
+  [2, 'Refuse a decision with no body', async env => {
+    const item = await pending(env, await createAccount(env.http, 'STUDENT'));
+    await env.recruiterApi('POST', applicantPath(item) + '/decision', 400);
   }],
 ]);
 
@@ -517,6 +604,14 @@ cases('UC17', [
     const path = '/admin/users/' + (await createAccount(http, 'STUDENT')).userId;
     expect((await post(call, path + '/suspend', { reason: 'x'.repeat(501) }, 400)).fields).toHaveProperty('reason');
     expect((await get(call, path)).state).toBe('ACTIVE');
+  }],
+  [3, 'Suspend and reactivate without sending a reason', async ({ http }) => {
+    const call = api(http, (await login(http, admin)).token);
+    const path = '/admin/users/' + (await createAccount(http, 'STUDENT')).userId;
+    await call('POST', path + '/suspend', 200);
+    await call('POST', path + '/reactivate', 200);
+    await get(call, '/admin/users', 200, { query: ' ' });
+    await get(call, '/admin/users', 200, { query: 'nobody-' + randomUUID() });
   }],
 ]);
 
@@ -677,6 +772,23 @@ cases('UC18', [
     expect(await feed(env.studentApi, job)).toEqual([]);
     expect(await statuses()).toEqual(before);
   }],
+  [5, 'Refuse an incomplete or over-long moderation decision', async env => {
+    const { job, adminApi, version } = await moderated(env);
+    const path = moderationPath(job);
+    expect(Object.keys((await post(adminApi, path + '/hide', {}, 400)).fields))
+      .toEqual(expect.arrayContaining(['category', 'version']));
+    await hide(adminApi, job, version, 400, { category: 'FRAUD', note: 'x'.repeat(501) });
+    for (const data of [{}, { reason: 'x'.repeat(501), version }]) await post(adminApi, path + '/restore', data, 400);
+    await post(adminApi, path + '/restore', { reason: 'Already visible', version }, 409);
+    await hide(adminApi, job, version);
+    await hide(adminApi, job, (await get(adminApi, path)).version, 409);
+  }],
+  [1, 'List every posting by visibility and hide drafts from moderation', async env => {
+    const adminApi = await adminOf(env);
+    await get(adminApi, '/admin/jobs', 200, { keyword: ' ' });
+    await get(adminApi, '/admin/jobs', 200, { visibility: 'HIDDEN' });
+    await get(adminApi, moderationPath(env.draft), 404);
+  }],
 ]);
 
 const verificationPath = id => '/admin/verifications/' + id;
@@ -761,5 +873,23 @@ cases('UC19', [
     const job = await createJob(review.call);
     expect(job.state).toBe('PUBLISHED');
     expect(await get(env.studentApi, '/jobs/' + job.id)).toMatchObject({ companyVerified: false, acceptingApplications: true });
+  }],
+  [2, 'Refuse an over-long business name or reference', async ({ http }) => {
+    const owner = await createCompany(http);
+    const error = await post(owner.call, requestPath,
+      { businessName: 'x'.repeat(201), businessReference: 'x'.repeat(101) }, 400);
+    expect(Object.keys(error.fields)).toEqual(expect.arrayContaining(['businessName', 'businessReference']));
+    await post(owner.call, requestPath, {}, 400);
+  }],
+  [5, 'Require a decision, a version and a short note, and refuse a verified company', async ({ http }) => {
+    const review = await pendingVerification(http);
+    const path = verificationPath(review.id);
+    expect(Object.keys((await post(review.adminApi, path + '/decision', {}, 400)).fields))
+      .toEqual(expect.arrayContaining(['decision', 'note', 'version']));
+    const { version } = await get(review.adminApi, path);
+    await post(review.adminApi, path + '/decision', { decision: 'VERIFIED', note: 'x'.repeat(501), version }, 400);
+    await post(review.adminApi, path + '/decision', { decision: 'VERIFIED', note: 'Checked', version });
+    await post(review.call, requestPath, registration, 409);
+    await get(review.adminApi, '/admin/verifications');
   }],
 ]);
