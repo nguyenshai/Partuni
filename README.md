@@ -135,8 +135,9 @@ Restart with `--clear` after changing `.env`. If the phone cannot open `http://<
 
 ### Released APK and hosted backend
 
-- [Release v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0) is an earlier build with fewer features. It expects a backend at `http://192.168.1.10:8080` on the same Wi-Fi.
-- The team's server is `https://partuni.werfish.site` ([setup guide](docs/deployment-vps.md)). It may run an older version than this source, so use a local backend to try everything above.
+- [Release v0.2.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.2.0) is the current APK (`PartUni.apk`). It connects to the team's server, so no local backend is needed: download it, install it on an Android phone or drag it onto an emulator, then register or sign in. The app still shows version 0.1.0.
+- The team's server is `https://partuni.werfish.site` ([setup guide](docs/deployment-vps.md)). It can be a few commits behind this source. Its sample accounts do not use the passwords of the seed file.
+- [Release v0.1.0](https://github.com/nguyenshai/Partuni/releases/tag/v0.1.0) is the older Sprint 4 build. It expects a backend at `http://192.168.1.10:8080` on the same Wi-Fi.
 
 ## Environment variables
 
