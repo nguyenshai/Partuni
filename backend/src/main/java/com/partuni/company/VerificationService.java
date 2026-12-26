@@ -129,7 +129,7 @@ public class VerificationService {
         if (!errors.isEmpty()) {
             throw new BadRequestException("Invalid data: " + String.join(", ", errors.keySet()), errors);
         }
-        if (request.getVersion() == null || request.getVersion() != in.version()) {
+        if (!in.version().equals(request.getVersion())) {
             throw new ConflictException("This request changed since you opened it; reload and try again");
         }
         if (request.getStatus() != VerificationStatus.PENDING) {
