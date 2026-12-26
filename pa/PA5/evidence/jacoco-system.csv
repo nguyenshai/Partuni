@@ -16,7 +16,7 @@ partuni-backend,com.partuni.admin,AdminJobDetail.HistoryEntry,0,15,0,0,0,1,0,1,0
 partuni-backend,com.partuni.admin,UserDetail.StateChangeEntry,0,18,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.admin,AdminJobController,0,33,0,0,0,7,0,5,0,5
 partuni-backend,com.partuni.admin,RestoreJobRequest,0,9,0,0,0,1,0,1,0,1
-partuni-backend,com.partuni.admin,AdminUserService,33,310,6,16,5,59,8,14,2,9
+partuni-backend,com.partuni.admin,AdminUserService,15,328,3,19,1,63,5,17,2,9
 partuni-backend,com.partuni.admin,AdminJobSummary,0,27,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.admin,AdminVerificationController,0,24,0,0,0,6,0,4,0,4
 partuni-backend,com.partuni.admin,JobModeration,0,24,0,0,0,10,0,2,0,2
@@ -66,7 +66,7 @@ partuni-backend,com.partuni.cv,CVController,0,68,0,0,0,14,0,6,0,6
 partuni-backend,com.partuni.cv,CVService,71,204,15,13,11,45,14,15,2,13
 partuni-backend,com.partuni.cv,RenameRequest,0,6,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.cv,CVResponse,0,32,0,0,0,3,0,2,0,2
-partuni-backend,com.partuni.cv,PdfValidator,13,66,5,9,5,14,5,6,0,4
+partuni-backend,com.partuni.cv,PdfValidator,9,70,5,9,3,16,5,6,0,4
 partuni-backend,com.partuni.common.storage,DatabaseCVStorage,0,42,0,0,0,8,0,4,0,4
 partuni-backend,com.partuni.common.error,ConflictException,0,6,0,0,0,2,0,1,0,1
 partuni-backend,com.partuni.common.error,UnauthorizedException,0,6,0,0,0,2,0,1,0,1
@@ -80,7 +80,7 @@ partuni-backend,com.partuni.application.student,StudentApplicationDetail,0,42,0,
 partuni-backend,com.partuni.application.student,ApplicationResponse,0,27,0,0,0,2,0,2,0,2
 partuni-backend,com.partuni.application.student,ApplicationController,6,51,1,3,0,9,1,6,0,5
 partuni-backend,com.partuni.application.student,ApplyRequest,0,9,0,0,0,1,0,1,0,1
-partuni-backend,com.partuni.application.student,ApplicationService,52,419,7,19,8,70,10,19,3,13
+partuni-backend,com.partuni.application.student,ApplicationService,44,427,5,21,7,71,8,21,3,13
 partuni-backend,com.partuni.application.student,ApplicationListItem,0,24,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.application.student,ApplyResult,0,9,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.job.student,JobController,0,28,0,0,0,6,0,3,0,3
@@ -94,7 +94,7 @@ partuni-backend,com.partuni.job.domain,PayPeriod,0,24,0,0,0,2,0,1,0,1
 partuni-backend,com.partuni.job.domain,SalaryText,12,45,3,9,2,10,3,6,0,3
 partuni-backend,com.partuni.job.domain,JobInput,0,42,0,0,0,1,0,1,0,1
 partuni-backend,com.partuni.job.domain,JobSpecifications,0,381,3,15,0,57,3,13,0,7
-partuni-backend,com.partuni.job.domain,JobPosting,50,493,16,68,5,111,17,64,1,38
+partuni-backend,com.partuni.job.domain,JobPosting,50,493,14,70,5,111,15,66,1,38
 partuni-backend,com.partuni.job.domain,JobAvailability,0,44,0,0,0,2,0,1,0,1
 partuni-backend,com.partuni.job.domain,Visibility,0,24,0,0,0,2,0,1,0,1
 partuni-backend,com.partuni.job.domain,WorkSlot,13,87,4,10,3,13,4,8,0,5

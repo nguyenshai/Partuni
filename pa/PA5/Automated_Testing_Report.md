@@ -9,10 +9,10 @@
 
 - Backend unit agents passed **185/185** cases.
 - Mobile unit tests passed **362/362** cases.
-- System tests passed **144/144** scenarios.
+- System tests passed **161/161** scenarios.
 - Functional coverage across all modeled features is **100.00% (85/85)**.
 - Each feature counts once when at least one mapped scenario passed.
-- Application checkout before report generation was `6c4718a`. The system environment uses Spring Boot, a disposable PostgreSQL 16 database, and the Expo Web client. Native Android flows, including the UC05 camera and on-device PDF build, require APK verification. UC16-U05 uses a legacy snapshot response fixture to exercise the missing-contact UI.
+- Application checkout before report generation was `10a899f`. The system environment uses Spring Boot, a disposable PostgreSQL 16 database, and the Expo Web client. Native Android flows, including the UC05 camera and on-device PDF build, require APK verification. UC16-U05 uses a legacy snapshot response fixture to exercise the missing-contact UI.
 
 ## Code coverage
 
@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | Backend unit agents | 87.05% (7615/8748) | 88.58% (1319/1489) | 86.51% (449/519) | 81.83% (482/589) |
 | Mobile unit tests for src/shared, src/features and app | 96.93% (1992/2055) | 98.66% (1761/1785) | 97.45% (534/548) | 87.60% (1441/1645) |
-| Backend during system tests | 91.43% (7998/8748) | 92.01% (1370/1489) | 92.29% (479/519) | 72.67% (428/589) |
+| Backend during system tests | 91.77% (8028/8748) | 92.48% (1377/1489) | 92.29% (479/519) | 73.85% (435/589) |
 
 Java instruction and line percentages use all production classes in the measured build. JUnit integration tests are excluded from the unit figures. The Playwright coverage row measures the running Java service.
 
@@ -39,22 +39,22 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | Use case | Executed | Passed |
 | --- | --- | --- |
 | UC01 | 7 | 7 |
-| UC02 | 6 | 6 |
+| UC02 | 8 | 8 |
 | UC03 | 6 | 6 |
-| UC04 | 7 | 7 |
+| UC04 | 8 | 8 |
 | UC05 | 11 | 11 |
 | UC06 | 7 | 7 |
 | UC07 | 7 | 7 |
-| UC08 | 5 | 5 |
-| UC09 | 6 | 6 |
+| UC08 | 6 | 6 |
+| UC09 | 10 | 10 |
 | UC10 | 6 | 6 |
-| UC11 | 5 | 5 |
-| UC12 | 7 | 7 |
+| UC11 | 6 | 6 |
+| UC12 | 10 | 10 |
 | UC13 | 7 | 7 |
 | UC14 | 6 | 6 |
-| UC15 | 5 | 5 |
+| UC15 | 7 | 7 |
 | UC16 | 5 | 5 |
-| UC17 | 7 | 7 |
+| UC17 | 10 | 10 |
 | UC18 | 17 | 17 |
 | UC19 | 17 | 17 |
 
@@ -66,13 +66,13 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | F-UC01-2 | Validate registration fields and roles | UC01-S03, UC01-S04, UC01-S06 |
 | F-UC01-3 | Detect duplicate emails | UC01-S05 |
 | F-UC02-1 | Sign in and route by role | UC02-S01, UC02-S02, UC02-S06 |
-| F-UC02-2 | Reject invalid credentials | UC02-S03, UC02-S04 |
-| F-UC02-3 | Block suspended accounts | UC02-S05 |
+| F-UC02-2 | Reject invalid credentials | UC02-S03, UC02-S04, UC02-U01 |
+| F-UC02-3 | Block suspended accounts | UC02-S05, UC02-U02 |
 | F-UC03-1 | Read student profile | UC03-S01 |
 | F-UC03-2 | Edit profile and portfolio links | UC03-S02, UC03-U01 |
 | F-UC03-3 | Validate profile changes | UC03-S03, UC03-S04, UC03-S05 |
 | F-UC04-1 | Upload and list CVs | UC04-S01 |
-| F-UC04-2 | Reject invalid CVs | UC04-S02 |
+| F-UC04-2 | Reject invalid CVs | UC04-S02, UC04-S07 |
 | F-UC04-3 | Download an owned CV | UC04-S03, UC04-S05 |
 | F-UC04-4 | Archive a CV | UC04-S04 |
 | F-UC04-5 | Rename a CV | UC04-S06, UC04-U01 |
@@ -94,22 +94,22 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | F-UC08-1 | Read job and company details | UC08-S01 |
 | F-UC08-2 | Display unavailable job | UC08-S02 |
 | F-UC08-3 | Handle a missing or draft job | UC08-S03, UC08-S04 |
-| F-UC08-4 | Link to an existing application | UC08-S05 |
-| F-UC09-1 | Submit application with CV and snapshot | UC09-S01 |
+| F-UC08-4 | Link to an existing application | UC08-S05, UC08-U01 |
+| F-UC09-1 | Submit application with CV and snapshot | UC09-S01, UC09-U01 |
 | F-UC09-2 | Prevent duplicate applications | UC09-S02 |
-| F-UC09-3 | Block applications to unavailable postings | UC09-S03 |
-| F-UC09-4 | Validate CV and cover note | UC09-S04, UC09-S05, UC09-S06 |
+| F-UC09-3 | Block applications to unavailable postings | UC09-S03, UC09-S08, UC09-S09 |
+| F-UC09-4 | Validate CV and cover note | UC09-S04, UC09-S05, UC09-S06, UC09-S07 |
 | F-UC10-1 | List and filter own applications | UC10-S01, UC10-S02, UC10-U01 |
 | F-UC10-2 | View status, message and availability | UC10-S03 |
 | F-UC10-3 | Download the submitted PDF | UC10-S04 |
 | F-UC10-4 | Restrict access to own applications | UC10-S05 |
 | F-UC11-1 | Read company profile | UC11-S01 |
-| F-UC11-2 | Create or update company profile | UC11-S02, UC11-S03 |
+| F-UC11-2 | Create or update company profile | UC11-S02, UC11-S03, UC11-U01 |
 | F-UC11-3 | Validate company contact fields | UC11-S04, UC11-S05 |
 | F-UC12-1 | Create or edit a draft | UC12-S01 |
-| F-UC12-2 | Validate salary and publication fields | UC12-S02, UC12-S03 |
-| F-UC12-3 | Publish and list postings | UC12-S04 |
-| F-UC12-4 | Close and reopen a posting | UC12-S05 |
+| F-UC12-2 | Validate salary and publication fields | UC12-S02, UC12-S03, UC12-S08 |
+| F-UC12-3 | Publish and list postings | UC12-S04, UC12-U01 |
+| F-UC12-4 | Close and reopen a posting | UC12-S05, UC12-U02 |
 | F-UC12-5 | Delete drafts | UC12-S06 |
 | F-UC12-6 | Restrict editing to the owner | UC12-S07 |
 | F-UC13-1 | List applicants for an owned job | UC13-S01, UC13-S02 |
@@ -119,7 +119,7 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | F-UC14-1 | Review candidate and submitted snapshots | UC14-S01, UC14-S02, UC14-U01 |
 | F-UC14-2 | Download candidate CV | UC14-S03 |
 | F-UC14-3 | Restrict access to owned postings | UC14-S04, UC14-S05 |
-| F-UC15-1 | Accept or reject a candidate with optional message | UC15-S01, UC15-S02 |
+| F-UC15-1 | Accept or reject a candidate with optional message | UC15-S01, UC15-S02, UC15-U01, UC15-U02 |
 | F-UC15-2 | Validate decision and message | UC15-S03, UC15-S04 |
 | F-UC15-3 | Reject repeat decisions | UC15-S05 |
 | F-UC16-1 | Compose a candidate email | UC16-U01, UC16-U02 |
@@ -127,8 +127,8 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | F-UC16-3 | Show fallback when both contacts are missing | UC16-U05 |
 | F-UC17-1 | Search and filter users | UC17-S01, UC17-U01 |
 | F-UC17-2 | Read user status history | UC17-S02 |
-| F-UC17-3 | Suspend users and enforce access changes | UC17-S03, UC17-S06 |
-| F-UC17-4 | Reactivate users | UC17-S04 |
+| F-UC17-3 | Suspend users and enforce access changes | UC17-S03, UC17-S06, UC17-S07, UC17-S09 |
+| F-UC17-4 | Reactivate users | UC17-S04, UC17-S08 |
 | F-UC17-5 | Restrict administration and self-suspension | UC17-S05 |
 | F-UC18-1 | Find a posting and read its history | UC18-S01 |
 | F-UC18-2 | Hide a posting with a reason | UC18-S02, UC18-U01, UC18-U05 |
@@ -165,6 +165,8 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC02-S04 | F-UC02-2 | Reject malformed credentials | tests/system/api.spec.mjs:31 | Passed |
 | UC02-S05 | F-UC02-3 | Block suspended account with correct password | tests/system/api.spec.mjs:31 | Passed |
 | UC02-S06 | F-UC02-1 | Issue an admin token | tests/system/api.spec.mjs:31 | Passed |
+| UC02-U01 | F-UC02-2 | Show the server message for a wrong password and stay on sign-in | tests/system/ui.spec.mjs:184 | Passed |
+| UC02-U02 | F-UC02-3 | Keep a suspended account out of the app | tests/system/ui.spec.mjs:189 | Passed |
 | UC03-S01 | F-UC03-1 | Read initialized profile | tests/system/api.spec.mjs:31 | Passed |
 | UC03-S02 | F-UC03-2 | Persist profile, normalize phone, and save portfolio | tests/system/api.spec.mjs:31 | Passed |
 | UC03-S03 | F-UC03-3 | Reject blank required fields | tests/system/api.spec.mjs:31 | Passed |
@@ -177,43 +179,49 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC04-S04 | F-UC04-4 | Archive a CV and remove it from the library | tests/system/api.spec.mjs:31 | Passed |
 | UC04-S05 | F-UC04-3 | Keep CV downloads private to their owner | tests/system/api.spec.mjs:31 | Passed |
 | UC04-S06 | F-UC04-5 | Rename a CV while an earlier application keeps the submitted name | tests/system/api.spec.mjs:31 | Passed |
-| UC04-U01 | F-UC04-5 | Rename a CV in My CVs; the earlier application keeps its name | tests/system/ui.spec.mjs:381 | Passed |
+| UC04-S07 | F-UC04-2 | Reject a password-protected PDF | tests/system/api.spec.mjs:31 | Passed |
+| UC04-U01 | F-UC04-5 | Rename a CV in My CVs; the earlier application keeps its name | tests/system/ui.spec.mjs:518 | Passed |
 | UC05-S01 | F-UC05-3 | Accept a multi-page picture PDF and return the same bytes | tests/system/api.spec.mjs:31 | Passed |
 | UC05-S02 | F-UC05-4 | Reject a scan over 10 MB and keep no CV | tests/system/api.spec.mjs:31 | Passed |
 | UC05-S03 | F-UC05-4 | Reject a captured picture that was not turned into a PDF | tests/system/api.spec.mjs:31 | Passed |
 | UC05-S04 | F-UC05-3 | Retry after a rejected upload and create exactly one CV | tests/system/api.spec.mjs:31 | Passed |
 | UC05-S05 | F-UC05-5 | Refuse a scan upload from a recruiter or a signed-out caller | tests/system/api.spec.mjs:31 | Passed |
-| UC05-U01 | F-UC05-1 | Capture a page and preview it before uploading | tests/system/ui.spec.mjs:174 | Passed |
-| UC05-U02 | F-UC05-2 | Reorder two captured pages | tests/system/ui.spec.mjs:184 | Passed |
-| UC05-U03 | F-UC05-2 | Retake one page without changing the others | tests/system/ui.spec.mjs:196 | Passed |
-| UC05-U04 | F-UC05-2 | Require at least one page after removing | tests/system/ui.spec.mjs:206 | Passed |
-| UC05-U05 | F-UC05-1 | Discard the captured pages when the student leaves | tests/system/ui.spec.mjs:215 | Passed |
-| UC05-U06 | F-UC05-4 | Keep the pages and upload nothing when the PDF cannot be built | tests/system/ui.spec.mjs:225 | Passed |
+| UC05-U01 | F-UC05-1 | Capture a page and preview it before uploading | tests/system/ui.spec.mjs:311 | Passed |
+| UC05-U02 | F-UC05-2 | Reorder two captured pages | tests/system/ui.spec.mjs:321 | Passed |
+| UC05-U03 | F-UC05-2 | Retake one page without changing the others | tests/system/ui.spec.mjs:333 | Passed |
+| UC05-U04 | F-UC05-2 | Require at least one page after removing | tests/system/ui.spec.mjs:343 | Passed |
+| UC05-U05 | F-UC05-1 | Discard the captured pages when the student leaves | tests/system/ui.spec.mjs:352 | Passed |
+| UC05-U06 | F-UC05-4 | Keep the pages and upload nothing when the PDF cannot be built | tests/system/ui.spec.mjs:362 | Passed |
 | UC06-S01 | F-UC06-1 | Find an open job by case-insensitive title | tests/system/api.spec.mjs:31 | Passed |
 | UC06-S02 | F-UC06-1 | Find an open job by company name | tests/system/api.spec.mjs:31 | Passed |
 | UC06-S03 | F-UC06-1 | Find an open job by description | tests/system/api.spec.mjs:31 | Passed |
 | UC06-S04 | F-UC06-2 | Return an empty search result | tests/system/api.spec.mjs:31 | Passed |
 | UC06-S05 | F-UC06-3 | Exclude closed and draft postings from the feed | tests/system/api.spec.mjs:31 | Passed |
 | UC06-S06 | F-UC06-4 | Load the next page with the same keyword and filter, newest first | tests/system/api.spec.mjs:31 | Passed |
-| UC06-U01 | F-UC06-4 | Load the next page of search results | tests/system/ui.spec.mjs:399 | Passed |
+| UC06-U01 | F-UC06-4 | Load the next page of search results | tests/system/ui.spec.mjs:536 | Passed |
 | UC07-S01 | F-UC07-1 | Filter by exact city ignoring case | tests/system/api.spec.mjs:31 | Passed |
 | UC07-S02 | F-UC07-2 | Require all skill tags | tests/system/api.spec.mjs:31 | Passed |
 | UC07-S03 | F-UC07-3 | Include salary range that overlaps exactly at a boundary | tests/system/api.spec.mjs:31 | Passed |
 | UC07-S04 | F-UC07-4 | Reject inverted salary bounds | tests/system/api.spec.mjs:31 | Passed |
 | UC07-S05 | F-UC07-5 | Combine criteria using AND | tests/system/api.spec.mjs:31 | Passed |
 | UC07-S06 | F-UC07-6 | Filter by working day and time slots, then by hourly salary | tests/system/api.spec.mjs:31 | Passed |
-| UC07-U01 | F-UC07-6 | Choose working slots and an hourly salary range in the filter sheet | tests/system/ui.spec.mjs:418 | Passed |
+| UC07-U01 | F-UC07-6 | Choose working slots and an hourly salary range in the filter sheet | tests/system/ui.spec.mjs:555 | Passed |
 | UC08-S01 | F-UC08-1 | Show published job requirements and company details | tests/system/api.spec.mjs:31 | Passed |
 | UC08-S02 | F-UC08-2 | Disable applications to closed jobs | tests/system/api.spec.mjs:31 | Passed |
 | UC08-S03 | F-UC08-3 | Return not found for a draft | tests/system/api.spec.mjs:31 | Passed |
 | UC08-S04 | F-UC08-3 | Return not found for an unknown job | tests/system/api.spec.mjs:31 | Passed |
 | UC08-S05 | F-UC08-4 | Link to an existing application in job details | tests/system/api.spec.mjs:31 | Passed |
+| UC08-U01 | F-UC08-4 | Replace Apply with a link to the existing application | tests/system/ui.spec.mjs:193 | Passed |
 | UC09-S01 | F-UC09-1 | Submit an owned CV and cover note | tests/system/api.spec.mjs:31 | Passed |
 | UC09-S02 | F-UC09-2 | Return the existing application on resubmission | tests/system/api.spec.mjs:31 | Passed |
 | UC09-S03 | F-UC09-3 | Refuse an application to a closed job | tests/system/api.spec.mjs:31 | Passed |
 | UC09-S04 | F-UC09-4 | Refuse a CV belonging to someone else | tests/system/api.spec.mjs:31 | Passed |
 | UC09-S05 | F-UC09-4 | Reject a cover note over 1000 characters | tests/system/api.spec.mjs:31 | Passed |
 | UC09-S06 | F-UC09-4 | Reject an archived CV when applying | tests/system/api.spec.mjs:31 | Passed |
+| UC09-S07 | F-UC09-4 | Refuse an application without a chosen CV | tests/system/api.spec.mjs:31 | Passed |
+| UC09-S08 | F-UC09-3 | Refuse an application to a hidden job | tests/system/api.spec.mjs:31 | Passed |
+| UC09-S09 | F-UC09-3 | Refuse an application after the deadline has passed | tests/system/api.spec.mjs:31 | Passed |
+| UC09-U01 | F-UC09-1 | Apply with a selected CV and cover note, then open the application | tests/system/ui.spec.mjs:201 | Passed |
 | UC10-S01 | F-UC10-1 | Display an empty application list for a new student | tests/system/api.spec.mjs:31 | Passed |
 | UC10-S02 | F-UC10-1 | Filter my applications by decision status | tests/system/api.spec.mjs:31 | Passed |
 | UC10-S03 | F-UC10-2 | Show status history, availability and decision message | tests/system/api.spec.mjs:31 | Passed |
@@ -225,6 +233,7 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC11-S03 | F-UC11-2 | Update the company industry | tests/system/api.spec.mjs:31 | Passed |
 | UC11-S04 | F-UC11-3 | Reject a malformed contact email | tests/system/api.spec.mjs:31 | Passed |
 | UC11-S05 | F-UC11-3 | Reject a malformed phone number | tests/system/api.spec.mjs:31 | Passed |
+| UC11-U01 | F-UC11-2 | Edit and save the company profile | tests/system/ui.spec.mjs:223 | Passed |
 | UC12-S01 | F-UC12-1 | Create and update a draft | tests/system/api.spec.mjs:31 | Passed |
 | UC12-S02 | F-UC12-2 | Reject invalid salary bounds even on a draft | tests/system/api.spec.mjs:31 | Passed |
 | UC12-S03 | F-UC12-2 | Reject publication of an incomplete draft | tests/system/api.spec.mjs:31 | Passed |
@@ -232,13 +241,16 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC12-S05 | F-UC12-4 | Close then reopen without changing the first publication time | tests/system/api.spec.mjs:31 | Passed |
 | UC12-S06 | F-UC12-5 | Delete a draft and reject deletion of a published job | tests/system/api.spec.mjs:31 | Passed |
 | UC12-S07 | F-UC12-6 | Block editing another recruiter posting | tests/system/api.spec.mjs:31 | Passed |
+| UC12-S08 | F-UC12-2 | Keep a published posting unchanged when an edit breaks the publish rules | tests/system/api.spec.mjs:31 | Passed |
+| UC12-U01 | F-UC12-3 | Save a draft, publish it and save a change | tests/system/ui.spec.mjs:233 | Passed |
+| UC12-U02 | F-UC12-4 | Reopen a closed posting with a new deadline | tests/system/ui.spec.mjs:259 | Passed |
 | UC13-S01 | F-UC13-1 | List an applicant by submission snapshot name | tests/system/api.spec.mjs:31 | Passed |
 | UC13-S02 | F-UC13-1 | List zero applicants for a closed posting with no submissions | tests/system/api.spec.mjs:31 | Passed |
 | UC13-S03 | F-UC13-2 | Filter applicants by rejected status | tests/system/api.spec.mjs:31 | Passed |
 | UC13-S04 | F-UC13-2 | Reject an invalid application status filter | tests/system/api.spec.mjs:31 | Passed |
 | UC13-S05 | F-UC13-3 | Restrict list access to the posting owner | tests/system/api.spec.mjs:31 | Passed |
 | UC13-S06 | F-UC13-4 | Load more applications with the Pending filter kept | tests/system/api.spec.mjs:31 | Passed |
-| UC13-U01 | F-UC13-4 | Load more applicants while Pending stays selected | tests/system/ui.spec.mjs:441 | Passed |
+| UC13-U01 | F-UC13-4 | Load more applicants while Pending stays selected | tests/system/ui.spec.mjs:578 | Passed |
 | UC14-S01 | F-UC14-1 | Review the submitted profile without changing status | tests/system/api.spec.mjs:31 | Passed |
 | UC14-S02 | F-UC14-1 | Preserve the submitted name after a profile update | tests/system/api.spec.mjs:31 | Passed |
 | UC14-S03 | F-UC14-2 | Download the applicant PDF | tests/system/api.spec.mjs:31 | Passed |
@@ -250,6 +262,8 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC15-S03 | F-UC15-2 | Reject an unsupported decision | tests/system/api.spec.mjs:31 | Passed |
 | UC15-S04 | F-UC15-2 | Reject a decision message over 500 characters | tests/system/api.spec.mjs:31 | Passed |
 | UC15-S05 | F-UC15-3 | Refuse a second decision on an already decided application | tests/system/api.spec.mjs:31 | Passed |
+| UC15-U01 | F-UC15-1 | Accept a candidate with a message | tests/system/ui.spec.mjs:270 | Passed |
+| UC15-U02 | F-UC15-1 | Reject a candidate with a message | tests/system/ui.spec.mjs:274 | Passed |
 | UC16-U01 | F-UC16-1 | Show email and call actions for a candidate with both contacts | tests/system/ui.spec.mjs:79 | Passed |
 | UC16-U02 | F-UC16-1 | Open email with the submitted address and job title | tests/system/ui.spec.mjs:85 | Passed |
 | UC16-U03 | F-UC16-2 | Open the phone handler for the submitted phone number | tests/system/ui.spec.mjs:94 | Passed |
@@ -261,6 +275,9 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC17-S04 | F-UC17-4 | Reactivate a suspended user and allow login | tests/system/api.spec.mjs:31 | Passed |
 | UC17-S05 | F-UC17-5 | Refuse self-suspension and access by a student | tests/system/api.spec.mjs:31 | Passed |
 | UC17-S06 | F-UC17-3 | Hide open jobs from a suspended recruiter and keep prior applications | tests/system/api.spec.mjs:31 | Passed |
+| UC17-S07 | F-UC17-3 | Refuse to suspend an account that is already suspended | tests/system/api.spec.mjs:31 | Passed |
+| UC17-S08 | F-UC17-4 | Refuse to reactivate an account that is already active | tests/system/api.spec.mjs:31 | Passed |
+| UC17-S09 | F-UC17-3 | Reject a suspension reason over 500 characters | tests/system/api.spec.mjs:31 | Passed |
 | UC17-U01 | F-UC17-1 | Find a suspended seed account in the admin UI | tests/system/ui.spec.mjs:134 | Passed |
 | UC18-S01 | F-UC18-1 | Find a published posting and open it with an empty history | tests/system/api.spec.mjs:31 | Passed |
 | UC18-S02 | F-UC18-2 | Hide a posting with a reason, remove it from students and tell the owner | tests/system/api.spec.mjs:31 | Passed |
@@ -272,13 +289,13 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC18-S08 | F-UC18-7 | Refuse moderation by a student, a recruiter or a signed-out caller | tests/system/api.spec.mjs:31 | Passed |
 | UC18-S09 | F-UC18-4 | Restore published, closed and expired postings without reopening or extending them | tests/system/api.spec.mjs:31 | Passed |
 | UC18-S10 | F-UC18-3 | Let the recruiter edit a hidden posting that stays hidden with unchanged applications | tests/system/api.spec.mjs:31 | Passed |
-| UC18-U01 | F-UC18-2 | Hide a posting from the administrator screens | tests/system/ui.spec.mjs:260 | Passed |
-| UC18-U02 | F-UC18-4 | Restore a hidden posting from the administrator screens | tests/system/ui.spec.mjs:272 | Passed |
-| UC18-U03 | F-UC18-5 | Ask for a reason and allow cancelling without a change | tests/system/ui.spec.mjs:283 | Passed |
-| UC18-U04 | F-UC18-6 | Reload a posting that changed during review | tests/system/ui.spec.mjs:294 | Passed |
-| UC18-U05 | F-UC18-2 | Show the moderation reason to the owner | tests/system/ui.spec.mjs:306 | Passed |
-| UC18-U06 | F-UC18-8 | Report a hide that fails offline and change nothing | tests/system/ui.spec.mjs:464 | Passed |
-| UC18-U07 | F-UC18-3 | Edit a hidden posting as its recruiter | tests/system/ui.spec.mjs:480 | Passed |
+| UC18-U01 | F-UC18-2 | Hide a posting from the administrator screens | tests/system/ui.spec.mjs:397 | Passed |
+| UC18-U02 | F-UC18-4 | Restore a hidden posting from the administrator screens | tests/system/ui.spec.mjs:409 | Passed |
+| UC18-U03 | F-UC18-5 | Ask for a reason and allow cancelling without a change | tests/system/ui.spec.mjs:420 | Passed |
+| UC18-U04 | F-UC18-6 | Reload a posting that changed during review | tests/system/ui.spec.mjs:431 | Passed |
+| UC18-U05 | F-UC18-2 | Show the moderation reason to the owner | tests/system/ui.spec.mjs:443 | Passed |
+| UC18-U06 | F-UC18-8 | Report a hide that fails offline and change nothing | tests/system/ui.spec.mjs:601 | Passed |
+| UC18-U07 | F-UC18-3 | Edit a hidden posting as its recruiter | tests/system/ui.spec.mjs:617 | Passed |
 | UC19-S01 | F-UC19-1 | Create a pending request with the business identity | tests/system/api.spec.mjs:31 | Passed |
 | UC19-S02 | F-UC19-2 | Reject a request with an incomplete profile and blank identity | tests/system/api.spec.mjs:31 | Passed |
 | UC19-S03 | F-UC19-2 | Refuse a second request while one is pending | tests/system/api.spec.mjs:31 | Passed |
@@ -289,13 +306,13 @@ JaCoCo exports and the mobile coverage counters are in [evidence](evidence/). Re
 | UC19-S08 | F-UC19-7 | Remove the badge and open a new review when a verified company is renamed | tests/system/api.spec.mjs:31 | Passed |
 | UC19-S09 | F-UC19-8 | Refuse review by anyone but an administrator | tests/system/api.spec.mjs:31 | Passed |
 | UC19-S10 | F-UC19-4 | Let a rejected company publish a complete posting without a badge | tests/system/api.spec.mjs:31 | Passed |
-| UC19-U01 | F-UC19-1 | Request verification from the company profile | tests/system/ui.spec.mjs:320 | Passed |
-| UC19-U02 | F-UC19-3 | Verify a company and show the badge to a student | tests/system/ui.spec.mjs:333 | Passed |
-| UC19-U03 | F-UC19-4 | Reject a request and show the note to the recruiter | tests/system/ui.spec.mjs:353 | Passed |
-| UC19-U04 | F-UC19-5 | Keep the request pending when the review note is blank | tests/system/ui.spec.mjs:372 | Passed |
-| UC19-U05 | F-UC19-4 | After a rejection show no badge and publish from the editor | tests/system/ui.spec.mjs:505 | Passed |
-| UC19-U06 | F-UC19-5 | Leave a request undecided for more review | tests/system/ui.spec.mjs:542 | Passed |
-| UC19-U07 | F-UC19-9 | Report a verification that fails offline and keep it pending | tests/system/ui.spec.mjs:552 | Passed |
+| UC19-U01 | F-UC19-1 | Request verification from the company profile | tests/system/ui.spec.mjs:457 | Passed |
+| UC19-U02 | F-UC19-3 | Verify a company and show the badge to a student | tests/system/ui.spec.mjs:470 | Passed |
+| UC19-U03 | F-UC19-4 | Reject a request and show the note to the recruiter | tests/system/ui.spec.mjs:490 | Passed |
+| UC19-U04 | F-UC19-5 | Keep the request pending when the review note is blank | tests/system/ui.spec.mjs:509 | Passed |
+| UC19-U05 | F-UC19-4 | After a rejection show no badge and publish from the editor | tests/system/ui.spec.mjs:642 | Passed |
+| UC19-U06 | F-UC19-5 | Leave a request undecided for more review | tests/system/ui.spec.mjs:679 | Passed |
+| UC19-U07 | F-UC19-9 | Report a verification that fails offline and keep it pending | tests/system/ui.spec.mjs:689 | Passed |
 
 ## Backend component agents
 
